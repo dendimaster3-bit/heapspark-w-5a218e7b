@@ -39,6 +39,20 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 
+const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
+const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
+const PROJECT_ID = "1794246272879492560";
+
+function getTrackingSessionId(): string {
+  try {
+    const sid = document.cookie.match(
+      /(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/,
+    )?.[1];
+    if (sid) return sid;
+  } catch {}
+  return crypto.randomUUID();
+}
+
 export default function ForBusinesses() {
   const navigate = useNavigate();
   const { user } = useAuthSession();
@@ -197,13 +211,17 @@ export default function ForBusinesses() {
         title: document.title,
         path: window.location.pathname,
         userAgent: navigator.userAgent,
-        trackingId: "tk_74661a21fec14063896988428f01f042",
-        locationId: "0EcSh6i97ofu8mXauM0m",
-        sessionId: crypto.randomUUID(),
+        trackingId: TRACKING_ID,
+        locationId: LOCATION_ID,
+        projectId: PROJECT_ID,
+        sessionId: getTrackingSessionId(),
         properties: {
           deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
             ? "mobile"
             : "desktop",
+          source: "ai_studio",
+          projectId: PROJECT_ID,
+          formName: "List Your Business Form",
         },
       };
 

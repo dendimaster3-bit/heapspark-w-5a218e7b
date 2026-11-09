@@ -20,6 +20,20 @@ import { Label } from "@/components/ui/label";
 import { fireConfetti as confetti } from "@/lib/confetti";
 import { BusinessReview } from "@/data/directory";
 
+const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
+const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
+const PROJECT_ID = "1794246272879492560";
+
+function getTrackingSessionId(): string {
+  try {
+    const sid = document.cookie.match(
+      /(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/,
+    )?.[1];
+    if (sid) return sid;
+  } catch {}
+  return crypto.randomUUID();
+}
+
 interface BusinessReviewsProps {
   businessName: string;
   initialReviews?: BusinessReview[];
@@ -131,16 +145,16 @@ export function BusinessReviews({
       title: document.title,
       path: window.location.pathname,
       userAgent: navigator.userAgent,
-      trackingId: "tk_8c8f9505b2944319a89470a405aa6881",
-      locationId: "VuHTGB1ozodtAaoz3WwF",
-      projectId: "1794246272879492560",
-      sessionId: crypto.randomUUID(),
+      trackingId: TRACKING_ID,
+      locationId: LOCATION_ID,
+      projectId: PROJECT_ID,
+      sessionId: getTrackingSessionId(),
       properties: {
         deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
           ? "mobile"
           : "desktop",
         source: "ai_studio",
-        projectId: "1794246272879492560",
+        projectId: PROJECT_ID,
         formName: `Business Review - ${businessName}`,
       },
     };

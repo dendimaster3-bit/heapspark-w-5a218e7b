@@ -15,8 +15,8 @@ import {
   Ticket,
 } from "lucide-react";
 
-const LOCATION_ID = "VuHTGB1ozodtAaoz3WwF";
-const TRACKING_ID = "tk_8c8f9505b2944319a89470a405aa6881";
+const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
+const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
 const PROJECT_ID = "1794246272879492560";
 // Existing "Referral Code" custom field — stores the referrer's own code.
 const REFERRAL_CODE_FIELD_ID = "uw1nDrZFl7DBLa6F7N2O";
@@ -28,6 +28,16 @@ function generateReferralCode(): string {
     suffix += chars[Math.floor(Math.random() * chars.length)];
   }
   return `HS-${suffix}`;
+}
+
+function getTrackingSessionId(): string {
+  try {
+    const sid = document.cookie.match(
+      /(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/,
+    )?.[1];
+    if (sid) return sid;
+  } catch {}
+  return crypto.randomUUID();
 }
 
 export default function ReferralProgram() {
@@ -78,7 +88,7 @@ export default function ReferralProgram() {
         trackingId: TRACKING_ID,
         locationId: LOCATION_ID,
         projectId: PROJECT_ID,
-        sessionId: crypto.randomUUID(),
+        sessionId: getTrackingSessionId(),
         properties: {
           deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
             ? "mobile"
