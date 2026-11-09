@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -23,6 +24,7 @@ import { Route as ReferralProgramRouteImport } from './routes/referral-program'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as CategorySlugLocalitySlugRouteImport } from './routes/$categorySlug/$localitySlug'
+import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
 import { Route as BusinessBusinessSlugRouteImport } from './routes/business/$businessSlug'
 import { Route as BusinessesDistrictSlugRouteImport } from './routes/businesses/$districtSlug'
 import { Route as CategoryCategorySlugRouteImport } from './routes/category/$categorySlug'
@@ -31,12 +33,43 @@ import { Route as OfferSmartWebsiteRouteImport } from './routes/offer.smart-webs
 import { Route as ProductHeapsparkPlateRouteImport } from './routes/product/heapspark-plate'
 import { Route as ProductHeapsparkStandRouteImport } from './routes/product/heapspark-stand'
 import { Route as SoftwareHeapsparkAiRouteImport } from './routes/software/heapspark-ai'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedDashboardAdSpotsRouteImport } from './routes/_authenticated/dashboard/ad-spots'
+import { Route as AuthenticatedDashboardAdminAdSpotsRouteImport } from './routes/_authenticated/dashboard/admin-ad-spots'
+import { Route as AuthenticatedDashboardAdminForSaleRouteImport } from './routes/_authenticated/dashboard/admin-for-sale'
+import { Route as AuthenticatedDashboardAdminJobsRouteImport } from './routes/_authenticated/dashboard/admin-jobs'
+import { Route as AuthenticatedDashboardAdminLaunchpadRouteImport } from './routes/_authenticated/dashboard/admin-launchpad'
+import { Route as AuthenticatedDashboardAuditLogRouteImport } from './routes/_authenticated/dashboard/audit-log'
+import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard/billing'
+import { Route as AuthenticatedDashboardBusinessProfileRouteImport } from './routes/_authenticated/dashboard/business-profile'
+import { Route as AuthenticatedDashboardBusinessesRouteImport } from './routes/_authenticated/dashboard/businesses'
+import { Route as AuthenticatedDashboardFeedbackBoardRouteImport } from './routes/_authenticated/dashboard/feedback-board'
+import { Route as AuthenticatedDashboardFeedbackWidgetRouteImport } from './routes/_authenticated/dashboard/feedback-widget'
+import { Route as AuthenticatedDashboardForSaleRouteImport } from './routes/_authenticated/dashboard/for-sale'
+import { Route as AuthenticatedDashboardJobApplicationsRouteImport } from './routes/_authenticated/dashboard/job-applications'
+import { Route as AuthenticatedDashboardJobsRouteImport } from './routes/_authenticated/dashboard/jobs'
+import { Route as AuthenticatedDashboardLaunchesRouteImport } from './routes/_authenticated/dashboard/launches'
+import { Route as AuthenticatedDashboardLaunchpadRouteImport } from './routes/_authenticated/dashboard/launchpad'
+import { Route as AuthenticatedDashboardModerationRouteImport } from './routes/_authenticated/dashboard/moderation'
+import { Route as AuthenticatedDashboardMyFeedbackRouteImport } from './routes/_authenticated/dashboard/my-feedback'
+import { Route as AuthenticatedDashboardMyReviewsRouteImport } from './routes/_authenticated/dashboard/my-reviews'
+import { Route as AuthenticatedDashboardPaymentsRouteImport } from './routes/_authenticated/dashboard/payments'
+import { Route as AuthenticatedDashboardPricingSettingsRouteImport } from './routes/_authenticated/dashboard/pricing-settings'
+import { Route as AuthenticatedDashboardReviewShowcaseRouteImport } from './routes/_authenticated/dashboard/review-showcase'
+import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_authenticated/dashboard/reviews'
+import { Route as AuthenticatedDashboardSavedRouteImport } from './routes/_authenticated/dashboard/saved'
+import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
+import { Route as AuthenticatedDashboardUsersRouteImport } from './routes/_authenticated/dashboard/users'
 import { Route as BusinessesDistrictSlugLocalitySlugRouteImport } from './routes/businesses/$districtSlug/$localitySlug'
 import { Route as CategoryCategorySlugDistrictSlugRouteImport } from './routes/category/$categorySlug/$districtSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdvertiseRoute = AdvertiseRouteImport.update({
@@ -105,6 +138,12 @@ const CategorySlugLocalitySlugRoute =
     path: '/$categorySlug/$localitySlug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedDashboardRouteRoute =
+  AuthenticatedDashboardRouteRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const BusinessBusinessSlugRoute = BusinessBusinessSlugRouteImport.update({
   id: '/business/$businessSlug',
   path: '/business/$businessSlug',
@@ -145,6 +184,168 @@ const SoftwareHeapsparkAiRoute = SoftwareHeapsparkAiRouteImport.update({
   path: '/software/heapspark-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdSpotsRoute =
+  AuthenticatedDashboardAdSpotsRouteImport.update({
+    id: '/ad-spots',
+    path: '/ad-spots',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdminAdSpotsRoute =
+  AuthenticatedDashboardAdminAdSpotsRouteImport.update({
+    id: '/admin-ad-spots',
+    path: '/admin-ad-spots',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdminForSaleRoute =
+  AuthenticatedDashboardAdminForSaleRouteImport.update({
+    id: '/admin-for-sale',
+    path: '/admin-for-sale',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdminJobsRoute =
+  AuthenticatedDashboardAdminJobsRouteImport.update({
+    id: '/admin-jobs',
+    path: '/admin-jobs',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdminLaunchpadRoute =
+  AuthenticatedDashboardAdminLaunchpadRouteImport.update({
+    id: '/admin-launchpad',
+    path: '/admin-launchpad',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAuditLogRoute =
+  AuthenticatedDashboardAuditLogRouteImport.update({
+    id: '/audit-log',
+    path: '/audit-log',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardBillingRoute =
+  AuthenticatedDashboardBillingRouteImport.update({
+    id: '/billing',
+    path: '/billing',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardBusinessProfileRoute =
+  AuthenticatedDashboardBusinessProfileRouteImport.update({
+    id: '/business-profile',
+    path: '/business-profile',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardBusinessesRoute =
+  AuthenticatedDashboardBusinessesRouteImport.update({
+    id: '/businesses',
+    path: '/businesses',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardFeedbackBoardRoute =
+  AuthenticatedDashboardFeedbackBoardRouteImport.update({
+    id: '/feedback-board',
+    path: '/feedback-board',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardFeedbackWidgetRoute =
+  AuthenticatedDashboardFeedbackWidgetRouteImport.update({
+    id: '/feedback-widget',
+    path: '/feedback-widget',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardForSaleRoute =
+  AuthenticatedDashboardForSaleRouteImport.update({
+    id: '/for-sale',
+    path: '/for-sale',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardJobApplicationsRoute =
+  AuthenticatedDashboardJobApplicationsRouteImport.update({
+    id: '/job-applications',
+    path: '/job-applications',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardJobsRoute =
+  AuthenticatedDashboardJobsRouteImport.update({
+    id: '/jobs',
+    path: '/jobs',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardLaunchesRoute =
+  AuthenticatedDashboardLaunchesRouteImport.update({
+    id: '/launches',
+    path: '/launches',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardLaunchpadRoute =
+  AuthenticatedDashboardLaunchpadRouteImport.update({
+    id: '/launchpad',
+    path: '/launchpad',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardModerationRoute =
+  AuthenticatedDashboardModerationRouteImport.update({
+    id: '/moderation',
+    path: '/moderation',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardMyFeedbackRoute =
+  AuthenticatedDashboardMyFeedbackRouteImport.update({
+    id: '/my-feedback',
+    path: '/my-feedback',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardMyReviewsRoute =
+  AuthenticatedDashboardMyReviewsRouteImport.update({
+    id: '/my-reviews',
+    path: '/my-reviews',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardPaymentsRoute =
+  AuthenticatedDashboardPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardPricingSettingsRoute =
+  AuthenticatedDashboardPricingSettingsRouteImport.update({
+    id: '/pricing-settings',
+    path: '/pricing-settings',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardReviewShowcaseRoute =
+  AuthenticatedDashboardReviewShowcaseRouteImport.update({
+    id: '/review-showcase',
+    path: '/review-showcase',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardReviewsRoute =
+  AuthenticatedDashboardReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardSavedRoute =
+  AuthenticatedDashboardSavedRouteImport.update({
+    id: '/saved',
+    path: '/saved',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardSettingsRoute =
+  AuthenticatedDashboardSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardUsersRoute =
+  AuthenticatedDashboardUsersRouteImport.update({
+    id: '/users',
+    path: '/users',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const BusinessesDistrictSlugLocalitySlugRoute =
   BusinessesDistrictSlugLocalitySlugRouteImport.update({
     id: '/$localitySlug',
@@ -172,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/referral-program': typeof ReferralProgramRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRoute
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -181,8 +383,35 @@ export interface FileRoutesByFullPath {
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/offer/': typeof OfferIndexRoute
+  '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
+  '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
+  '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
+  '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
+  '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
+  '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
+  '/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
+  '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
+  '/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
+  '/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
+  '/dashboard/for-sale': typeof AuthenticatedDashboardForSaleRoute
+  '/dashboard/job-applications': typeof AuthenticatedDashboardJobApplicationsRoute
+  '/dashboard/jobs': typeof AuthenticatedDashboardJobsRoute
+  '/dashboard/launches': typeof AuthenticatedDashboardLaunchesRoute
+  '/dashboard/launchpad': typeof AuthenticatedDashboardLaunchpadRoute
+  '/dashboard/moderation': typeof AuthenticatedDashboardModerationRoute
+  '/dashboard/my-feedback': typeof AuthenticatedDashboardMyFeedbackRoute
+  '/dashboard/my-reviews': typeof AuthenticatedDashboardMyReviewsRoute
+  '/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
+  '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
+  '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
+  '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
+  '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
+  '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -207,12 +436,40 @@ export interface FileRoutesByTo {
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/offer': typeof OfferIndexRoute
+  '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
+  '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
+  '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
+  '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
+  '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
+  '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
+  '/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
+  '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
+  '/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
+  '/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
+  '/dashboard/for-sale': typeof AuthenticatedDashboardForSaleRoute
+  '/dashboard/job-applications': typeof AuthenticatedDashboardJobApplicationsRoute
+  '/dashboard/jobs': typeof AuthenticatedDashboardJobsRoute
+  '/dashboard/launches': typeof AuthenticatedDashboardLaunchesRoute
+  '/dashboard/launchpad': typeof AuthenticatedDashboardLaunchpadRoute
+  '/dashboard/moderation': typeof AuthenticatedDashboardModerationRoute
+  '/dashboard/my-feedback': typeof AuthenticatedDashboardMyFeedbackRoute
+  '/dashboard/my-reviews': typeof AuthenticatedDashboardMyReviewsRoute
+  '/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
+  '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
+  '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
+  '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
+  '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
+  '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/advertise': typeof AdvertiseRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
@@ -225,6 +482,7 @@ export interface FileRoutesById {
   '/referral-program': typeof ReferralProgramRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRoute
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -234,8 +492,35 @@ export interface FileRoutesById {
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/offer/': typeof OfferIndexRoute
+  '/_authenticated/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
+  '/_authenticated/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
+  '/_authenticated/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
+  '/_authenticated/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
+  '/_authenticated/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/_authenticated/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
+  '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
+  '/_authenticated/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
+  '/_authenticated/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
+  '/_authenticated/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
+  '/_authenticated/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
+  '/_authenticated/dashboard/for-sale': typeof AuthenticatedDashboardForSaleRoute
+  '/_authenticated/dashboard/job-applications': typeof AuthenticatedDashboardJobApplicationsRoute
+  '/_authenticated/dashboard/jobs': typeof AuthenticatedDashboardJobsRoute
+  '/_authenticated/dashboard/launches': typeof AuthenticatedDashboardLaunchesRoute
+  '/_authenticated/dashboard/launchpad': typeof AuthenticatedDashboardLaunchpadRoute
+  '/_authenticated/dashboard/moderation': typeof AuthenticatedDashboardModerationRoute
+  '/_authenticated/dashboard/my-feedback': typeof AuthenticatedDashboardMyFeedbackRoute
+  '/_authenticated/dashboard/my-reviews': typeof AuthenticatedDashboardMyReviewsRoute
+  '/_authenticated/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
+  '/_authenticated/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
+  '/_authenticated/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
+  '/_authenticated/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
+  '/_authenticated/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
+  '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/_authenticated/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -253,6 +538,7 @@ export interface FileRouteTypes {
     | '/referral-program'
     | '/refund-policy'
     | '/terms-conditions'
+    | '/dashboard'
     | '/$categorySlug/$localitySlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -262,8 +548,35 @@ export interface FileRouteTypes {
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
     | '/offer/'
+    | '/dashboard/ad-spots'
+    | '/dashboard/admin-ad-spots'
+    | '/dashboard/admin-for-sale'
+    | '/dashboard/admin-jobs'
+    | '/dashboard/admin-launchpad'
+    | '/dashboard/audit-log'
+    | '/dashboard/billing'
+    | '/dashboard/business-profile'
+    | '/dashboard/businesses'
+    | '/dashboard/feedback-board'
+    | '/dashboard/feedback-widget'
+    | '/dashboard/for-sale'
+    | '/dashboard/job-applications'
+    | '/dashboard/jobs'
+    | '/dashboard/launches'
+    | '/dashboard/launchpad'
+    | '/dashboard/moderation'
+    | '/dashboard/my-feedback'
+    | '/dashboard/my-reviews'
+    | '/dashboard/payments'
+    | '/dashboard/pricing-settings'
+    | '/dashboard/review-showcase'
+    | '/dashboard/reviews'
+    | '/dashboard/saved'
+    | '/dashboard/settings'
+    | '/dashboard/users'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -288,11 +601,39 @@ export interface FileRouteTypes {
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
     | '/offer'
+    | '/dashboard/ad-spots'
+    | '/dashboard/admin-ad-spots'
+    | '/dashboard/admin-for-sale'
+    | '/dashboard/admin-jobs'
+    | '/dashboard/admin-launchpad'
+    | '/dashboard/audit-log'
+    | '/dashboard/billing'
+    | '/dashboard/business-profile'
+    | '/dashboard/businesses'
+    | '/dashboard/feedback-board'
+    | '/dashboard/feedback-widget'
+    | '/dashboard/for-sale'
+    | '/dashboard/job-applications'
+    | '/dashboard/jobs'
+    | '/dashboard/launches'
+    | '/dashboard/launchpad'
+    | '/dashboard/moderation'
+    | '/dashboard/my-feedback'
+    | '/dashboard/my-reviews'
+    | '/dashboard/payments'
+    | '/dashboard/pricing-settings'
+    | '/dashboard/review-showcase'
+    | '/dashboard/reviews'
+    | '/dashboard/saved'
+    | '/dashboard/settings'
+    | '/dashboard/users'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/advertise'
     | '/categories'
     | '/checkout'
@@ -305,6 +646,7 @@ export interface FileRouteTypes {
     | '/referral-program'
     | '/refund-policy'
     | '/terms-conditions'
+    | '/_authenticated/dashboard'
     | '/$categorySlug/$localitySlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -314,12 +656,40 @@ export interface FileRouteTypes {
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
     | '/offer/'
+    | '/_authenticated/dashboard/ad-spots'
+    | '/_authenticated/dashboard/admin-ad-spots'
+    | '/_authenticated/dashboard/admin-for-sale'
+    | '/_authenticated/dashboard/admin-jobs'
+    | '/_authenticated/dashboard/admin-launchpad'
+    | '/_authenticated/dashboard/audit-log'
+    | '/_authenticated/dashboard/billing'
+    | '/_authenticated/dashboard/business-profile'
+    | '/_authenticated/dashboard/businesses'
+    | '/_authenticated/dashboard/feedback-board'
+    | '/_authenticated/dashboard/feedback-widget'
+    | '/_authenticated/dashboard/for-sale'
+    | '/_authenticated/dashboard/job-applications'
+    | '/_authenticated/dashboard/jobs'
+    | '/_authenticated/dashboard/launches'
+    | '/_authenticated/dashboard/launchpad'
+    | '/_authenticated/dashboard/moderation'
+    | '/_authenticated/dashboard/my-feedback'
+    | '/_authenticated/dashboard/my-reviews'
+    | '/_authenticated/dashboard/payments'
+    | '/_authenticated/dashboard/pricing-settings'
+    | '/_authenticated/dashboard/review-showcase'
+    | '/_authenticated/dashboard/reviews'
+    | '/_authenticated/dashboard/saved'
+    | '/_authenticated/dashboard/settings'
+    | '/_authenticated/dashboard/users'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
+    | '/_authenticated/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdvertiseRoute: typeof AdvertiseRoute
   CategoriesRoute: typeof CategoriesRoute
   CheckoutRoute: typeof CheckoutRoute
@@ -350,6 +720,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/advertise': {
@@ -443,6 +820,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategorySlugLocalitySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/business/$businessSlug': {
       id: '/business/$businessSlug'
       path: '/business/$businessSlug'
@@ -499,6 +883,195 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SoftwareHeapsparkAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/ad-spots': {
+      id: '/_authenticated/dashboard/ad-spots'
+      path: '/ad-spots'
+      fullPath: '/dashboard/ad-spots'
+      preLoaderRoute: typeof AuthenticatedDashboardAdSpotsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/admin-ad-spots': {
+      id: '/_authenticated/dashboard/admin-ad-spots'
+      path: '/admin-ad-spots'
+      fullPath: '/dashboard/admin-ad-spots'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminAdSpotsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/admin-for-sale': {
+      id: '/_authenticated/dashboard/admin-for-sale'
+      path: '/admin-for-sale'
+      fullPath: '/dashboard/admin-for-sale'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminForSaleRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/admin-jobs': {
+      id: '/_authenticated/dashboard/admin-jobs'
+      path: '/admin-jobs'
+      fullPath: '/dashboard/admin-jobs'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminJobsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/admin-launchpad': {
+      id: '/_authenticated/dashboard/admin-launchpad'
+      path: '/admin-launchpad'
+      fullPath: '/dashboard/admin-launchpad'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminLaunchpadRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/audit-log': {
+      id: '/_authenticated/dashboard/audit-log'
+      path: '/audit-log'
+      fullPath: '/dashboard/audit-log'
+      preLoaderRoute: typeof AuthenticatedDashboardAuditLogRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/billing': {
+      id: '/_authenticated/dashboard/billing'
+      path: '/billing'
+      fullPath: '/dashboard/billing'
+      preLoaderRoute: typeof AuthenticatedDashboardBillingRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/business-profile': {
+      id: '/_authenticated/dashboard/business-profile'
+      path: '/business-profile'
+      fullPath: '/dashboard/business-profile'
+      preLoaderRoute: typeof AuthenticatedDashboardBusinessProfileRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/businesses': {
+      id: '/_authenticated/dashboard/businesses'
+      path: '/businesses'
+      fullPath: '/dashboard/businesses'
+      preLoaderRoute: typeof AuthenticatedDashboardBusinessesRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/feedback-board': {
+      id: '/_authenticated/dashboard/feedback-board'
+      path: '/feedback-board'
+      fullPath: '/dashboard/feedback-board'
+      preLoaderRoute: typeof AuthenticatedDashboardFeedbackBoardRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/feedback-widget': {
+      id: '/_authenticated/dashboard/feedback-widget'
+      path: '/feedback-widget'
+      fullPath: '/dashboard/feedback-widget'
+      preLoaderRoute: typeof AuthenticatedDashboardFeedbackWidgetRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/for-sale': {
+      id: '/_authenticated/dashboard/for-sale'
+      path: '/for-sale'
+      fullPath: '/dashboard/for-sale'
+      preLoaderRoute: typeof AuthenticatedDashboardForSaleRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/job-applications': {
+      id: '/_authenticated/dashboard/job-applications'
+      path: '/job-applications'
+      fullPath: '/dashboard/job-applications'
+      preLoaderRoute: typeof AuthenticatedDashboardJobApplicationsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/jobs': {
+      id: '/_authenticated/dashboard/jobs'
+      path: '/jobs'
+      fullPath: '/dashboard/jobs'
+      preLoaderRoute: typeof AuthenticatedDashboardJobsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/launches': {
+      id: '/_authenticated/dashboard/launches'
+      path: '/launches'
+      fullPath: '/dashboard/launches'
+      preLoaderRoute: typeof AuthenticatedDashboardLaunchesRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/launchpad': {
+      id: '/_authenticated/dashboard/launchpad'
+      path: '/launchpad'
+      fullPath: '/dashboard/launchpad'
+      preLoaderRoute: typeof AuthenticatedDashboardLaunchpadRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/moderation': {
+      id: '/_authenticated/dashboard/moderation'
+      path: '/moderation'
+      fullPath: '/dashboard/moderation'
+      preLoaderRoute: typeof AuthenticatedDashboardModerationRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/my-feedback': {
+      id: '/_authenticated/dashboard/my-feedback'
+      path: '/my-feedback'
+      fullPath: '/dashboard/my-feedback'
+      preLoaderRoute: typeof AuthenticatedDashboardMyFeedbackRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/my-reviews': {
+      id: '/_authenticated/dashboard/my-reviews'
+      path: '/my-reviews'
+      fullPath: '/dashboard/my-reviews'
+      preLoaderRoute: typeof AuthenticatedDashboardMyReviewsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/payments': {
+      id: '/_authenticated/dashboard/payments'
+      path: '/payments'
+      fullPath: '/dashboard/payments'
+      preLoaderRoute: typeof AuthenticatedDashboardPaymentsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/pricing-settings': {
+      id: '/_authenticated/dashboard/pricing-settings'
+      path: '/pricing-settings'
+      fullPath: '/dashboard/pricing-settings'
+      preLoaderRoute: typeof AuthenticatedDashboardPricingSettingsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/review-showcase': {
+      id: '/_authenticated/dashboard/review-showcase'
+      path: '/review-showcase'
+      fullPath: '/dashboard/review-showcase'
+      preLoaderRoute: typeof AuthenticatedDashboardReviewShowcaseRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/reviews': {
+      id: '/_authenticated/dashboard/reviews'
+      path: '/reviews'
+      fullPath: '/dashboard/reviews'
+      preLoaderRoute: typeof AuthenticatedDashboardReviewsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/saved': {
+      id: '/_authenticated/dashboard/saved'
+      path: '/saved'
+      fullPath: '/dashboard/saved'
+      preLoaderRoute: typeof AuthenticatedDashboardSavedRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/settings': {
+      id: '/_authenticated/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/users': {
+      id: '/_authenticated/dashboard/users'
+      path: '/users'
+      fullPath: '/dashboard/users'
+      preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/businesses/$districtSlug/$localitySlug': {
       id: '/businesses/$districtSlug/$localitySlug'
       path: '/$localitySlug'
@@ -515,6 +1088,96 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedDashboardRouteRouteChildren {
+  AuthenticatedDashboardAdSpotsRoute: typeof AuthenticatedDashboardAdSpotsRoute
+  AuthenticatedDashboardAdminAdSpotsRoute: typeof AuthenticatedDashboardAdminAdSpotsRoute
+  AuthenticatedDashboardAdminForSaleRoute: typeof AuthenticatedDashboardAdminForSaleRoute
+  AuthenticatedDashboardAdminJobsRoute: typeof AuthenticatedDashboardAdminJobsRoute
+  AuthenticatedDashboardAdminLaunchpadRoute: typeof AuthenticatedDashboardAdminLaunchpadRoute
+  AuthenticatedDashboardAuditLogRoute: typeof AuthenticatedDashboardAuditLogRoute
+  AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
+  AuthenticatedDashboardBusinessProfileRoute: typeof AuthenticatedDashboardBusinessProfileRoute
+  AuthenticatedDashboardBusinessesRoute: typeof AuthenticatedDashboardBusinessesRoute
+  AuthenticatedDashboardFeedbackBoardRoute: typeof AuthenticatedDashboardFeedbackBoardRoute
+  AuthenticatedDashboardFeedbackWidgetRoute: typeof AuthenticatedDashboardFeedbackWidgetRoute
+  AuthenticatedDashboardForSaleRoute: typeof AuthenticatedDashboardForSaleRoute
+  AuthenticatedDashboardJobApplicationsRoute: typeof AuthenticatedDashboardJobApplicationsRoute
+  AuthenticatedDashboardJobsRoute: typeof AuthenticatedDashboardJobsRoute
+  AuthenticatedDashboardLaunchesRoute: typeof AuthenticatedDashboardLaunchesRoute
+  AuthenticatedDashboardLaunchpadRoute: typeof AuthenticatedDashboardLaunchpadRoute
+  AuthenticatedDashboardModerationRoute: typeof AuthenticatedDashboardModerationRoute
+  AuthenticatedDashboardMyFeedbackRoute: typeof AuthenticatedDashboardMyFeedbackRoute
+  AuthenticatedDashboardMyReviewsRoute: typeof AuthenticatedDashboardMyReviewsRoute
+  AuthenticatedDashboardPaymentsRoute: typeof AuthenticatedDashboardPaymentsRoute
+  AuthenticatedDashboardPricingSettingsRoute: typeof AuthenticatedDashboardPricingSettingsRoute
+  AuthenticatedDashboardReviewShowcaseRoute: typeof AuthenticatedDashboardReviewShowcaseRoute
+  AuthenticatedDashboardReviewsRoute: typeof AuthenticatedDashboardReviewsRoute
+  AuthenticatedDashboardSavedRoute: typeof AuthenticatedDashboardSavedRoute
+  AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
+  AuthenticatedDashboardUsersRoute: typeof AuthenticatedDashboardUsersRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+}
+
+const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRouteChildren =
+  {
+    AuthenticatedDashboardAdSpotsRoute: AuthenticatedDashboardAdSpotsRoute,
+    AuthenticatedDashboardAdminAdSpotsRoute:
+      AuthenticatedDashboardAdminAdSpotsRoute,
+    AuthenticatedDashboardAdminForSaleRoute:
+      AuthenticatedDashboardAdminForSaleRoute,
+    AuthenticatedDashboardAdminJobsRoute: AuthenticatedDashboardAdminJobsRoute,
+    AuthenticatedDashboardAdminLaunchpadRoute:
+      AuthenticatedDashboardAdminLaunchpadRoute,
+    AuthenticatedDashboardAuditLogRoute: AuthenticatedDashboardAuditLogRoute,
+    AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
+    AuthenticatedDashboardBusinessProfileRoute:
+      AuthenticatedDashboardBusinessProfileRoute,
+    AuthenticatedDashboardBusinessesRoute:
+      AuthenticatedDashboardBusinessesRoute,
+    AuthenticatedDashboardFeedbackBoardRoute:
+      AuthenticatedDashboardFeedbackBoardRoute,
+    AuthenticatedDashboardFeedbackWidgetRoute:
+      AuthenticatedDashboardFeedbackWidgetRoute,
+    AuthenticatedDashboardForSaleRoute: AuthenticatedDashboardForSaleRoute,
+    AuthenticatedDashboardJobApplicationsRoute:
+      AuthenticatedDashboardJobApplicationsRoute,
+    AuthenticatedDashboardJobsRoute: AuthenticatedDashboardJobsRoute,
+    AuthenticatedDashboardLaunchesRoute: AuthenticatedDashboardLaunchesRoute,
+    AuthenticatedDashboardLaunchpadRoute: AuthenticatedDashboardLaunchpadRoute,
+    AuthenticatedDashboardModerationRoute:
+      AuthenticatedDashboardModerationRoute,
+    AuthenticatedDashboardMyFeedbackRoute:
+      AuthenticatedDashboardMyFeedbackRoute,
+    AuthenticatedDashboardMyReviewsRoute: AuthenticatedDashboardMyReviewsRoute,
+    AuthenticatedDashboardPaymentsRoute: AuthenticatedDashboardPaymentsRoute,
+    AuthenticatedDashboardPricingSettingsRoute:
+      AuthenticatedDashboardPricingSettingsRoute,
+    AuthenticatedDashboardReviewShowcaseRoute:
+      AuthenticatedDashboardReviewShowcaseRoute,
+    AuthenticatedDashboardReviewsRoute: AuthenticatedDashboardReviewsRoute,
+    AuthenticatedDashboardSavedRoute: AuthenticatedDashboardSavedRoute,
+    AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
+    AuthenticatedDashboardUsersRoute: AuthenticatedDashboardUsersRoute,
+    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  }
+
+const AuthenticatedDashboardRouteRouteWithChildren =
+  AuthenticatedDashboardRouteRoute._addFileChildren(
+    AuthenticatedDashboardRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRouteRoute: typeof AuthenticatedDashboardRouteRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRouteRoute:
+    AuthenticatedDashboardRouteRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface BusinessesDistrictSlugRouteChildren {
   BusinessesDistrictSlugLocalitySlugRoute: typeof BusinessesDistrictSlugLocalitySlugRoute
@@ -544,6 +1207,7 @@ const CategoryCategorySlugRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdvertiseRoute: AdvertiseRoute,
   CategoriesRoute: CategoriesRoute,
   CheckoutRoute: CheckoutRoute,

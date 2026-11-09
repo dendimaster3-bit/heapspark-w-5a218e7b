@@ -14,6 +14,8 @@ import { Menu, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 import { SidebarAdRails, MobileAdTicker } from "@/components/SidebarAdRails";
+import { HeaderAuth } from "@/components/auth/HeaderAuth";
+import { MobileAuthSheet } from "@/components/auth/MobileAuthSheet";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -135,6 +137,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
             <Button asChild className="hidden md:inline-flex">
               <Link to="/for-businesses">List Your Business</Link>
             </Button>
+            <HeaderAuth />
             <div className="md:hidden">
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
@@ -233,6 +236,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     >
                       Contact
                     </Link>
+                    <MobileAuthSheet onNavigate={() => setIsOpen(false)} />
                     <Button asChild className="mt-4">
                       <Link
                         to="/for-businesses"

@@ -10,6 +10,7 @@ import {
   useLocation,
   useRouter,
 } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,6 +18,8 @@ import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
 import NotFound from "@/pages/NotFound";
 import { reportVibeError } from "@/lib/vibe-error-reporting";
+import { supabase } from "@/integrations/supabase/client";
+import { ensureProfile } from "@/lib/profiles.functions";
 import appCss from "../styles.css?url";
 
 function RootShell({ children }: { children: React.ReactNode }) {
@@ -45,6 +48,25 @@ function ScrollToTop() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const ensure = useServerFn(ensureProfile);
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange(async (event) => {
+      if (event === "SIGNED_IN") {
+        try {
+          await ensure();
+          await queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+          router.invalidate();
+        } catch {
+          /* profile may already exist or email unconfirmed */
+        }
+      } else if (event === "SIGNED_OUT") {
+        router.invalidate();
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [queryClient, router, ensure]);
 
   return (
     <QueryClientProvider client={queryClient}>
