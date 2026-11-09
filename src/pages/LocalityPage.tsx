@@ -27,7 +27,8 @@ export default function LocalityPage() {
   const locName = localityName(district.slug, localitySlug);
   const businesses = (businessRows ?? [])
     .filter(
-      (b) => b.district_slug === district.slug && b.locality_slug === localitySlug,
+      (b) =>
+        b.district_slug === district.slug && b.locality_slug === localitySlug,
     )
     .map(mapBusinessRow);
 

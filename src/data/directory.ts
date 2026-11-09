@@ -31,7 +31,12 @@ export const mapBusinessRow = (b: BusinessRow): Business => ({
   products: b.products ?? undefined,
   gallery: undefined,
   reviews: [],
-  social: (b.social as { facebook?: string; instagram?: string; linkedin?: string }) ?? undefined,
+  social:
+    (b.social as {
+      facebook?: string;
+      instagram?: string;
+      linkedin?: string;
+    }) ?? undefined,
   promoOffer: b.promo_offer ?? undefined,
   hours: (b.hours as { day: string; hours: string }[]) ?? undefined,
   featured: b.is_featured,

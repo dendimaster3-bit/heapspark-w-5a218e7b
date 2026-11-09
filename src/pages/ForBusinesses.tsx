@@ -19,33 +19,50 @@ import {
 } from "@/components/ui/accordion";
 import { SEOHead } from "@/components/SEOHead";
 import MembershipPlanPicker from "@/components/MembershipPlanPicker";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
+import { DISTRICTS, localityName, getDistrict } from "@/data/directory";
 import {
-  CATEGORIES,
-  DISTRICTS,
-  localityName,
-  isFoundingAvailable,
-  foundingSlotsLeft,
-} from "@/data/directory";
-import { BUSINESS_FAQS, PLAN_PRICE_IDS } from "@/data/business-membership";
+  useCategories,
+  useSettings,
+  useFoundingCount,
+} from "@/hooks/use-directory-data";
 import {
   PricingSection,
   BenefitsSection,
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
 import { ArrowRight, Upload, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { createBusiness } from "@/lib/businesses.functions";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { supabase } from "@/integrations/supabase/client";
+import { AuthDialog } from "@/components/auth/AuthDialog";
 
-const ForBusinesses = () => {
-  const { toast } = useToast();
+export default function ForBusinesses() {
   const navigate = useNavigate();
+  const { user } = useAuthSession();
+  const [authOpen, setAuthOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [locality, setLocality] = useState("");
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
-  const [plan, setPlan] = useState("");
-  const [workPhotos, setWorkPhotos] = useState<string[]>([]);
+  const [plan, setPlan] = useState("founding-monthly");
+  const [workPhotos, setWorkPhotos] = useState<File[]>([]);
+  const [workPhotoPreviews, setWorkPhotoPreviews] = useState<string[]>([]);
   const [referralCode, setReferralCode] = useState("");
+
+  const { data: categoriesData } = useCategories();
+  const { data: settings } = useSettings();
+  const { data: foundingCount = 0 } = useFoundingCount();
+
+  const CATEGORIES = categoriesData ?? [];
+  const foundingSpots = settings?.founding_spots ?? 100;
+  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
+  const foundingAvailable = slotsLeft > 0;
+  const activeDistrict = DISTRICTS.find((d) => d.slug === district);
+
+  const createFn = useServerFn(createBusiness);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -54,135 +71,203 @@ const ForBusinesses = () => {
     if (ref) setReferralCode(ref);
   }, []);
 
-  const foundingAvailable = isFoundingAvailable();
-  const slotsLeft = foundingSlotsLeft();
-  const activeDistrict = DISTRICTS.find((d) => d.slug === district);
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setWorkPhotos((prev) => [...prev, ...files]);
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === "string") {
+          setWorkPhotoPreviews((prev) => [...prev, reader.result as string]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handlePhotoRemove = (idx: number) => {
+    setWorkPhotos((prev) => prev.filter((_, i) => i !== idx));
+    setWorkPhotoPreviews((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const fd = new FormData(form);
-    setIsSubmitting(true);
-
-    const [firstName, ...lastNameParts] = (
-      fd.get("contactName") as string
-    ).split(" ");
-    const payload = {
-      type: "external_form_submission",
-      timestamp: Date.now(),
-      formId: "List Your Business Form",
-      formData: {
-        first_name: firstName,
-        last_name: lastNameParts.join(" "),
-        email: fd.get("email"),
-        phone: fd.get("phone"),
-        "contact.business_name": fd.get("businessName"),
-        "contact.business_category": fd.get("category"),
-        "contact.business_district": district,
-        "contact.business_locality": locality,
-        "contact.business_address": fd.get("address"),
-        "contact.business_whatsapp": fd.get("whatsapp"),
-        "contact.business_website": fd.get("website"),
-        "contact.google_review_link": fd.get("googleReviewLink"),
-        "contact.business_description": fd.get("description"),
-        "contact.membership_plan": fd.get("plan"),
-        "contact.business_hours": fd.get("hours"),
-        "contact.social_links": fd.get("social"),
-        "contact.work_photos_count": workPhotos.length,
-        uw1nDrZFl7DBLa6F7N2O: fd.get("referralCode"),
-      },
-      formLabels: {
-        first_name: "First Name",
-        last_name: "Last Name",
-        email: "Email",
-        phone: "Phone",
-        "contact.work_photos_count": "Work Photos Count",
-        "contact.business_name": "Business Name",
-        "contact.business_category": "Business Category",
-        "contact.business_district": "District",
-        "contact.business_locality": "Locality",
-        "contact.business_address": "Address",
-        "contact.business_whatsapp": "WhatsApp",
-        "contact.business_website": "Website",
-        "contact.google_review_link": "Google Review Link",
-        "contact.business_description": "Business Description",
-        "contact.membership_plan": "Membership Plan",
-        "contact.business_hours": "Opening Hours",
-        "contact.social_links": "Social Links",
-        uw1nDrZFl7DBLa6F7N2O: "Referral Code",
-      },
-      url: window.location.href,
-      title: document.title,
-      path: window.location.pathname,
-      userAgent: navigator.userAgent,
-      trackingId: "tk_8c8f9505b2944319a89470a405aa6881",
-      locationId: "VuHTGB1ozodtAaoz3WwF",
-      sessionId: crypto.randomUUID(),
-      properties: {
-        deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
-          ? "mobile"
-          : "desktop",
-      },
-    };
-
-    const priceId = PLAN_PRICE_IDS[plan];
-    if (!priceId) {
-      toast({
-        title: "Choose a plan",
-        description: "Please select a membership plan to continue.",
-        variant: "destructive",
-      });
-      setIsSubmitting(false);
+    if (!user) {
+      toast.error("Please sign in or create an account to list your business.");
+      setAuthOpen(true);
       return;
     }
 
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+
+    if (!category || !district || !locality) {
+      toast.error("Please fill in category, district and locality.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
-      await fetch(
-        "https://backend.leadconnectorhq.com/external-tracking/events",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            version: "2021-07-28",
-          },
-          body: JSON.stringify(payload),
+      // 1. Upload work photos to Cloud Storage bucket "business-photos"
+      const photoUrls: string[] = [];
+      for (const file of workPhotos) {
+        const ext = file.name.split(".").pop() || "jpg";
+        const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { data: uploadRes, error: uploadErr } = await supabase.storage
+          .from("business-photos")
+          .upload(path, file);
+        if (!uploadErr && uploadRes) {
+          const { data: pub } = supabase.storage
+            .from("business-photos")
+            .getPublicUrl(uploadRes.path);
+          if (pub?.publicUrl) photoUrls.push(pub.publicUrl);
+        }
+      }
+
+      // Map picker plan back to schema plan (free, basic, pro, premium)
+      const mappedPlan: "free" | "basic" | "pro" | "premium" =
+        plan.startsWith("founding") || plan.startsWith("basic")
+          ? "basic"
+          : plan.startsWith("pro")
+            ? "pro"
+            : plan.startsWith("premium")
+              ? "premium"
+              : "free";
+
+      const cycle: "monthly" | "yearly" = plan.endsWith("yearly")
+        ? "yearly"
+        : "monthly";
+
+      // 2. Call authed server fn to insert business (pending) + payment row
+      const result = await createFn({
+        data: {
+          name: (fd.get("businessName") as string).trim(),
+          category_slug: category,
+          district_slug: district,
+          locality_slug: locality,
+          description: (fd.get("description") as string)?.trim() || undefined,
+          address: (fd.get("address") as string)?.trim() || undefined,
+          phone: (fd.get("phone") as string)?.trim() || undefined,
+          whatsapp: (fd.get("whatsapp") as string)?.trim() || undefined,
+          email: (fd.get("email") as string)?.trim() || undefined,
+          website: (fd.get("website") as string)?.trim() || undefined,
+          google_review_link:
+            (fd.get("googleReviewLink") as string)?.trim() || undefined,
+          promo_offer: (fd.get("promoOffer") as string)?.trim() || undefined,
+          photos: photoUrls,
+          plan: mappedPlan,
+          billing_cycle: cycle,
         },
-      );
+      });
+
+      // 3. Fire form-tracking event (leadconnector connected integration)
+      const contactName = (fd.get("contactName") as string) || "";
+      const [firstName, ...lastNameParts] = contactName.split(" ");
+      const trackingPayload = {
+        type: "external_form_submission",
+        timestamp: Date.now(),
+        formId: "List Your Business Form",
+        formData: {
+          first_name: firstName,
+          last_name: lastNameParts.join(" "),
+          email: fd.get("email"),
+          phone: fd.get("phone"),
+          "contact.business_name": fd.get("businessName"),
+          "contact.business_category": category,
+          "contact.business_district": district,
+          "contact.business_locality": locality,
+          "contact.membership_plan": plan,
+          "contact.business_id": result.businessId,
+          "contact.payment_id": result.paymentId,
+        },
+        formLabels: {
+          first_name: "First Name",
+          last_name: "Last Name",
+          email: "Email",
+          phone: "Phone",
+          "contact.business_name": "Business Name",
+          "contact.business_category": "Category",
+          "contact.business_district": "District",
+          "contact.business_locality": "Locality",
+          "contact.membership_plan": "Plan",
+        },
+        url: window.location.href,
+        title: document.title,
+        path: window.location.pathname,
+        userAgent: navigator.userAgent,
+        trackingId: "tk_74661a21fec14063896988428f01f042",
+        locationId: "0EcSh6i97ofu8mXauM0m",
+        sessionId: crypto.randomUUID(),
+        properties: {
+          deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
+            ? "mobile"
+            : "desktop",
+        },
+      };
+
       try {
-        localStorage.setItem(
-          "vibe.checkout.selection.v1",
-          JSON.stringify({ items: [{ priceId, quantity: 1 }] }),
-        );
-        localStorage.setItem(
-          "vibe.checkout.contact_prefill.v1",
-          JSON.stringify({
-            fullName: (fd.get("contactName") as string)?.trim() || "",
-            email: (fd.get("email") as string)?.trim() || "",
-            phone: (fd.get("phone") as string)?.trim() || "",
-            address: (fd.get("address") as string)?.trim() || "",
-            city: locality || district || "",
-            country: "MU",
-          }),
+        await fetch(
+          "https://backend.leadconnectorhq.com/external-tracking/events",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              version: "2021-07-28",
+            },
+            body: JSON.stringify(trackingPayload),
+          },
         );
       } catch {
-        // Ignore storage failures — checkout reads what it can.
+        /* tracking fail is non-fatal */
       }
-      toast({
-        title: "Application received!",
-        description: "Complete your payment to activate your membership.",
-      });
-      form.reset();
-      setDistrict("");
-      setLocality("");
-      setCategory("");
-      setPlan("");
-      navigate("/checkout");
-    } catch {
-      toast({
-        title: "Error",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
+
+      // 4. Store payment id + token for callback verification after checkout
+      if (result.requiresPayment && result.paymentId && result.callbackToken) {
+        try {
+          localStorage.setItem(
+            "vibe.pending_payment.v1",
+            JSON.stringify({
+              paymentId: result.paymentId,
+              token: result.callbackToken,
+            }),
+          );
+          // Set checkout product selection (founding monthly price id by default)
+          const priceId =
+            plan === "founding-yearly"
+              ? "6ac91936d444536f78038bdf"
+              : "6ac914bcad26af42ead2af20";
+          localStorage.setItem(
+            "vibe.checkout.selection.v1",
+            JSON.stringify({ items: [{ priceId, quantity: 1 }] }),
+          );
+          localStorage.setItem(
+            "vibe.checkout.contact_prefill.v1",
+            JSON.stringify({
+              fullName: contactName,
+              email: (fd.get("email") as string)?.trim() || user.email || "",
+              phone: (fd.get("phone") as string)?.trim() || "",
+              address: (fd.get("address") as string)?.trim() || "",
+              city: locality || district || "",
+              country: "MU",
+            }),
+          );
+        } catch {
+          /* ignore storage issues */
+        }
+        toast.success(
+          "Business created! Complete payment to submit for approval.",
+        );
+        navigate("/checkout");
+      } else {
+        toast.success("Business listing submitted! Pending superadmin review.");
+        navigate("/dashboard");
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to create listing.";
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -201,6 +286,12 @@ const ForBusinesses = () => {
           provider: { "@type": "Organization", name: "Heapspark" },
           areaServed: { "@type": "Country", name: "Mauritius" },
         }}
+      />
+
+      <AuthDialog
+        open={authOpen}
+        onOpenChange={setAuthOpen}
+        defaultMode="signin"
       />
 
       {/* Hero */}
@@ -243,10 +334,17 @@ const ForBusinesses = () => {
                   <Input id="businessName" name="businessName" required />
                 </div>
               </div>
+
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email *</Label>
-                  <Input id="email" name="email" type="email" required />
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    defaultValue={user?.email ?? ""}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone *</Label>
@@ -259,6 +357,7 @@ const ForBusinesses = () => {
                   />
                 </div>
               </div>
+
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="whatsapp">WhatsApp Number</Label>
@@ -342,6 +441,7 @@ const ForBusinesses = () => {
                 <Label htmlFor="address">Address</Label>
                 <Input id="address" name="address" />
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="googleReviewLink">Google Review Link</Label>
                 <Input
@@ -350,27 +450,10 @@ const ForBusinesses = () => {
                   placeholder="https://g.page/r/your-business/review"
                 />
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="description">Business Description</Label>
                 <Textarea id="description" name="description" rows={3} />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="hours">Opening Hours</Label>
-                  <Input
-                    id="hours"
-                    name="hours"
-                    placeholder="Mon-Fri 9-17, Sat 9-12"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="social">Social Links</Label>
-                  <Input
-                    id="social"
-                    name="social"
-                    placeholder="Facebook / Instagram URLs"
-                  />
-                </div>
               </div>
 
               {/* Upload Photos of Work */}
@@ -381,13 +464,12 @@ const ForBusinesses = () => {
                       Photos of Your Work / Products
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Upload pictures of your client work, store, dishes, or
-                      products to showcase on your profile.
+                      Upload pictures to showcase on your public profile.
                     </p>
                   </div>
-                  {workPhotos.length > 0 && (
+                  {workPhotoPreviews.length > 0 && (
                     <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
-                      {workPhotos.length} selected
+                      {workPhotoPreviews.length} selected
                     </span>
                   )}
                 </div>
@@ -406,30 +488,16 @@ const ForBusinesses = () => {
                     accept="image/*"
                     multiple
                     className="hidden"
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files || []);
-                      files.forEach((file) => {
-                        const reader = new FileReader();
-                        reader.onloadend = () => {
-                          if (typeof reader.result === "string") {
-                            setWorkPhotos((prev) => [
-                              ...prev,
-                              reader.result as string,
-                            ]);
-                          }
-                        };
-                        reader.readAsDataURL(file);
-                      });
-                    }}
+                    onChange={handlePhotoSelect}
                   />
                   <span className="text-xs text-muted-foreground">
                     PNG, JPG up to 10MB each
                   </span>
                 </div>
 
-                {workPhotos.length > 0 && (
+                {workPhotoPreviews.length > 0 && (
                   <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-2">
-                    {workPhotos.map((photo, i) => (
+                    {workPhotoPreviews.map((photo, i) => (
                       <div
                         key={i}
                         className="relative aspect-square rounded-lg overflow-hidden border bg-muted group"
@@ -441,11 +509,7 @@ const ForBusinesses = () => {
                         />
                         <button
                           type="button"
-                          onClick={() =>
-                            setWorkPhotos((prev) =>
-                              prev.filter((_, idx) => idx !== i),
-                            )
-                          }
+                          onClick={() => handlePhotoRemove(i)}
                           className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 hover:bg-black"
                         >
                           <X className="w-3 h-3" />
@@ -465,16 +529,7 @@ const ForBusinesses = () => {
                   onChange={(e) => setReferralCode(e.target.value)}
                   placeholder="Enter a referral code if you have one"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Referred by a friend? Enter their code to unlock a special
-                  welcome bonus.
-                </p>
               </div>
-
-              <input type="hidden" name="category" value={category} />
-              <input type="hidden" name="plan" value={plan} />
-              <input type="hidden" name="district" value={district} />
-              <input type="hidden" name="locality" value={locality} />
 
               <Button
                 type="submit"
@@ -482,9 +537,12 @@ const ForBusinesses = () => {
                 className="w-full"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Submitting..." : "Submit & Pay"}{" "}
+                {isSubmitting
+                  ? "Creating listing..."
+                  : "Submit & Activate Membership"}{" "}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
+
               <p className="text-xs text-muted-foreground text-center">
                 Submit your details, then complete payment to activate your
                 membership and listing.
@@ -496,26 +554,41 @@ const ForBusinesses = () => {
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto">
-        <h2 className="text-2xl font-bold text-center mb-8">FAQs</h2>
-        <Accordion type="single" collapsible className="space-y-3">
-          {BUSINESS_FAQS.map((f, i) => (
-            <AccordionItem
-              key={i}
-              value={`item-${i}`}
-              className="bg-card border rounded-lg px-6"
-            >
-              <AccordionTrigger className="text-left font-semibold py-4 hover:no-underline">
-                {f.q}
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">
-                {f.a}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
+        <h2 className="text-2xl font-bold text-center mb-8">
+          Frequently Asked Questions
+        </h2>
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="item-1">
+            <AccordionTrigger>
+              What is included with my membership?
+            </AccordionTrigger>
+            <AccordionContent>
+              A Heapspark business profile, directory placement, direct contact
+              buttons (Call, WhatsApp, Website, Directions), and a physical
+              Heapspark NFC/QR Review Stand delivered to your business.
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-2">
+            <AccordionTrigger>
+              How does the NFC/QR Review Stand work?
+            </AccordionTrigger>
+            <AccordionContent>
+              Customers tap their phone or scan the QR code to open your Google
+              Review page instantly. No app installation needed.
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-3">
+            <AccordionTrigger>
+              When will my business profile be active?
+            </AccordionTrigger>
+            <AccordionContent>
+              Listings enter review upon submission. Once payment is confirmed
+              and superadmin approval is complete, your business becomes live on
+              Heapspark.
+            </AccordionContent>
+          </AccordionItem>
         </Accordion>
       </section>
     </div>
   );
-};
-
-export default ForBusinesses;
+}

@@ -36,9 +36,7 @@ const createBusinessSchema = z.object({
     })
     .optional(),
   hours: z
-    .array(
-      z.object({ day: z.string().max(60), hours: z.string().max(60) }),
-    )
+    .array(z.object({ day: z.string().max(60), hours: z.string().max(60) }))
     .max(20)
     .optional(),
   promo_offer: z.string().max(300).optional(),
@@ -59,14 +57,19 @@ export type CreateBusinessResult = {
 };
 
 /** Map a plan+cycle to the settings price column. */
-function planPriceKey(plan: Plan, cycle?: BillingCycle): keyof {
-  basic_monthly_rs: number;
-  basic_annual_rs: number;
-  pro_monthly_rs: number;
-  pro_annual_rs: number;
-  premium_monthly_rs: number;
-  premium_annual_rs: number;
-} | null {
+function planPriceKey(
+  plan: Plan,
+  cycle?: BillingCycle,
+):
+  | keyof {
+      basic_monthly_rs: number;
+      basic_annual_rs: number;
+      pro_monthly_rs: number;
+      pro_annual_rs: number;
+      premium_monthly_rs: number;
+      premium_annual_rs: number;
+    }
+  | null {
   if (plan === "basic")
     return cycle === "yearly" ? "basic_annual_rs" : "basic_monthly_rs";
   if (plan === "pro")
@@ -84,10 +87,7 @@ export function makeCallbackToken(paymentId: string): string | null {
 }
 
 /** Constant-time token verification (used by the /api/payments/callback route). */
-export function verifyCallbackToken(
-  paymentId: string,
-  token: string,
-): boolean {
+export function verifyCallbackToken(paymentId: string, token: string): boolean {
   const secret = process.env.PAYMENT_CALLBACK_SECRET;
   if (!secret) return false;
   const expected = makeCallbackToken(paymentId);

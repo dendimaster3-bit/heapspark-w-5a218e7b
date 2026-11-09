@@ -189,9 +189,8 @@ export async function fetchSettings(): Promise<SettingsRow | null> {
 export async function fetchMyBusinesses(
   userId: string,
 ): Promise<BusinessRow[]> {
-  const { supabaseAdmin } = await import(
-    "@/integrations/supabase/client.server"
-  );
+  const { supabaseAdmin } =
+    await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("businesses")
     .select(BUSINESS_SELECT)

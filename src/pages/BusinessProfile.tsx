@@ -16,10 +16,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/directory/BusinessCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  getBusinessBySlug,
-  type BusinessRow,
-} from "@/lib/directory.functions";
+import { getBusinessBySlug, type BusinessRow } from "@/lib/directory.functions";
 import {
   getCategory,
   getDistrict,
@@ -41,7 +38,7 @@ export default function BusinessProfile() {
     queryKey: ["business", businessSlug],
     queryFn: () => fetchBusiness({ data: { slug: businessSlug! } }),
     enabled: !!businessSlug,
-  staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 5,
   });
 
   if (isLoading) {

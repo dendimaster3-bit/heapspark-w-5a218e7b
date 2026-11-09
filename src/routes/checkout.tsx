@@ -155,7 +155,9 @@ function CheckoutPage() {
                 }),
               });
               localStorage.removeItem("vibe.pending_payment.v1");
-              toast.success("Payment received — your listing is pending review.");
+              toast.success(
+                "Payment received — your listing is pending review.",
+              );
             } catch {
               // Non-fatal: the order is still paid in the CRM; admin can reconcile.
               console.error("[checkout] callback failed");

@@ -51,9 +51,8 @@ export const Route = createFileRoute("/api/payments/callback")({
         }
 
         // Mark the payment paid via the admin client (bypasses RLS).
-        const { supabaseAdmin } = await import(
-          "@/integrations/supabase/client.server"
-        );
+        const { supabaseAdmin } =
+          await import("@/integrations/supabase/client.server");
 
         // Only update if still pending (idempotent).
         const { data: payment, error: readErr } = await supabaseAdmin

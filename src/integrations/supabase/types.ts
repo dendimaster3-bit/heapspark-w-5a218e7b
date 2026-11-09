@@ -24,6 +24,7 @@ export type Database = {
           district_slug: string
           email: string | null
           founding_partner_category: string | null
+          gallery: string[] | null
           google_maps_url: string | null
           google_review_link: string | null
           hours: Json | null
@@ -56,6 +57,7 @@ export type Database = {
           district_slug: string
           email?: string | null
           founding_partner_category?: string | null
+          gallery?: string[] | null
           google_maps_url?: string | null
           google_review_link?: string | null
           hours?: Json | null
@@ -88,6 +90,7 @@ export type Database = {
           district_slug?: string
           email?: string | null
           founding_partner_category?: string | null
+          gallery?: string[] | null
           google_maps_url?: string | null
           google_review_link?: string | null
           hours?: Json | null
