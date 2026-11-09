@@ -1,0 +1,1 @@
+CREATE TYPE app_role AS ENUM ('customer', 'business', 'superadmin', 'moderator');

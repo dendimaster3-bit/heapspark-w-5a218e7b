@@ -14,6 +14,229 @@ export type Database = {
   }
   public: {
     Tables: {
+      businesses: {
+        Row: {
+          address: string | null
+          category_slug: string
+          cover: string | null
+          created_at: string
+          description: string | null
+          district_slug: string
+          email: string | null
+          founding_partner_category: string | null
+          google_maps_url: string | null
+          google_review_link: string | null
+          hours: Json | null
+          id: string
+          is_featured: boolean
+          is_founding_member: boolean
+          locality_slug: string
+          logo: string | null
+          name: string
+          owner_id: string | null
+          phone: string | null
+          products: string[] | null
+          promo_offer: string | null
+          rating: number | null
+          review_count: number
+          services: string[] | null
+          slug: string
+          social: Json | null
+          status: string
+          updated_at: string
+          website: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          address?: string | null
+          category_slug: string
+          cover?: string | null
+          created_at?: string
+          description?: string | null
+          district_slug: string
+          email?: string | null
+          founding_partner_category?: string | null
+          google_maps_url?: string | null
+          google_review_link?: string | null
+          hours?: Json | null
+          id?: string
+          is_featured?: boolean
+          is_founding_member?: boolean
+          locality_slug: string
+          logo?: string | null
+          name: string
+          owner_id?: string | null
+          phone?: string | null
+          products?: string[] | null
+          promo_offer?: string | null
+          rating?: number | null
+          review_count?: number
+          services?: string[] | null
+          slug: string
+          social?: Json | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          category_slug?: string
+          cover?: string | null
+          created_at?: string
+          description?: string | null
+          district_slug?: string
+          email?: string | null
+          founding_partner_category?: string | null
+          google_maps_url?: string | null
+          google_review_link?: string | null
+          hours?: Json | null
+          id?: string
+          is_featured?: boolean
+          is_founding_member?: boolean
+          locality_slug?: string
+          logo?: string | null
+          name?: string
+          owner_id?: string | null
+          phone?: string | null
+          products?: string[] | null
+          promo_offer?: string | null
+          rating?: number | null
+          review_count?: number
+          services?: string[] | null
+          slug?: string
+          social?: Json | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      categories: {
+        Row: {
+          created_at: string
+          icon: string | null
+          id: string
+          intro: string | null
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          intro?: string | null
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          intro?: string | null
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      memberships: {
+        Row: {
+          billing_cycle: string | null
+          business_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_founding: boolean
+          plan: string
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          billing_cycle?: string | null
+          business_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_founding?: boolean
+          plan: string
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          billing_cycle?: string | null
+          business_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_founding?: boolean
+          plan?: string
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memberships_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_rs: number
+          business_id: string | null
+          created_at: string
+          id: string
+          paid_at: string | null
+          product_ref: Json | null
+          product_type: string
+          provider: string | null
+          provider_order_id: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_rs: number
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          product_ref?: Json | null
+          product_type: string
+          provider?: string | null
+          provider_order_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_rs?: number
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          product_ref?: Json | null
+          product_type?: string
+          provider?: string | null
+          provider_order_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           active_mode: string
@@ -44,15 +267,105 @@ export type Database = {
         }
         Relationships: []
       }
+      settings: {
+        Row: {
+          ad_spot_rs: number
+          audit_rs: number
+          basic_annual_rs: number
+          basic_monthly_rs: number
+          category_spot_rs: number
+          featured_business_rs: number
+          founding_spots: number
+          id: number
+          launch_rs: number
+          plan_features: Json
+          premium_annual_rs: number
+          premium_monthly_rs: number
+          pro_annual_rs: number
+          pro_monthly_rs: number
+          sale_listing_rs: number
+          site_1page_rs: number
+          site_1page_setup_rs: number
+          site_5page_rs: number
+          site_5page_setup_rs: number
+          updated_at: string
+        }
+        Insert: {
+          ad_spot_rs?: number
+          audit_rs?: number
+          basic_annual_rs?: number
+          basic_monthly_rs?: number
+          category_spot_rs?: number
+          featured_business_rs?: number
+          founding_spots?: number
+          id?: number
+          launch_rs?: number
+          plan_features?: Json
+          premium_annual_rs?: number
+          premium_monthly_rs?: number
+          pro_annual_rs?: number
+          pro_monthly_rs?: number
+          sale_listing_rs?: number
+          site_1page_rs?: number
+          site_1page_setup_rs?: number
+          site_5page_rs?: number
+          site_5page_setup_rs?: number
+          updated_at?: string
+        }
+        Update: {
+          ad_spot_rs?: number
+          audit_rs?: number
+          basic_annual_rs?: number
+          basic_monthly_rs?: number
+          category_spot_rs?: number
+          featured_business_rs?: number
+          founding_spots?: number
+          id?: number
+          launch_rs?: number
+          plan_features?: Json
+          premium_annual_rs?: number
+          premium_monthly_rs?: number
+          pro_annual_rs?: number
+          pro_monthly_rs?: number
+          sale_listing_rs?: number
+          site_1page_rs?: number
+          site_1page_setup_rs?: number
+          site_5page_rs?: number
+          site_5page_setup_rs?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "customer" | "business" | "superadmin" | "moderator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -179,6 +492,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["customer", "business", "superadmin", "moderator"],
+    },
   },
 } as const
