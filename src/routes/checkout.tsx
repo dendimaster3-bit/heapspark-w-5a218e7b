@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PaymentCheckoutBlock } from "@/integrations/payments";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -88,26 +89,20 @@ function CheckoutPage() {
         'input[id$="-city"], input[name="city"]',
       );
 
-      let applied = false;
       if (fullNameInput && prefillData?.fullName && !fullNameInput.value) {
         setNativeValue(fullNameInput, prefillData.fullName);
-        applied = true;
       }
       if (emailInput && prefillData?.email && !emailInput.value) {
         setNativeValue(emailInput, prefillData.email);
-        applied = true;
       }
       if (phoneInput && prefillData?.phone && !phoneInput.value) {
         setNativeValue(phoneInput, prefillData.phone);
-        applied = true;
       }
       if (addressInput && prefillData?.address && !addressInput.value) {
         setNativeValue(addressInput, prefillData.address);
-        applied = true;
       }
       if (cityInput && prefillData?.city && !cityInput.value) {
         setNativeValue(cityInput, prefillData.city);
-        applied = true;
       }
 
       if (
@@ -134,7 +129,39 @@ function CheckoutPage() {
         </p>
       </div>
       <div className="checkout-container">
-        <PaymentCheckoutBlock />
+        <PaymentCheckoutBlock
+          onSuccess={async (order) => {
+            // After a successful checkout, notify our callback endpoint so the
+            // pending payment row is marked paid. The paymentId + token were
+            // stored by the List Your Business form before redirecting here.
+            try {
+              const pendingRaw = localStorage.getItem(
+                "vibe.pending_payment.v1",
+              );
+              if (!pendingRaw) return;
+              const pending = JSON.parse(pendingRaw) as {
+                paymentId: string;
+                token: string;
+              };
+              if (!pending.paymentId || !pending.token) return;
+
+              await fetch("/api/payments/callback", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  paymentId: pending.paymentId,
+                  orderId: order.orderId,
+                  token: pending.token,
+                }),
+              });
+              localStorage.removeItem("vibe.pending_payment.v1");
+              toast.success("Payment received — your listing is pending review.");
+            } catch {
+              // Non-fatal: the order is still paid in the CRM; admin can reconcile.
+              console.error("[checkout] callback failed");
+            }
+          }}
+        />
       </div>
     </div>
   );

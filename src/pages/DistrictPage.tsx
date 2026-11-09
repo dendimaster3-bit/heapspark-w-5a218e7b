@@ -5,16 +5,14 @@ import {
   EmptyDirectoryState,
   Breadcrumbs,
 } from "@/components/directory/BusinessCard";
-import {
-  getDistrict,
-  getBusinessesByDistrict,
-  localityName,
-} from "@/data/directory";
+import { getDistrict, localityName, mapBusinessRow } from "@/data/directory";
 import { Button } from "@/components/ui/button";
+import { useActiveBusinesses } from "@/hooks/use-directory-data";
 
 export default function DistrictPage() {
   const { districtSlug } = useParams();
   const district = districtSlug ? getDistrict(districtSlug) : undefined;
+  const { data: businessRows } = useActiveBusinesses();
 
   if (!district) {
     return (
@@ -27,7 +25,9 @@ export default function DistrictPage() {
     );
   }
 
-  const businesses = getBusinessesByDistrict(district.slug);
+  const businesses = (businessRows ?? [])
+    .filter((b) => b.district_slug === district.slug)
+    .map(mapBusinessRow);
 
   return (
     <div className="container py-12">

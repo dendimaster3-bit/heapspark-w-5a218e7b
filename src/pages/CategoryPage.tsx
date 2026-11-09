@@ -6,15 +6,16 @@ import {
   EmptyDirectoryState,
   Breadcrumbs,
 } from "@/components/directory/BusinessCard";
-import {
-  getCategory,
-  getBusinessesByCategory,
-  DISTRICTS,
-} from "@/data/directory";
+import { DISTRICTS, mapBusinessRow } from "@/data/directory";
+import { useActiveBusinesses, useCategories } from "@/hooks/use-directory-data";
 
 export default function CategoryPage() {
   const { categorySlug } = useParams();
-  const category = categorySlug ? getCategory(categorySlug) : undefined;
+  const { data: categoriesData } = useCategories();
+  const { data: businessRows } = useActiveBusinesses();
+  const category = categorySlug
+    ? (categoriesData ?? []).find((c) => c.slug === categorySlug)
+    : undefined;
 
   if (!category) {
     return (
@@ -27,13 +28,15 @@ export default function CategoryPage() {
     );
   }
 
-  const businesses = getBusinessesByCategory(category.slug);
+  const businesses = (businessRows ?? [])
+    .filter((b) => b.category_slug === category.slug)
+    .map(mapBusinessRow);
 
   return (
     <div className="container py-12">
       <SEOHead
         title={`${category.name} in Mauritius`}
-        description={`${category.intro} Find ${category.name.toLowerCase()} across all districts of Mauritius on Heapspark.`}
+        description={`${category.intro ?? ""} Find ${category.name.toLowerCase()} across all districts of Mauritius on Heapspark.`}
         canonical={`/category/${category.slug}`}
       />
       <Breadcrumbs

@@ -23,12 +23,17 @@ import {
   EmptyDirectoryState,
 } from "@/components/directory/BusinessCard";
 import {
-  CATEGORIES,
   DISTRICTS,
-  getFeaturedBusinesses,
-  isFoundingAvailable,
-  foundingSlotsLeft,
+  getDistrict,
+  getCategory,
+  mapBusinessRow,
 } from "@/data/directory";
+import {
+  useCategories,
+  useFeaturedBusinesses,
+  useFoundingCount,
+  useSettings,
+} from "@/hooks/use-directory-data";
 import * as Icons from "lucide-react";
 import {
   Search,
@@ -54,8 +59,18 @@ const Index = () => {
   const [category, setCategory] = useState("all");
   const [district, setDistrict] = useState("all");
 
-  const featured = getFeaturedBusinesses();
+  const { data: categoriesData } = useCategories();
+  const { data: featuredRows } = useFeaturedBusinesses();
+  const { data: foundingCount = 0 } = useFoundingCount();
+  const { data: settings } = useSettings();
+
+  const CATEGORIES = categoriesData ?? [];
+  const featured = (featuredRows ?? []).map(mapBusinessRow);
   const popularCategories = CATEGORIES.slice(0, 8);
+
+  const foundingSpots = settings?.founding_spots ?? 100;
+  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
+  const isFoundingAvailable = slotsLeft > 0;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -258,7 +273,7 @@ const Index = () => {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {popularCategories.map((c) => {
-              const Icon = (Icons as any)[c.icon] || Icons.Store;
+              const Icon = (c.icon ? (Icons as any)[c.icon] : null) || Icons.Store;
               return (
                 <Link key={c.slug} to={`/category/${c.slug}`}>
                   <Card className="hover:border-primary/50 hover:shadow-md transition-all h-full text-center">
@@ -352,7 +367,7 @@ const Index = () => {
         <div className="container px-4 md:px-6">
           <Card className="max-w-3xl mx-auto border-primary/30 shadow-lg overflow-hidden">
             <CardContent className="p-8 md:p-10 text-center">
-              {isFoundingAvailable() ? (
+              {isFoundingAvailable ? (
                 <>
                   <span className="inline-flex items-center rounded-full bg-primary text-primary-foreground px-3 py-1 text-xs font-bold mb-4">
                     Founding Member Offer
@@ -361,7 +376,7 @@ const Index = () => {
                     First 100 Businesses Only
                   </h2>
                   <p className="text-sm text-muted-foreground mb-4">
-                    {foundingSlotsLeft()} founding spots remaining
+                    {slotsLeft} founding spots remaining
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-6 my-6">
                     <div>

@@ -2,7 +2,44 @@
  * Heapspark Directory Data Layer
  * Frontend-only directory. Businesses start empty and are added here
  * manually after they sign up via the membership form (sent to CRM).
+ *
+ * NOTE: live data now comes from Cloud (see src/hooks/use-directory-data.ts).
+ * The static BUSINESSES/CATEGORIES arrays below are kept as a fallback and
+ * for the legacy Business type used by BusinessCard / BusinessProfile.
  */
+
+import type { BusinessRow } from "@/lib/directory.functions";
+
+/** Map a Cloud business row to the legacy Business interface used by cards/pages. */
+export const mapBusinessRow = (b: BusinessRow): Business => ({
+  slug: b.slug,
+  name: b.name,
+  logo: b.logo ?? undefined,
+  cover: b.cover ?? undefined,
+  category: b.category_slug,
+  description: b.description ?? "",
+  district: b.district_slug,
+  locality: b.locality_slug,
+  address: b.address ?? undefined,
+  phone: b.phone ?? undefined,
+  whatsapp: b.whatsapp ?? undefined,
+  email: b.email ?? undefined,
+  website: b.website ?? undefined,
+  googleMapsUrl: b.google_maps_url ?? undefined,
+  googleReviewLink: b.google_review_link ?? undefined,
+  services: b.services ?? undefined,
+  products: b.products ?? undefined,
+  gallery: undefined,
+  reviews: [],
+  social: (b.social as { facebook?: string; instagram?: string; linkedin?: string }) ?? undefined,
+  promoOffer: b.promo_offer ?? undefined,
+  hours: (b.hours as { day: string; hours: string }[]) ?? undefined,
+  featured: b.is_featured,
+  foundingMember: b.is_founding_member,
+  foundingPartnerCategory: b.founding_partner_category ?? undefined,
+  rating: b.rating != null ? Number(b.rating) : undefined,
+  reviewCount: b.review_count ?? undefined,
+});
 
 export interface BusinessReviewReply {
   authorName: string; // e.g. "Owner / Management"

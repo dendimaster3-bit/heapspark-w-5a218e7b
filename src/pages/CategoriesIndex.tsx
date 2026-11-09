@@ -1,11 +1,14 @@
 import { Link } from "@/lib/router-compat";
 import { SEOHead } from "@/components/SEOHead";
-import { CATEGORIES } from "@/data/directory";
 import { Card, CardContent } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/directory/BusinessCard";
 import * as Icons from "lucide-react";
+import { useCategories } from "@/hooks/use-directory-data";
 
 export default function CategoriesIndex() {
+  const { data: categoriesData } = useCategories();
+  const CATEGORIES = categoriesData ?? [];
+
   return (
     <div className="container py-12">
       <SEOHead
@@ -28,7 +31,7 @@ export default function CategoriesIndex() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {CATEGORIES.map((c) => {
-          const Icon = (Icons as any)[c.icon] || Icons.Store;
+          const Icon = (c.icon ? (Icons as any)[c.icon] : null) || Icons.Store;
           return (
             <Link key={c.slug} to={`/category/${c.slug}`}>
               <Card className="hover:border-primary/50 hover:shadow-md transition-all h-full">

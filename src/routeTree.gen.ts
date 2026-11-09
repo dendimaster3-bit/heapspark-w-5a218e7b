@@ -60,6 +60,7 @@ import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardSavedRouteImport } from './routes/_authenticated/dashboard/saved'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardUsersRouteImport } from './routes/_authenticated/dashboard/users'
+import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
 import { Route as BusinessesDistrictSlugLocalitySlugRouteImport } from './routes/businesses/$districtSlug/$localitySlug'
 import { Route as CategoryCategorySlugDistrictSlugRouteImport } from './routes/category/$categorySlug/$districtSlug'
 
@@ -346,6 +347,11 @@ const AuthenticatedDashboardUsersRoute =
     path: '/users',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const ApiPaymentsCallbackRoute = ApiPaymentsCallbackRouteImport.update({
+  id: '/api/payments/callback',
+  path: '/api/payments/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessesDistrictSlugLocalitySlugRoute =
   BusinessesDistrictSlugLocalitySlugRouteImport.update({
     id: '/$localitySlug',
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
+  '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -462,6 +469,7 @@ export interface FileRoutesByTo {
   '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
+  '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
@@ -518,6 +526,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/users': typeof AuthenticatedDashboardUsersRoute
+  '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -574,6 +583,7 @@ export interface FileRouteTypes {
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/dashboard/users'
+    | '/api/payments/callback'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
     | '/dashboard/'
@@ -627,6 +637,7 @@ export interface FileRouteTypes {
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/dashboard/users'
+    | '/api/payments/callback'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
     | '/dashboard'
@@ -682,6 +693,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/saved'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/users'
+    | '/api/payments/callback'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
     | '/_authenticated/dashboard/'
@@ -711,6 +723,7 @@ export interface RootRouteChildren {
   ProductHeapsparkStandRoute: typeof ProductHeapsparkStandRoute
   SoftwareHeapsparkAiRoute: typeof SoftwareHeapsparkAiRoute
   OfferIndexRoute: typeof OfferIndexRoute
+  ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1072,6 +1085,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/api/payments/callback': {
+      id: '/api/payments/callback'
+      path: '/api/payments/callback'
+      fullPath: '/api/payments/callback'
+      preLoaderRoute: typeof ApiPaymentsCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/businesses/$districtSlug/$localitySlug': {
       id: '/businesses/$districtSlug/$localitySlug'
       path: '/$localitySlug'
@@ -1229,6 +1249,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductHeapsparkStandRoute: ProductHeapsparkStandRoute,
   SoftwareHeapsparkAiRoute: SoftwareHeapsparkAiRoute,
   OfferIndexRoute: OfferIndexRoute,
+  ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

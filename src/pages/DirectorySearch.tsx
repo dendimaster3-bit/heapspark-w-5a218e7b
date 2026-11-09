@@ -17,13 +17,13 @@ import {
   Breadcrumbs,
 } from "@/components/directory/BusinessCard";
 import {
-  CATEGORIES,
   DISTRICTS,
-  searchBusinesses,
   getCategory,
   getDistrict,
   localityName,
+  mapBusinessRow,
 } from "@/data/directory";
+import { useActiveBusinesses, useCategories } from "@/hooks/use-directory-data";
 
 export default function DirectorySearch() {
   const [params, setParams] = useSearchParams();
@@ -32,18 +32,27 @@ export default function DirectorySearch() {
   const [district, setDistrict] = useState(params.get("district") || "all");
   const [locality, setLocality] = useState(params.get("locality") || "all");
 
+  const { data: categoriesData } = useCategories();
+  const { data: businessRows } = useActiveBusinesses();
+  const CATEGORIES = categoriesData ?? [];
+
   const activeDistrict = DISTRICTS.find((d) => d.slug === district);
 
-  const results = useMemo(
-    () =>
-      searchBusinesses({
-        query: query || undefined,
-        category: category !== "all" ? category : undefined,
-        district: district !== "all" ? district : undefined,
-        locality: locality !== "all" ? locality : undefined,
-      }),
-    [query, category, district, locality],
-  );
+  const results = useMemo(() => {
+    const all = (businessRows ?? []).map(mapBusinessRow);
+    return all.filter((b) => {
+      if (category !== "all" && b.category !== category) return false;
+      if (district !== "all" && b.district !== district) return false;
+      if (locality !== "all" && b.locality !== locality) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const haystack =
+          `${b.name} ${b.description} ${b.category} ${b.locality} ${b.district} ${(b.services || []).join(" ")}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [businessRows, query, category, district, locality]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
