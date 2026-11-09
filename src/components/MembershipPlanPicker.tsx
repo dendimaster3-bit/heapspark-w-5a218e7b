@@ -1,5 +1,5 @@
 import { Rocket } from "lucide-react";
-import { isFoundingAvailable, foundingSlotsLeft } from "@/data/directory";
+import { useSettings, useFoundingCount } from "@/hooks/use-directory-data";
 
 interface MembershipPlanPickerProps {
   value: string;
@@ -15,15 +15,26 @@ export default function MembershipPlanPicker({
   value,
   onChange,
 }: MembershipPlanPickerProps) {
-  const foundingAvailable = isFoundingAvailable();
-  const slotsLeft = foundingSlotsLeft();
+  const { data: settings } = useSettings();
+  const { data: foundingCount = 0 } = useFoundingCount();
+
+  const foundingSpots = settings?.founding_spots ?? 100;
+  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
+  const foundingAvailable = slotsLeft > 0;
+
+  const basicMonthly = settings?.basic_monthly_rs ?? 250;
+  const basicAnnual = settings?.basic_annual_rs ?? 2500;
+  const proMonthly = settings?.pro_monthly_rs ?? 750;
+  const proAnnual = settings?.pro_annual_rs ?? 7500;
+  const premiumMonthly = settings?.premium_monthly_rs ?? 1500;
+  const premiumAnnual = settings?.premium_annual_rs ?? 15000;
 
   const plans = foundingAvailable
     ? [
         {
           value: "founding-monthly",
           title: "Founding — Monthly",
-          price: "Rs 250",
+          price: `Rs ${basicMonthly}`,
           period: "/month",
           badge: "Save 50%",
           note: "NFC/QR Review Stand included",
@@ -31,9 +42,9 @@ export default function MembershipPlanPicker({
         {
           value: "founding-yearly",
           title: "Founding — Yearly",
-          price: "Rs 2,500",
+          price: `Rs${basicAnnual}`,
           period: "/year",
-          badge: "Save Rs 500",
+          badge: `Save Rs${basicMonthly * 12 - basicAnnual}`,
           note: "NFC/QR Review Stand included",
         },
       ]
@@ -41,7 +52,7 @@ export default function MembershipPlanPicker({
         {
           value: "standard-monthly",
           title: "Standard — Monthly",
-          price: "Rs 500",
+          price: `Rs${proMonthly}`,
           period: "/month",
           badge: null,
           note: "NFC/QR Review Stand included",
@@ -49,10 +60,10 @@ export default function MembershipPlanPicker({
         {
           value: "standard-yearly",
           title: "Standard — Yearly",
-          price: "Rs 5,000",
+          price: `Rs${proAnnual}`,
           period: "/year",
-          badge: "Save Rs 1,000",
-          note: "Save Rs 1,000 · Stand included",
+          badge: `Save Rs${proMonthly * 12 - proAnnual}`,
+          note: "Save · Stand included",
         },
       ];
 
@@ -111,8 +122,8 @@ export default function MembershipPlanPicker({
 
       {foundingAvailable && (
         <p className="text-xs text-muted-foreground">
-          Founding pricing is available to the first 100 activated Heapspark
-          Business memberships only.
+          Founding pricing is available to the first {foundingSpots} activated
+          Heapspark Business memberships only.
         </p>
       )}
     </div>

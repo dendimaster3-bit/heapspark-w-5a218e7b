@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useParams, Link } from "@/lib/router-compat";
 import {
   Phone,
@@ -16,12 +18,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   getBusinessBySlug,
+  type BusinessRow,
+} from "@/lib/directory.functions";
+import {
   getCategory,
   getDistrict,
   localityName,
   buildWhatsAppUrl,
   buildTelUrl,
   buildGoogleReviewUrl,
+  mapBusinessRow,
 } from "@/data/directory";
 import { PREMIUM_CATEGORY_SPOTS } from "@/data/advertising";
 import { BusinessGallery } from "@/components/directory/BusinessGallery";
@@ -29,13 +35,30 @@ import { BusinessReviews } from "@/components/directory/BusinessReviews";
 
 export default function BusinessProfile() {
   const { businessSlug } = useParams();
-  const business = businessSlug ? getBusinessBySlug(businessSlug) : undefined;
+  const fetchBusiness = useServerFn(getBusinessBySlug);
+
+  const { data: row, isLoading } = useQuery({
+    queryKey: ["business", businessSlug],
+    queryFn: () => fetchBusiness({ data: { slug: businessSlug! } }),
+    enabled: !!businessSlug,
+  staleTime: 1000 * 60 * 5,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="container py-24 flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  const business = row ? mapBusinessRow(row as BusinessRow) : undefined;
 
   if (!business) {
     return (
       <div className="container py-24 text-center">
         <SEOHead
-          title="Business Not Found"
+          title="Business not Found"
           description="This business profile could not be found."
           noIndex
         />
