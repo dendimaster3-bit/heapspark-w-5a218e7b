@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Heapspark</title>
+  <link>https://heapspark.com</link>
+  <description>Digital Growth Operator in Mauritius</description>
+  <atom:link href="https://heapspark.com/rss.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>Heapspark Plate</title>
+    <link>https://heapspark.com/product/heapspark-plate</link>
+    <description>Revolutionary QR Code enabled review plates</description>
+    <pubDate>Sun, 04 Oct 2026 16:53:41 GMT</pubDate>
+    <guid>https://heapspark.com/product/heapspark-plate</guid>
+  </item>
+  <item>
+    <title>Heapspark Stand</title>
+    <link>https://heapspark.com/product/heapspark-stand</link>
+    <description>Premium QR Code & NFC enabled review stands</description>
+    <pubDate>Sun, 04 Oct 2026 16:53:41 GMT</pubDate>
+    <guid>https://heapspark.com/product/heapspark-stand</guid>
+  </item>
+  <item>
+    <title>Heapspark AI</title>
+    <link>https://heapspark.com/software/heapspark-ai</link>
+    <description>AI-powered software solutions for your business</description>
+    <pubDate>Sun, 04 Oct 2026 16:53:41 GMT</pubDate>
+    <guid>https://heapspark.com/software/heapspark-ai</guid>
+  </item>
+  <item>
+    <title>Smart Website</title>
+    <link>https://heapspark.com/offer/smart-website</link>
+    <description>All-in-one smart website package</description>
+    <pubDate>Sun, 04 Oct 2026 16:53:41 GMT</pubDate>
+    <guid>https://heapspark.com/offer/smart-website</guid>
+  </item>
+  <item>
+    <title>Refund Policy</title>
+    <link>https://heapspark.com/refund-policy</link>
+    <description>Refund and return policy for Heapspark products</description>
+    <pubDate>Sun, 04 Oct 2026 16:53:41 GMT</pubDate>
+    <guid>https://heapspark.com/refund-policy</guid>
+  </item>
+</channel>
+</rss>
