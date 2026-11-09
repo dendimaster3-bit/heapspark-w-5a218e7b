@@ -33,7 +33,11 @@ export const CUSTOMER_NAV: NavItem[] = [
   { label: "Home", to: "/dashboard", icon: Home },
   { label: "My reviews", to: "/dashboard/my-reviews", icon: Star },
   { label: "My feedback", to: "/dashboard/my-feedback", icon: MessageSquare },
-  { label: "Job applications", to: "/dashboard/job-applications", icon: Briefcase },
+  {
+    label: "Job applications",
+    to: "/dashboard/job-applications",
+    icon: Briefcase,
+  },
   { label: "Saved & enquiries", to: "/dashboard/saved", icon: Bookmark },
   { label: "My launches & upvotes", to: "/dashboard/launches", icon: Rocket },
   { label: "Settings", to: "/dashboard/settings", icon: Settings },
@@ -43,7 +47,11 @@ export const BUSINESS_NAV: NavItem[] = [
   { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
   { label: "Business profile", to: "/dashboard/business-profile", icon: Store },
   { label: "Reviews", to: "/dashboard/reviews", icon: Star },
-  { label: "Feedback board", to: "/dashboard/feedback-board", icon: MessageSquare },
+  {
+    label: "Feedback board",
+    to: "/dashboard/feedback-board",
+    icon: MessageSquare,
+  },
   { label: "Feedback widget", to: "/dashboard/feedback-widget", icon: Code2 },
   { label: "Review showcase", to: "/dashboard/review-showcase", icon: Award },
   { label: "Jobs", to: "/dashboard/jobs", icon: Briefcase },
@@ -63,7 +71,11 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "Launchpad", to: "/dashboard/admin-launchpad", icon: Rocket },
   { label: "Ad spots", to: "/dashboard/admin-ad-spots", icon: Megaphone },
   { label: "Payments", to: "/dashboard/payments", icon: CreditCard },
-  { label: "Pricing & settings", to: "/dashboard/pricing-settings", icon: Settings },
+  {
+    label: "Pricing & settings",
+    to: "/dashboard/pricing-settings",
+    icon: Settings,
+  },
   { label: "Audit log", to: "/dashboard/audit-log", icon: ScrollText },
 ];
 

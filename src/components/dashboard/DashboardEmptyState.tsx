@@ -23,7 +23,9 @@ export function DashboardEmptyState({
         <MapPin className="w-8 h-8" />
       </div>
       <h2 className="text-xl font-bold mb-2">{title}</h2>
-      <p className="text-muted-foreground max-w-md mx-auto mb-6">{description}</p>
+      <p className="text-muted-foreground max-w-md mx-auto mb-6">
+        {description}
+      </p>
       {ctaLabel && ctaTo && (
         <Button asChild>
           <Link to={ctaTo}>{ctaLabel}</Link>

@@ -11,11 +11,7 @@ import { toast } from "sonner";
  * when signed in, or Sign in / Sign up buttons (opening the auth dialog) when
  * not. Calls onNavigate so the sheet closes on action.
  */
-export function MobileAuthSheet({
-  onNavigate,
-}: {
-  onNavigate: () => void;
-}) {
+export function MobileAuthSheet({ onNavigate }: { onNavigate: () => void }) {
   const { user, loading } = useAuthSession();
   const signOut = useSignOut();
   const [authOpen, setAuthOpen] = useState(false);
@@ -56,10 +52,7 @@ export function MobileAuthSheet({
         >
           Sign in
         </Button>
-        <Button
-          className="flex-1"
-          onClick={() => setAuthOpen(true)}
-        >
+        <Button className="flex-1" onClick={() => setAuthOpen(true)}>
           Sign up
         </Button>
       </div>

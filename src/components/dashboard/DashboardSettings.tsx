@@ -64,7 +64,8 @@ export function DashboardSettings() {
                 placeholder={profile ? undefined : "—"}
               />
               <p className="text-xs text-muted-foreground">
-                Email is managed through your account and cannot be changed here.
+                Email is managed through your account and cannot be changed
+                here.
               </p>
             </div>
             <div className="space-y-2">

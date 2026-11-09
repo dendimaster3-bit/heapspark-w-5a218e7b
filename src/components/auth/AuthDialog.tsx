@@ -49,12 +49,16 @@ export function AuthDialog({
           password,
           options: {
             emailRedirectTo:
-              typeof window !== "undefined" ? window.location.origin : undefined,
+              typeof window !== "undefined"
+                ? window.location.origin
+                : undefined,
             data: { full_name: fullName },
           },
         });
         if (error) throw error;
-        toast.success("Account created. Check your email to confirm, then sign in.");
+        toast.success(
+          "Account created. Check your email to confirm, then sign in.",
+        );
         setMode("signin");
         reset();
       } else {
@@ -135,7 +139,9 @@ export function AuthDialog({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              autoComplete={
+                mode === "signin" ? "current-password" : "new-password"
+              }
             />
           </div>
 

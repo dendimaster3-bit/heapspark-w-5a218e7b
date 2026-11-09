@@ -37,9 +37,12 @@ export const ensureProfile = createServerFn({ method: "POST" })
     }
 
     // Promote the platform owner to superadmin on every sign-in (idempotent).
-    const ownerEmail = (context.claims?.email as string | undefined)?.toLowerCase();
+    const ownerEmail = (
+      context.claims?.email as string | undefined
+    )?.toLowerCase();
     if (ownerEmail === "seb@heapspark.com" && existing?.role !== "superadmin") {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { supabaseAdmin } =
+        await import("@/integrations/supabase/client.server");
       const { error } = await supabaseAdmin
         .from("profiles")
         .update({ role: "superadmin" })
