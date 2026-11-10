@@ -1,13 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { FeedbackBoardDashboard } from "@/components/dashboard/FeedbackBoardDashboard";
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/feedback-board",
 )({
-  component: () => (
-    <DashboardPage
-      title="Feedback board"
-      description="Collect and manage feature requests and feedback from your customers."
-    />
-  ),
+  component: FeedbackBoardDashboard,
 });

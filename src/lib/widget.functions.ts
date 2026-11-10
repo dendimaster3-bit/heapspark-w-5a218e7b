@@ -1,0 +1,177 @@
+/**
+ * Phase 4 Feedback Widget — server function wrappers (thin).
+ * Owner config, feedback board, my feedback, roadmap, voting.
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  fetchOwnerWidgetSettings,
+  updateOwnerWidgetSettings,
+  fetchOwnerFeedback,
+  updateFeedbackStatus,
+  addOwnerFeedbackComment,
+  fetchMyFeedback,
+  fetchRoadmap,
+  toggleVote,
+  addRoadmapComment,
+  type WidgetSettingsRow,
+  type FeedbackBoardItem,
+  type MyFeedbackItem,
+  type RoadmapItem,
+  type WidgetConfigUpdate,
+} from "./widget-owner.server";
+
+export type {
+  WidgetSettingsRow,
+  FeedbackBoardItem,
+  MyFeedbackItem,
+  RoadmapItem,
+  WidgetConfigUpdate,
+};
+
+// ── Owner widget config ─────────────────────────────────────────────────────
+const businessIdSchema = z.object({ business_id: z.string().uuid() });
+
+export const getOwnerWidgetSettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => businessIdSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    fetchOwnerWidgetSettings(context.userId, data.business_id),
+  );
+
+const updateWidgetSchema = z.object({
+  business_id: z.string().uuid(),
+  enabled: z.boolean().optional(),
+  position: z
+    .enum(["bottom-right", "bottom-left", "top-right", "top-left"])
+    .optional(),
+  accent: z.string().nullable().optional(),
+  label: z.string().max(40).optional(),
+  tabs: z
+    .array(
+      z.enum([
+        "report_issue",
+        "request_feature",
+        "share_feedback",
+        "leave_review",
+      ]),
+    )
+    .optional(),
+  show_branding: z.boolean().optional(),
+  allowed_domains: z.array(z.string().max(200)).optional(),
+});
+
+export const saveOwnerWidgetSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => updateWidgetSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const { business_id, ...patch } = data;
+    return updateOwnerWidgetSettings(context.userId, business_id, patch);
+  });
+
+// ── Feedback board (owner) ──────────────────────────────────────────────────
+export const getOwnerFeedback = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => businessIdSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    fetchOwnerFeedback(context.userId, data.business_id),
+  );
+
+const statusSchema = z.object({
+  feedback_id: z.string().uuid(),
+  status: z.enum(["new", "planned", "in_progress", "done", "declined"]),
+});
+
+export const setFeedbackStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => statusSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    updateFeedbackStatus(context.userId, data.feedback_id, data.status),
+  );
+
+const commentSchema = z.object({
+  feedback_id: z.string().uuid(),
+  body: z.string().min(1).max(2000),
+});
+
+export const postOwnerFeedbackComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => commentSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    addOwnerFeedbackComment(context.userId, data.feedback_id, data.body),
+  );
+
+// ── My feedback (customer) ──────────────────────────────────────────────────
+export const getMyFeedback = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => fetchMyFeedback(context.userId));
+
+// ── Public roadmap ──────────────────────────────────────────────────────────
+const roadmapSchema = z.object({ business_id: z.string().uuid() });
+
+export const getRoadmap = createServerFn({ method: "GET" })
+  .validator((d) => roadmapSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const userId =
+      (context as { userId?: string } | undefined)?.userId ?? undefined;
+    return fetchRoadmap(data.business_id, userId);
+  });
+
+// ── Voting (authed) ─────────────────────────────────────────────────────────
+const voteSchema = z.object({ feedback_id: z.string().uuid() });
+
+export const castVote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => voteSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    toggleVote(context.userId, data.feedback_id),
+  );
+
+const roadmapCommentSchema = z.object({
+  feedback_id: z.string().uuid(),
+  body: z.string().min(1).max(2000),
+  author_name: z.string().min(1).max(120),
+});
+
+export const postRoadmapComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => roadmapCommentSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    addRoadmapComment(
+      context.userId,
+      data.feedback_id,
+      data.body,
+      data.author_name,
+    ),
+  );
+
+// ── Public key lookup for inline widget on profile pages ─────────────────────
+const slugSchema = z.object({ slug: z.string().min(1).max(200) });
+
+export const getWidgetPublicKey = createServerFn({ method: "GET" })
+  .validator((d) => slugSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { createClient } = await import("@supabase/supabase-js");
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) return { public_key: null };
+    const client = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: bus } = await client
+      .from("businesses")
+      .select("id")
+      .eq("slug", data.slug)
+      .eq("status", "active")
+      .maybeSingle();
+    if (!bus) return { public_key: null };
+    const { data: ws } = await client
+      .from("widget_settings")
+      .select("public_key, enabled")
+      .eq("business_id", (bus as { id: string }).id)
+      .maybeSingle();
+    const row = ws as { public_key: string; enabled: boolean } | null;
+    if (!row || !row.enabled) return { public_key: null };
+    return { public_key: row.public_key };
+  });

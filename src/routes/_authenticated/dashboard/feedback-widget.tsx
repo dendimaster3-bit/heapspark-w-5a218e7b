@@ -1,13 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { WidgetDashboard } from "@/components/dashboard/WidgetDashboard";
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/feedback-widget",
 )({
-  component: () => (
-    <DashboardPage
-      title="Feedback widget"
-      description="Configure an embeddable feedback widget for your website."
-    />
-  ),
+  component: WidgetDashboard,
 });

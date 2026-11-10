@@ -61,6 +61,10 @@ import { Route as AuthenticatedDashboardSavedRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardUsersRouteImport } from './routes/_authenticated/dashboard/users'
 import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
+import { Route as ApiWidgetConfigRouteImport } from './routes/api/widget/config'
+import { Route as ApiWidgetReviewRouteImport } from './routes/api/widget/review'
+import { Route as ApiWidgetSubmitRouteImport } from './routes/api/widget/submit'
+import { Route as BusinessBusinessSlugRoadmapRouteImport } from './routes/business/$businessSlug/roadmap'
 import { Route as BusinessesDistrictSlugLocalitySlugRouteImport } from './routes/businesses/$districtSlug/$localitySlug'
 import { Route as CategoryCategorySlugDistrictSlugRouteImport } from './routes/category/$categorySlug/$districtSlug'
 
@@ -352,6 +356,27 @@ const ApiPaymentsCallbackRoute = ApiPaymentsCallbackRouteImport.update({
   path: '/api/payments/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWidgetConfigRoute = ApiWidgetConfigRouteImport.update({
+  id: '/api/widget/config',
+  path: '/api/widget/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWidgetReviewRoute = ApiWidgetReviewRouteImport.update({
+  id: '/api/widget/review',
+  path: '/api/widget/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWidgetSubmitRoute = ApiWidgetSubmitRouteImport.update({
+  id: '/api/widget/submit',
+  path: '/api/widget/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessBusinessSlugRoadmapRoute =
+  BusinessBusinessSlugRoadmapRouteImport.update({
+    id: '/roadmap',
+    path: '/roadmap',
+    getParentRoute: () => BusinessBusinessSlugRoute,
+  } as any)
 const BusinessesDistrictSlugLocalitySlugRoute =
   BusinessesDistrictSlugLocalitySlugRouteImport.update({
     id: '/$localitySlug',
@@ -381,7 +406,7 @@ export interface FileRoutesByFullPath {
   '/terms-conditions': typeof TermsConditionsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
-  '/business/$businessSlug': typeof BusinessBusinessSlugRoute
+  '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
@@ -416,6 +441,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
+  '/api/widget/config': typeof ApiWidgetConfigRoute
+  '/api/widget/review': typeof ApiWidgetReviewRoute
+  '/api/widget/submit': typeof ApiWidgetSubmitRoute
+  '/business/$businessSlug/roadmap': typeof BusinessBusinessSlugRoadmapRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -435,7 +464,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
-  '/business/$businessSlug': typeof BusinessBusinessSlugRoute
+  '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
@@ -470,6 +499,10 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
+  '/api/widget/config': typeof ApiWidgetConfigRoute
+  '/api/widget/review': typeof ApiWidgetReviewRoute
+  '/api/widget/submit': typeof ApiWidgetSubmitRoute
+  '/business/$businessSlug/roadmap': typeof BusinessBusinessSlugRoadmapRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
@@ -492,7 +525,7 @@ export interface FileRoutesById {
   '/terms-conditions': typeof TermsConditionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
-  '/business/$businessSlug': typeof BusinessBusinessSlugRoute
+  '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
@@ -527,6 +560,10 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
+  '/api/widget/config': typeof ApiWidgetConfigRoute
+  '/api/widget/review': typeof ApiWidgetReviewRoute
+  '/api/widget/submit': typeof ApiWidgetSubmitRoute
+  '/business/$businessSlug/roadmap': typeof BusinessBusinessSlugRoadmapRoute
   '/businesses/$districtSlug/$localitySlug': typeof BusinessesDistrictSlugLocalitySlugRoute
   '/category/$categorySlug/$districtSlug': typeof CategoryCategorySlugDistrictSlugRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -584,6 +621,10 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/api/payments/callback'
+    | '/api/widget/config'
+    | '/api/widget/review'
+    | '/api/widget/submit'
+    | '/business/$businessSlug/roadmap'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
     | '/dashboard/'
@@ -638,6 +679,10 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/api/payments/callback'
+    | '/api/widget/config'
+    | '/api/widget/review'
+    | '/api/widget/submit'
+    | '/business/$businessSlug/roadmap'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
     | '/dashboard'
@@ -694,6 +739,10 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/users'
     | '/api/payments/callback'
+    | '/api/widget/config'
+    | '/api/widget/review'
+    | '/api/widget/submit'
+    | '/business/$businessSlug/roadmap'
     | '/businesses/$districtSlug/$localitySlug'
     | '/category/$categorySlug/$districtSlug'
     | '/_authenticated/dashboard/'
@@ -715,7 +764,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   CategorySlugLocalitySlugRoute: typeof CategorySlugLocalitySlugRoute
-  BusinessBusinessSlugRoute: typeof BusinessBusinessSlugRoute
+  BusinessBusinessSlugRoute: typeof BusinessBusinessSlugRouteWithChildren
   BusinessesDistrictSlugRoute: typeof BusinessesDistrictSlugRouteWithChildren
   CategoryCategorySlugRoute: typeof CategoryCategorySlugRouteWithChildren
   OfferSmartWebsiteRoute: typeof OfferSmartWebsiteRoute
@@ -724,6 +773,9 @@ export interface RootRouteChildren {
   SoftwareHeapsparkAiRoute: typeof SoftwareHeapsparkAiRoute
   OfferIndexRoute: typeof OfferIndexRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
+  ApiWidgetConfigRoute: typeof ApiWidgetConfigRoute
+  ApiWidgetReviewRoute: typeof ApiWidgetReviewRoute
+  ApiWidgetSubmitRoute: typeof ApiWidgetSubmitRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1092,6 +1144,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaymentsCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/widget/config': {
+      id: '/api/widget/config'
+      path: '/api/widget/config'
+      fullPath: '/api/widget/config'
+      preLoaderRoute: typeof ApiWidgetConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/review': {
+      id: '/api/widget/review'
+      path: '/api/widget/review'
+      fullPath: '/api/widget/review'
+      preLoaderRoute: typeof ApiWidgetReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/submit': {
+      id: '/api/widget/submit'
+      path: '/api/widget/submit'
+      fullPath: '/api/widget/submit'
+      preLoaderRoute: typeof ApiWidgetSubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/business/$businessSlug/roadmap': {
+      id: '/business/$businessSlug/roadmap'
+      path: '/roadmap'
+      fullPath: '/business/$businessSlug/roadmap'
+      preLoaderRoute: typeof BusinessBusinessSlugRoadmapRouteImport
+      parentRoute: typeof BusinessBusinessSlugRoute
+    }
     '/businesses/$districtSlug/$localitySlug': {
       id: '/businesses/$districtSlug/$localitySlug'
       path: '/$localitySlug'
@@ -1199,6 +1279,17 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface BusinessBusinessSlugRouteChildren {
+  BusinessBusinessSlugRoadmapRoute: typeof BusinessBusinessSlugRoadmapRoute
+}
+
+const BusinessBusinessSlugRouteChildren: BusinessBusinessSlugRouteChildren = {
+  BusinessBusinessSlugRoadmapRoute: BusinessBusinessSlugRoadmapRoute,
+}
+
+const BusinessBusinessSlugRouteWithChildren =
+  BusinessBusinessSlugRoute._addFileChildren(BusinessBusinessSlugRouteChildren)
+
 interface BusinessesDistrictSlugRouteChildren {
   BusinessesDistrictSlugLocalitySlugRoute: typeof BusinessesDistrictSlugLocalitySlugRoute
 }
@@ -1241,7 +1332,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   CategorySlugLocalitySlugRoute: CategorySlugLocalitySlugRoute,
-  BusinessBusinessSlugRoute: BusinessBusinessSlugRoute,
+  BusinessBusinessSlugRoute: BusinessBusinessSlugRouteWithChildren,
   BusinessesDistrictSlugRoute: BusinessesDistrictSlugRouteWithChildren,
   CategoryCategorySlugRoute: CategoryCategorySlugRouteWithChildren,
   OfferSmartWebsiteRoute: OfferSmartWebsiteRoute,
@@ -1250,6 +1341,9 @@ const rootRouteChildren: RootRouteChildren = {
   SoftwareHeapsparkAiRoute: SoftwareHeapsparkAiRoute,
   OfferIndexRoute: OfferIndexRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
+  ApiWidgetConfigRoute: ApiWidgetConfigRoute,
+  ApiWidgetReviewRoute: ApiWidgetReviewRoute,
+  ApiWidgetSubmitRoute: ApiWidgetSubmitRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

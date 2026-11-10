@@ -30,7 +30,9 @@ import {
 import { PREMIUM_CATEGORY_SPOTS } from "@/data/advertising";
 import { BusinessGallery } from "@/components/directory/BusinessGallery";
 import { BusinessReviews } from "@/components/directory/BusinessReviews";
+import { InlineWidget } from "@/components/directory/InlineWidget";
 import { submitClaim } from "@/lib/phase2c.functions";
+import { getWidgetPublicKey } from "@/lib/widget.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { toast } from "sonner";
 
@@ -52,8 +54,16 @@ export default function BusinessProfile() {
   ) as "profile" | "widget" | "nfc";
   const fetchBusiness = useServerFn(getBusinessBySlug);
   const submitClaimFn = useServerFn(submitClaim);
+  const fetchWidgetKey = useServerFn(getWidgetPublicKey);
   const queryClient = useQueryClient();
   const { session } = useAuthSession();
+
+  const { data: widgetKey } = useQuery({
+    queryKey: ["widget-key", businessSlug],
+    queryFn: () => fetchWidgetKey({ data: { slug: businessSlug! } }),
+    enabled: !!businessSlug,
+    staleTime: 1000 * 60 * 5,
+  });
 
   const { data: row, isLoading } = useQuery({
     queryKey: ["business", businessSlug],
@@ -299,6 +309,11 @@ export default function BusinessProfile() {
             autoOpenReview={autoOpenReview}
             reviewSource={reviewSource}
           />
+
+          {/* Inline feedback widget */}
+          {widgetKey?.public_key && (
+            <InlineWidget publicKey={widgetKey.public_key} />
+          )}
 
           {business.promoOffer && (
             <section className="bg-primary/10 border border-primary/20 rounded-xl p-5">

@@ -430,6 +430,132 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_comments: {
+        Row: {
+          author_name: string | null
+          body: string
+          created_at: string
+          feedback_item_id: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          author_name?: string | null
+          body: string
+          created_at?: string
+          feedback_item_id: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          author_name?: string | null
+          body?: string
+          created_at?: string
+          feedback_item_id?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_comments_feedback_item_id_fkey"
+            columns: ["feedback_item_id"]
+            isOneToOne: false
+            referencedRelation: "feedback_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback_items: {
+        Row: {
+          author_name: string | null
+          body: string | null
+          business_id: string
+          created_at: string
+          email: string | null
+          id: string
+          page_url: string | null
+          screenshot_url: string | null
+          status: string
+          submitter_ip: unknown
+          title: string
+          type: string
+          updated_at: string
+          user_id: string | null
+          vote_count: number
+        }
+        Insert: {
+          author_name?: string | null
+          body?: string | null
+          business_id: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          page_url?: string | null
+          screenshot_url?: string | null
+          status?: string
+          submitter_ip?: unknown
+          title: string
+          type: string
+          updated_at?: string
+          user_id?: string | null
+          vote_count?: number
+        }
+        Update: {
+          author_name?: string | null
+          body?: string | null
+          business_id?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          page_url?: string | null
+          screenshot_url?: string | null
+          status?: string
+          submitter_ip?: unknown
+          title?: string
+          type?: string
+          updated_at?: string
+          user_id?: string | null
+          vote_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_items_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback_votes: {
+        Row: {
+          created_at: string
+          feedback_item_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          feedback_item_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          feedback_item_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_votes_feedback_item_id_fkey"
+            columns: ["feedback_item_id"]
+            isOneToOne: false
+            referencedRelation: "feedback_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       localities: {
         Row: {
           created_at: string
@@ -979,6 +1105,83 @@ export type Database = {
         Update: {
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      widget_settings: {
+        Row: {
+          accent: string | null
+          allowed_domains: string[]
+          business_id: string
+          created_at: string
+          enabled: boolean
+          id: string
+          label: string
+          position: string
+          public_key: string
+          show_branding: boolean
+          tabs: string[]
+          updated_at: string
+        }
+        Insert: {
+          accent?: string | null
+          allowed_domains?: string[]
+          business_id: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          label?: string
+          position?: string
+          public_key: string
+          show_branding?: boolean
+          tabs?: string[]
+          updated_at?: string
+        }
+        Update: {
+          accent?: string | null
+          allowed_domains?: string[]
+          business_id?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          label?: string
+          position?: string
+          public_key?: string
+          show_branding?: boolean
+          tabs?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "widget_settings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      widget_submissions: {
+        Row: {
+          created_at: string
+          id: string
+          ip: unknown
+          kind: string
+          public_key: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip?: unknown
+          kind: string
+          public_key: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip?: unknown
+          kind?: string
+          public_key?: string
         }
         Relationships: []
       }
