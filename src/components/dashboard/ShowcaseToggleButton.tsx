@@ -44,7 +44,9 @@ export function ShowcaseToggleButton({
   });
 
   // Only show showcases for this business
-  const businessShowcases = showcases.filter((s) => s.business_id === businessId);
+  const businessShowcases = showcases.filter(
+    (s) => s.business_id === businessId,
+  );
 
   const { data: itemsMap = {} } = useQuery({
     queryKey: ["showcase-items-all", businessId],
@@ -69,9 +71,13 @@ export function ShowcaseToggleButton({
       add: boolean;
     }) => {
       if (add) {
-        return addFn({ data: { showcase_id: showcaseId, review_id: reviewId } });
+        return addFn({
+          data: { showcase_id: showcaseId, review_id: reviewId },
+        });
       }
-      return removeFn({ data: { showcase_id: showcaseId, review_id: reviewId } });
+      return removeFn({
+        data: { showcase_id: showcaseId, review_id: reviewId },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -83,9 +89,7 @@ export function ShowcaseToggleButton({
 
   if (businessShowcases.length === 0) return null;
 
-  const inAny = businessShowcases.some(
-    (s) => itemsMap[s.id]?.has(reviewId),
-  );
+  const inAny = businessShowcases.some((s) => itemsMap[s.id]?.has(reviewId));
 
   return (
     <>

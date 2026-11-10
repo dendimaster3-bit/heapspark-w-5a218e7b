@@ -22,9 +22,21 @@ export function EmbedBlock({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={copy} disabled={!code}>
-          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+        <span className="text-xs font-medium text-muted-foreground">
+          {label}
+        </span>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 text-xs gap-1"
+          onClick={copy}
+          disabled={!code}
+        >
+          {copied ? (
+            <Check className="w-3 h-3" />
+          ) : (
+            <Copy className="w-3 h-3" />
+          )}
           {copied ? "Copied" : "Copy"}
         </Button>
       </div>

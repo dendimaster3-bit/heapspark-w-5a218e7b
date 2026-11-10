@@ -24,7 +24,8 @@ function makePublishableClient() {
 }
 
 async function adminClient() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { supabaseAdmin } =
+    await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
 
@@ -103,7 +104,9 @@ async function assertOwnsBusiness(
   }
 }
 
-export async function fetchOwnerShowcases(userId: string): Promise<ShowcaseRow[]> {
+export async function fetchOwnerShowcases(
+  userId: string,
+): Promise<ShowcaseRow[]> {
   const supabase = makePublishableClient();
   const { data: biz } = await supabase
     .from("businesses")
@@ -111,13 +114,28 @@ export async function fetchOwnerShowcases(userId: string): Promise<ShowcaseRow[]
     .eq("owner_id", userId);
   const ids = (biz ?? []).map((b) => (b as { id: string }).id);
   if (ids.length === 0) return [];
-  const { data, error } = await supabase
+  const supaAny = supabase as unknown as {
+    from: (t: string) => {
+      select: (c: string) => {
+        in: (
+          c: string,
+          v: string[],
+        ) => {
+          order: (
+            c: string,
+            o: { ascending: boolean },
+          ) => Promise<{ data: unknown[]; error: { message: string } | null }>;
+        };
+      };
+    };
+  };
+  const { data, error } = await supaAny
     .from("review_showcases")
     .select(SHOWCASE_SELECT)
     .in("business_id", ids)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as ShowcaseRow[];
+  return (data ?? []) as ShowcaseRow[];
 }
 
 export async function fetchShowcaseLimits(
@@ -157,7 +175,19 @@ export async function createShowcase(
       `The ${limits.plan} plan does not include the ${input.layout} layout. Upgrade to unlock it.`,
     );
   }
-  const { data, error } = await supabase
+  const supaAny = supabase as unknown as {
+    from: (t: string) => {
+      insert: (row: Record<string, unknown>) => {
+        select: (c: string) => {
+          single: () => Promise<{
+            data: unknown;
+            error: { message: string } | null;
+          }>;
+        };
+      };
+    };
+  };
+  const { data, error } = await supaAny
     .from("review_showcases")
     .insert({
       business_id: input.business_id,
@@ -167,7 +197,7 @@ export async function createShowcase(
     .select(SHOWCASE_SELECT)
     .single();
   if (error) throw new Error(error.message);
-  return data as unknown as ShowcaseRow;
+  return data as ShowcaseRow;
 }
 
 export async function updateShowcase(
@@ -192,12 +222,20 @@ export async function updateShowcase(
     .eq("id", showcaseId)
     .maybeSingle();
   if (!sc) throw new Error("Showcase not found.");
-  await assertOwnsBusiness(supabase, userId, (sc as { business_id: string }).business_id);
+  await assertOwnsBusiness(
+    supabase,
+    userId,
+    (sc as { business_id: string }).business_id,
+  );
 
   if (patch.layout) {
-    const limits = await fetchShowcaseLimits((sc as { business_id: string }).business_id);
+    const limits = await fetchShowcaseLimits(
+      (sc as { business_id: string }).business_id,
+    );
     if (!limits.allowedLayouts.includes(patch.layout)) {
-      throw new Error(`The ${limits.plan} plan does not include the ${patch.layout} layout.`);
+      throw new Error(
+        `The ${limits.plan} plan does not include the ${patch.layout} layout.`,
+      );
     }
   }
 
@@ -206,20 +244,41 @@ export async function updateShowcase(
   if (patch.layout !== undefined) update.layout = patch.layout;
   if (patch.theme !== undefined) update.theme = patch.theme;
   if (patch.accent !== undefined) update.accent = patch.accent;
-  if (patch.selection_mode !== undefined) update.selection_mode = patch.selection_mode;
-  if (patch.auto_min_stars !== undefined) update.auto_min_stars = patch.auto_min_stars;
+  if (patch.selection_mode !== undefined)
+    update.selection_mode = patch.selection_mode;
+  if (patch.auto_min_stars !== undefined)
+    update.auto_min_stars = patch.auto_min_stars;
   if (patch.auto_count !== undefined) update.auto_count = patch.auto_count;
-  if (patch.show_replies !== undefined) update.show_replies = patch.show_replies;
-  if (patch.allowed_domains !== undefined) update.allowed_domains = patch.allowed_domains;
+  if (patch.show_replies !== undefined)
+    update.show_replies = patch.show_replies;
+  if (patch.allowed_domains !== undefined)
+    update.allowed_domains = patch.allowed_domains;
 
-  const { data, error } = await supabase
+  const supaAny = supabase as unknown as {
+    from: (t: string) => {
+      update: (patch: Record<string, unknown>) => {
+        eq: (
+          c: string,
+          v: string,
+        ) => {
+          select: (c: string) => {
+            single: () => Promise<{
+              data: unknown;
+              error: { message: string } | null;
+            }>;
+          };
+        };
+      };
+    };
+  };
+  const { data, error } = await supaAny
     .from("review_showcases")
-    .update(update as never)
+    .update(update)
     .eq("id", showcaseId)
     .select(SHOWCASE_SELECT)
     .single();
   if (error) throw new Error(error.message);
-  return data as unknown as ShowcaseRow;
+  return data as ShowcaseRow;
 }
 
 export async function deleteShowcase(
@@ -233,8 +292,15 @@ export async function deleteShowcase(
     .eq("id", showcaseId)
     .maybeSingle();
   if (!sc) return;
-  await assertOwnsBusiness(supabase, userId, (sc as { business_id: string }).business_id);
-  const { error } = await supabase.from("review_showcases").delete().eq("id", showcaseId);
+  await assertOwnsBusiness(
+    supabase,
+    userId,
+    (sc as { business_id: string }).business_id,
+  );
+  const { error } = await supabase
+    .from("review_showcases")
+    .delete()
+    .eq("id", showcaseId);
   if (error) throw new Error(error.message);
 }
 
@@ -247,7 +313,9 @@ export async function fetchShowcaseItems(
   const supabase = makePublishableClient();
   const { data, error } = await supabase
     .from("review_showcase_items")
-    .select(`id, showcase_id, review_id, sort_order, review:reviews!review_showcase_items_review_id_fkey(${ITEM_REVIEW_SELECT})`)
+    .select(
+      `id, showcase_id, review_id, sort_order, review:reviews!review_showcase_items_review_id_fkey(${ITEM_REVIEW_SELECT})`,
+    )
     .eq("showcase_id", showcaseId)
     .order("sort_order", { ascending: true });
   if (error) throw new Error(error.message);
@@ -259,7 +327,9 @@ export async function fetchShowcaseItems(
     review: Record<string, unknown> | null;
   }>;
   return rows
-    .filter((r) => r.review && (r.review as { status: string }).status === "visible")
+    .filter(
+      (r) => r.review && (r.review as { status: string }).status === "visible",
+    )
     .map((r) => ({
       id: r.id,
       showcase_id: r.showcase_id,
@@ -324,13 +394,20 @@ export async function addShowcaseItem(
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const nextOrder = maxRow ? (maxRow as { sort_order: number }).sort_order + 1 : 0;
+  const nextOrder = maxRow
+    ? (maxRow as { sort_order: number }).sort_order + 1
+    : 0;
 
   const { error } = await supabase
     .from("review_showcase_items")
-    .insert({ showcase_id: showcaseId, review_id: reviewId, sort_order: nextOrder });
+    .insert({
+      showcase_id: showcaseId,
+      review_id: reviewId,
+      sort_order: nextOrder,
+    });
   if (error) {
-    if (error.code === "23505") throw new Error("This review is already in the showcase.");
+    if (error.code === "23505")
+      throw new Error("This review is already in the showcase.");
     throw new Error(error.message);
   }
 }
@@ -347,7 +424,11 @@ export async function removeShowcaseItem(
     .eq("id", showcaseId)
     .maybeSingle();
   if (!sc) return;
-  await assertOwnsBusiness(supabase, userId, (sc as { business_id: string }).business_id);
+  await assertOwnsBusiness(
+    supabase,
+    userId,
+    (sc as { business_id: string }).business_id,
+  );
   const { error } = await supabase
     .from("review_showcase_items")
     .delete()
@@ -368,7 +449,11 @@ export async function reorderShowcaseItems(
     .eq("id", showcaseId)
     .maybeSingle();
   if (!sc) return;
-  await assertOwnsBusiness(supabase, userId, (sc as { business_id: string }).business_id);
+  await assertOwnsBusiness(
+    supabase,
+    userId,
+    (sc as { business_id: string }).business_id,
+  );
   for (let i = 0; i < reviewIds.length; i++) {
     await supabase
       .from("review_showcase_items")
@@ -382,13 +467,26 @@ export async function fetchShowcaseStats(
   showcaseId: string,
 ): Promise<{ views: number; clicks: number }> {
   const supabase = makePublishableClient();
-  const { data } = await supabase
+  const supaAny = supabase as unknown as {
+    from: (t: string) => {
+      select: (c: string) => {
+        eq: (
+          c: string,
+          v: string,
+        ) => {
+          maybeSingle: () => Promise<{
+            data: { views: number; clicks: number } | null;
+          }>;
+        };
+      };
+    };
+  };
+  const { data } = await supaAny
     .from("review_showcases")
     .select("views, clicks")
     .eq("id", showcaseId)
     .maybeSingle();
-  const row = data as { views: number; clicks: number } | null;
-  return { views: row?.views ?? 0, clicks: row?.clicks ?? 0 };
+  return { views: data?.views ?? 0, clicks: data?.clicks ?? 0 };
 }
 
 /** Which showcases already contain a given review (for the "In showcase" badge). */
@@ -399,7 +497,9 @@ export async function reviewShowcaseMembership(
   const supabase = makePublishableClient();
   const { data: items } = await supabase
     .from("review_showcase_items")
-    .select("showcase_id, showcase:review_showcases!review_showcase_items_showcase_id_fkey(id, name, business_id)")
+    .select(
+      "showcase_id, showcase:review_showcases!review_showcase_items_showcase_id_fkey(id, name, business_id)",
+    )
     .eq("review_id", reviewId);
   const rows = (items ?? []) as unknown as Array<{
     showcase_id: string;
@@ -410,7 +510,10 @@ export async function reviewShowcaseMembership(
   const ownedIds = new Set(owned.map((s) => s.id));
   return rows
     .filter((r) => r.showcase && ownedIds.has(r.showcase.id))
-    .map((r) => ({ showcase_id: r.showcase!.id, showcase_name: r.showcase!.name }));
+    .map((r) => ({
+      showcase_id: r.showcase!.id,
+      showcase_name: r.showcase!.name,
+    }));
 }
 
 // ── Public payload for the embed ────────────────────────────
@@ -445,14 +548,37 @@ export async function fetchPublicShowcase(
   showcaseId: string,
 ): Promise<ShowcasePublicPayload | null> {
   const supabase = makePublishableClient();
-  const { data: sc, error } = await supabase
+  const supa = supabase as unknown as {
+    from: (t: string) => {
+      select: (c: string) => {
+        eq: (
+          c: string,
+          v: string,
+        ) => {
+          maybeSingle: () => Promise<{
+            data: unknown;
+            error: { message: string } | null;
+          }>;
+        };
+      };
+    };
+  };
+  const { data: sc, error } = await supa
     .from("review_showcases")
-    .select(`${SHOWCASE_SELECT}, businesses!review_showcases_business_id_fkey(id, name, slug, rating, review_count)`)
+    .select(
+      `${SHOWCASE_SELECT}, businesses!review_showcases_business_id_fkey(id, name, slug, rating, review_count)`,
+    )
     .eq("id", showcaseId)
     .maybeSingle();
   if (error || !sc) return null;
-  const row = sc as unknown as ShowcaseRow & {
-    businesses: { id: string; name: string; slug: string; rating: number | null; review_count: number } | null;
+  const row = sc as ShowcaseRow & {
+    businesses: {
+      id: string;
+      name: string;
+      slug: string;
+      rating: number | null;
+      review_count: number;
+    } | null;
   };
   if (!row.businesses) return null;
   const biz = row.businesses;
@@ -478,7 +604,9 @@ export async function fetchPublicShowcase(
       photos: (r.photos as string[] | null) ?? null,
       source: (r.source as string) || "profile",
       reply: row.show_replies ? ((r.reply as string | null) ?? null) : null,
-      reply_at: row.show_replies ? ((r.reply_at as string | null) ?? null) : null,
+      reply_at: row.show_replies
+        ? ((r.reply_at as string | null) ?? null)
+        : null,
       created_at: r.created_at as string,
       profile_url: `https://heapspark.com/business/${biz.slug}#review-${r.id}`,
     }));
@@ -533,16 +661,31 @@ export async function logShowcaseEvent(
   }
   if (!insertErr) {
     const col = kind === "view" ? "views" : "clicks";
-    // Read current then increment (admin client)
-    const { data } = await admin
+    // Read current then increment (admin client) — cast to bypass stale generated types
+    const adminAny = admin as unknown as {
+      from: (t: string) => {
+        select: (c: string) => {
+          eq: (
+            c: string,
+            v: string,
+          ) => {
+            maybeSingle: () => Promise<{ data: Record<string, number> | null }>;
+          };
+        };
+        update: (patch: Record<string, unknown>) => {
+          eq: (c: string, v: string) => Promise<unknown>;
+        };
+      };
+    };
+    const { data } = await adminAny
       .from("review_showcases")
       .select(col)
       .eq("id", showcaseId)
       .maybeSingle();
-    const current = (data as Record<string, number> | null)?.[col] ?? 0;
-    await admin
+    const current = data?.[col] ?? 0;
+    await adminAny
       .from("review_showcases")
-      .update({ [col]: current + 1 } as never)
+      .update({ [col]: current + 1 })
       .eq("id", showcaseId);
   }
 }

@@ -66,9 +66,7 @@ const createSchema = z.object({
 export const createShowcaseFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => createSchema.parse(d))
-  .handler(async ({ context, data }) =>
-    createShowcase(context.userId, data),
-  );
+  .handler(async ({ context, data }) => createShowcase(context.userId, data));
 
 const updateSchema = z.object({
   showcase_id: uuid,

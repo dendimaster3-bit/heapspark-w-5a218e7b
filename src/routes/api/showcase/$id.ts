@@ -42,15 +42,16 @@ export const Route = createFileRoute("/api/showcase/$id")({
 
 function esc(s: string): string {
   return String(s || "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function stars(rating: number): string {
   let s = "";
-  for (let i = 1; i <= 5; i++) s += i <= Math.round(rating) ? "\u2605" : "\u2606";
+  for (let i = 1; i <= 5; i++)
+    s += i <= Math.round(rating) ? "\u2605" : "\u2606";
   return s;
 }
 
