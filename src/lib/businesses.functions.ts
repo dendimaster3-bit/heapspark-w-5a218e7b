@@ -144,7 +144,7 @@ export const createBusiness = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing) slug = `${base}-${Math.random().toString(36).slice(2, 6)}`;
 
-    // ── insert business (pending) ──
+    // ── insert business (pending). Free plan: no owner payment required. ──
     const { data: business, error: bErr } = await supabase
       .from("businesses")
       .insert({
@@ -169,7 +169,9 @@ export const createBusiness = createServerFn({ method: "POST" })
         promo_offer: data.promo_offer ?? null,
         logo: data.photos?.[0] ?? null,
         cover: data.photos?.[1] ?? null,
+        gallery: data.photos ?? null,
         status: "pending",
+        is_claimed: true,
       })
       .select("id, slug")
       .single();
@@ -230,4 +232,78 @@ export const createBusiness = createServerFn({ method: "POST" })
       amountRs,
       requiresPayment,
     } satisfies CreateBusinessResult;
+  });
+
+// ── Phase 2C: superadmin create an unclaimed business (owner_id null, is_claimed false) ──
+const adminCreateSchema = z.object({
+  name: z.string().min(2).max(120),
+  category_slug: z.string().min(1).max(120),
+  district_slug: z.string().min(1).max(120),
+  locality_slug: z.string().min(1).max(120),
+  description: z.string().max(2000).optional(),
+  phone: z.string().max(60).optional(),
+  email: z.string().email().max(200).optional(),
+  website: z.string().url().max(300).optional(),
+  address: z.string().max(300).optional(),
+  google_maps_url: z.string().url().max(500).optional(),
+});
+
+export const adminCreateUnclaimedBusiness = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => adminCreateSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const { supabase, userId } = context;
+    // superadmin check
+    const { data: isAdmin } = await supabase.rpc("has_role", {
+      _user_id: userId,
+      _role: "superadmin",
+    });
+    if (!isAdmin) throw new Error("Unauthorized: superadmin only.");
+
+    const base = slugify(data.name);
+    let slug = base || `business-${Date.now()}`;
+    const { data: existing } = await supabase
+      .from("businesses")
+      .select("slug")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (existing) slug = `${base}-${Math.random().toString(36).slice(2, 6)}`;
+
+    const { data: business, error } = await supabase
+      .from("businesses")
+      .insert({
+        owner_id: null,
+        slug,
+        name: data.name,
+        category_slug: data.category_slug,
+        description: data.description ?? null,
+        district_slug: data.district_slug,
+        locality_slug: data.locality_slug,
+        address: data.address ?? null,
+        phone: data.phone ?? null,
+        email: data.email ?? null,
+        website: data.website ?? null,
+        google_maps_url: data.google_maps_url ?? null,
+        status: "active",
+        is_claimed: false,
+      })
+      .select("id, slug")
+      .single();
+
+    if (error || !business) {
+      throw new Error(`Failed to create unclaimed business: ${error?.message}`);
+    }
+
+    // free membership row
+    await supabase.from("memberships").insert({
+      business_id: business.id,
+      plan: "free",
+      status: "active",
+      is_founding: false,
+    });
+
+    return {
+      businessId: business.id,
+      businessSlug: business.slug,
+    };
   });

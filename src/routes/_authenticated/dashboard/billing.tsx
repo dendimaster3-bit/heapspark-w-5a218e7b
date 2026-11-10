@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { BillingPage } from "@/components/dashboard/BillingPage";
 
 export const Route = createFileRoute("/_authenticated/dashboard/billing")({
-  component: () => (
-    <DashboardPage
-      title="Billing"
-      description="Manage your membership, invoices and payment methods."
-    />
-  ),
+  component: BillingPage,
 });

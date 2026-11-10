@@ -89,6 +89,40 @@ export const Route = createFileRoute("/api/payments/callback")({
           );
         }
 
+        // ── Phase 2C: apply membership perks (founding status, Premium perks) ──
+        try {
+          const { data: fullPayment } = await supabaseAdmin
+            .from("payments")
+            .select("product_type, product_ref, business_id")
+            .eq("id", paymentId)
+            .maybeSingle();
+
+          if (
+            fullPayment?.product_type === "membership" &&
+            fullPayment.business_id
+          ) {
+            const ref = (fullPayment.product_ref ?? {}) as Record<
+              string,
+              unknown
+            >;
+            const plan = String(ref.plan ?? "");
+            const billingCycle = String(ref.billing_cycle ?? "monthly");
+            const { processPaidMembershipPerks } =
+              await import("@/lib/phase2c.server");
+            await processPaidMembershipPerks(
+              fullPayment.business_id,
+              plan,
+              billingCycle,
+              0,
+            );
+          }
+        } catch (perksErr) {
+          console.error(
+            "[payments/callback] perks processing failed",
+            perksErr,
+          );
+        }
+
         return Response.json({ ok: true, status: "paid" });
       },
     },

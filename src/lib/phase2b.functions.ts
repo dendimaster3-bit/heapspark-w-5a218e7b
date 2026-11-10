@@ -9,8 +9,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/integrations/supabase/types";
+import type { Json } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { makeCallbackToken } from "./businesses.functions";
 import {
@@ -111,7 +110,21 @@ export const createAdBooking = createServerFn({ method: "POST" })
     if (pErr || !product) {
       throw new Error("Ad product not found.");
     }
-    const amountRs = Number(product.price_rs);
+    let amountRs = Number(product.price_rs);
+
+    // Phase 2C: apply ad_discount_pct from plan features if a business is linked
+    if (data.business_id) {
+      const { canUse, limit } = await import("./features.server");
+      const appliesDiscount =
+        data.product_slug === "main_ad_spot" ||
+        data.product_slug === "premium_category_spot";
+      if (appliesDiscount) {
+        const pct = await limit(data.business_id, "ad_discount_pct");
+        if (pct > 0) {
+          amountRs = Math.round(amountRs * (1 - pct / 100));
+        }
+      }
+    }
 
     // insert booking (pending_payment)
     const { data: booking, error: bErr } = await supabase
@@ -420,43 +433,36 @@ export const getMyReferrals = createServerFn({ method: "GET" })
   });
 
 // ── Admin reads (superadmin only) ─────────────────────────────
-async function requireSuperadmin(
-  supabase: SupabaseClient<Database>,
-  userId: string,
-) {
-  const { data, error } = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: "superadmin",
-  });
-  if (error || !data) {
-    throw new Error("Unauthorized: superadmin only.");
-  }
+async function requireSuperadmin(userId: string) {
+  const { isSuperadmin } = await import("./phase2c.server");
+  const ok = await isSuperadmin(userId);
+  if (!ok) throw new Error("Unauthorized: superadmin only.");
 }
 
 export const adminGetServiceOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireSuperadmin(context.supabase, context.userId);
+    await requireSuperadmin(context.userId);
     return fetchAllServiceOrders();
   });
 
 export const adminGetPartnerApplications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireSuperadmin(context.supabase, context.userId);
+    await requireSuperadmin(context.userId);
     return fetchAllPartnerApplications();
   });
 
 export const adminGetContactMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireSuperadmin(context.supabase, context.userId);
+    await requireSuperadmin(context.userId);
     return fetchAllContactMessages();
   });
 
 export const adminGetReferrals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireSuperadmin(context.supabase, context.userId);
+    await requireSuperadmin(context.userId);
     return fetchAllReferrals();
   });

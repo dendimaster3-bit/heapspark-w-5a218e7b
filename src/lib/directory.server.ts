@@ -32,6 +32,7 @@ export interface BusinessRow {
   is_featured: boolean;
   is_founding_member: boolean;
   founding_partner_category: string | null;
+  is_claimed: boolean;
   status: string;
   rating: number | null;
   review_count: number | null;
@@ -73,7 +74,7 @@ export interface SettingsRow {
 }
 
 const BUSINESS_SELECT =
-  "id, slug, name, logo, cover, category_slug, description, district_slug, locality_slug, address, phone, whatsapp, email, website, google_maps_url, google_review_link, services, products, social, hours, promo_offer, is_featured, is_founding_member, founding_partner_category, status, rating, review_count";
+  "id, slug, name, logo, cover, category_slug, description, district_slug, locality_slug, address, phone, whatsapp, email, website, google_maps_url, google_review_link, services, products, social, hours, promo_offer, is_featured, is_founding_member, founding_partner_category, is_claimed, status, rating, review_count, gallery";
 
 /**
  * Create a publishable server client for public read-only Data API calls.
@@ -117,7 +118,64 @@ export async function fetchActiveBusinesses(): Promise<BusinessRow[]> {
     console.error("[directory] fetchActiveBusinesses", error.message);
     return [];
   }
-  return (data ?? []) as unknown as BusinessRow[];
+  const rows = (data ?? []) as unknown as BusinessRow[];
+  // Phase 2C ordering: featured (paid ad placements) first, then by plan tier,
+  // then rating, then review_count. Plan tier is derived from memberships.
+  return orderBusinesses(rows);
+}
+
+/** Order businesses: featured first, then Pro/Premium, then Basic/Free, then rating, then review_count. */
+async function orderBusinesses(rows: BusinessRow[]): Promise<BusinessRow[]> {
+  if (rows.length === 0) return rows;
+  const supabase = makePublishableClient();
+  const businessIds = rows.map((r) => r.id);
+  const { data: memberships } = await supabase
+    .from("memberships")
+    .select("business_id, plan, status, expires_at")
+    .in("business_id", businessIds)
+    .eq("status", "active")
+    .order("created_at", { ascending: false });
+
+  // Build a map of business_id -> active plan
+  const planMap = new Map<string, string>();
+  if (memberships) {
+    for (const m of memberships) {
+      if (planMap.has(m.business_id)) continue;
+      // skip expired
+      if (m.expires_at && new Date(m.expires_at).getTime() < Date.now()) {
+        planMap.set(m.business_id, "free");
+        continue;
+      }
+      planMap.set(m.business_id, (m.plan ?? "free").toLowerCase());
+    }
+  }
+
+  const tierRank = (plan: string | undefined): number => {
+    const p = (plan ?? "free").toLowerCase();
+    if (p === "premium") return 3;
+    if (p === "pro") return 2;
+    if (p === "basic") return 1;
+    return 0;
+  };
+
+  return [...rows].sort((a, b) => {
+    // featured first
+    const fa = a.is_featured ? 1 : 0;
+    const fb = b.is_featured ? 1 : 0;
+    if (fa !== fb) return fb - fa;
+    // plan tier
+    const ta = tierRank(planMap.get(a.id));
+    const tb = tierRank(planMap.get(b.id));
+    if (ta !== tb) return tb - ta;
+    // rating
+    const ra = a.rating ?? 0;
+    const rb = b.rating ?? 0;
+    if (rb !== ra) return rb - ra;
+    // review count
+    const ca = a.review_count ?? 0;
+    const cb = b.review_count ?? 0;
+    return cb - ca;
+  });
 }
 
 /** Fetch a single business by slug (must be active for public reads). */

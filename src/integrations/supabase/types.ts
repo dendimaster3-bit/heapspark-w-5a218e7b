@@ -110,10 +110,78 @@ export type Database = {
         }
         Relationships: []
       }
+      business_claims: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_claims_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_members: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_members_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       businesses: {
         Row: {
           address: string | null
           category_slug: string
+          claim_status: string | null
           cover: string | null
           created_at: string
           description: string | null
@@ -125,12 +193,16 @@ export type Database = {
           google_review_link: string | null
           hours: Json | null
           id: string
+          is_claimed: boolean
           is_featured: boolean
           is_founding_member: boolean
           locality_slug: string
+          locked_billing_cycle: string | null
+          locked_price_rs: number | null
           logo: string | null
           name: string
           owner_id: string | null
+          parent_id: string | null
           phone: string | null
           products: string[] | null
           promo_offer: string | null
@@ -147,6 +219,7 @@ export type Database = {
         Insert: {
           address?: string | null
           category_slug: string
+          claim_status?: string | null
           cover?: string | null
           created_at?: string
           description?: string | null
@@ -158,12 +231,16 @@ export type Database = {
           google_review_link?: string | null
           hours?: Json | null
           id?: string
+          is_claimed?: boolean
           is_featured?: boolean
           is_founding_member?: boolean
           locality_slug: string
+          locked_billing_cycle?: string | null
+          locked_price_rs?: number | null
           logo?: string | null
           name: string
           owner_id?: string | null
+          parent_id?: string | null
           phone?: string | null
           products?: string[] | null
           promo_offer?: string | null
@@ -180,6 +257,7 @@ export type Database = {
         Update: {
           address?: string | null
           category_slug?: string
+          claim_status?: string | null
           cover?: string | null
           created_at?: string
           description?: string | null
@@ -191,12 +269,16 @@ export type Database = {
           google_review_link?: string | null
           hours?: Json | null
           id?: string
+          is_claimed?: boolean
           is_featured?: boolean
           is_founding_member?: boolean
           locality_slug?: string
+          locked_billing_cycle?: string | null
+          locked_price_rs?: number | null
           logo?: string | null
           name?: string
           owner_id?: string | null
+          parent_id?: string | null
           phone?: string | null
           products?: string[] | null
           promo_offer?: string | null
@@ -210,7 +292,15 @@ export type Database = {
           website?: string | null
           whatsapp?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "businesses_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       categories: {
         Row: {
@@ -281,6 +371,41 @@ export type Database = {
         }
         Relationships: []
       }
+      credits: {
+        Row: {
+          amount: number
+          business_id: string
+          created_at: string
+          id: string
+          kind: string
+          reason: string | null
+        }
+        Insert: {
+          amount?: number
+          business_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          reason?: string | null
+        }
+        Update: {
+          amount?: number
+          business_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credits_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       districts: {
         Row: {
           created_at: string
@@ -342,34 +467,43 @@ export type Database = {
       }
       memberships: {
         Row: {
+          amount_rs: number | null
           billing_cycle: string | null
           business_id: string
           created_at: string
           expires_at: string | null
           id: string
           is_founding: boolean
+          locked_billing_cycle: string | null
+          locked_price_rs: number | null
           plan: string
           started_at: string | null
           status: string
         }
         Insert: {
+          amount_rs?: number | null
           billing_cycle?: string | null
           business_id: string
           created_at?: string
           expires_at?: string | null
           id?: string
           is_founding?: boolean
+          locked_billing_cycle?: string | null
+          locked_price_rs?: number | null
           plan: string
           started_at?: string | null
           status?: string
         }
         Update: {
+          amount_rs?: number | null
           billing_cycle?: string | null
           business_id?: string
           created_at?: string
           expires_at?: string | null
           id?: string
           is_founding?: boolean
+          locked_billing_cycle?: string | null
+          locked_price_rs?: number | null
           plan?: string
           started_at?: string | null
           status?: string

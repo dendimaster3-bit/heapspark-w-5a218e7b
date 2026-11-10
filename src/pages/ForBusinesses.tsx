@@ -32,6 +32,7 @@ import {
   BenefitsSection,
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
+import { PlanComparisonTable } from "@/components/PlanComparisonTable";
 import { ArrowRight, Upload, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { createBusiness } from "@/lib/businesses.functions";
@@ -331,7 +332,10 @@ export default function ForBusinesses() {
       <HowItWorksSection />
 
       {/* Signup Form */}
-      <section id="signup" className="max-w-3xl mx-auto mb-16 scroll-mt-20">
+      <section
+        id="list-your-business"
+        className="max-w-3xl mx-auto mb-16 scroll-mt-20"
+      >
         <Card>
           <CardContent className="p-6 md:p-8">
             <h2 className="text-2xl font-bold mb-2">List Your Business</h2>
@@ -568,6 +572,23 @@ export default function ForBusinesses() {
             </form>
           </CardContent>
         </Card>
+      </section>
+
+      {/* Plan comparison table */}
+      <section className="max-w-5xl mx-auto">
+        <PlanComparisonTable
+          onChoose={(p) => {
+            const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
+            setPlan(
+              p === "free"
+                ? "free"
+                : `${p === "basic" ? "founding" : p}-${cycle}`,
+            );
+            document
+              .getElementById("list-your-business")
+              ?.scrollIntoView({ behavior: "smooth" });
+          }}
+        />
       </section>
 
       {/* FAQ */}

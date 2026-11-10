@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useParams, Link } from "@/lib/router-compat";
 import {
@@ -11,6 +11,7 @@ import {
   Star,
   Navigation,
   Zap,
+  Flag,
 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/directory/BusinessCard";
@@ -29,16 +30,32 @@ import {
 import { PREMIUM_CATEGORY_SPOTS } from "@/data/advertising";
 import { BusinessGallery } from "@/components/directory/BusinessGallery";
 import { BusinessReviews } from "@/components/directory/BusinessReviews";
+import { submitClaim } from "@/lib/phase2c.functions";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { toast } from "sonner";
 
 export default function BusinessProfile() {
   const { businessSlug } = useParams();
   const fetchBusiness = useServerFn(getBusinessBySlug);
+  const submitClaimFn = useServerFn(submitClaim);
+  const queryClient = useQueryClient();
+  const { session } = useAuthSession();
 
   const { data: row, isLoading } = useQuery({
     queryKey: ["business", businessSlug],
     queryFn: () => fetchBusiness({ data: { slug: businessSlug! } }),
     enabled: !!businessSlug,
     staleTime: 1000 * 60 * 5,
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: (businessId: string) =>
+      submitClaimFn({ data: { business_id: businessId } }),
+    onSuccess: () => {
+      toast.success("Claim submitted! An admin will review your request.");
+      queryClient.invalidateQueries({ queryKey: ["business", businessSlug] });
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   if (isLoading) {
@@ -177,6 +194,38 @@ export default function BusinessProfile() {
               )}
             </div>
           </div>
+
+          {/* Claim banner for unclaimed businesses */}
+          {row &&
+            !(row as BusinessRow & { is_claimed?: boolean }).is_claimed && (
+              <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                <div className="flex items-center gap-2">
+                  <Flag className="w-5 h-5 text-primary shrink-0" />
+                  <div>
+                    <p className="font-semibold">Own this business? Claim it</p>
+                    <p className="text-sm text-muted-foreground">
+                      Verify ownership to manage this profile, reply to reviews
+                      and more.
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (!session) {
+                      toast.message("Please sign in to claim this business.");
+                      return;
+                    }
+                    claimMutation.mutate(row.id);
+                  }}
+                  disabled={claimMutation.isPending}
+                >
+                  {claimMutation.isPending
+                    ? "Submitting…"
+                    : "Claim this business"}
+                </Button>
+              </div>
+            )}
 
           {business.description && (
             <section>
