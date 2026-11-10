@@ -5,13 +5,20 @@ import {
   EmptyDirectoryState,
   Breadcrumbs,
 } from "@/components/directory/BusinessCard";
-import { getDistrict, localityName, mapBusinessRow } from "@/data/directory";
+import { mapBusinessRow } from "@/data/directory";
 import { useActiveBusinesses } from "@/hooks/use-directory-data";
+import { useDistricts, useLocalities } from "@/hooks/use-phase2b-data";
 
 export default function LocalityPage() {
   const { districtSlug, localitySlug } = useParams();
-  const district = districtSlug ? getDistrict(districtSlug) : undefined;
+  const { data: districts } = useDistricts();
+  const { data: localities } = useLocalities();
   const { data: businessRows } = useActiveBusinesses();
+
+  const district = (districts ?? []).find((d) => d.slug === districtSlug);
+  const locality = (localities ?? []).find(
+    (l) => l.district_slug === districtSlug && l.slug === localitySlug,
+  );
 
   if (!district || !localitySlug) {
     return (
@@ -24,7 +31,7 @@ export default function LocalityPage() {
     );
   }
 
-  const locName = localityName(district.slug, localitySlug);
+  const locName = locality?.name ?? localitySlug;
   const businesses = (businessRows ?? [])
     .filter(
       (b) =>

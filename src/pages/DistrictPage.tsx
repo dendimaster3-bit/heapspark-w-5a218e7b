@@ -5,14 +5,21 @@ import {
   EmptyDirectoryState,
   Breadcrumbs,
 } from "@/components/directory/BusinessCard";
-import { getDistrict, localityName, mapBusinessRow } from "@/data/directory";
+import { mapBusinessRow } from "@/data/directory";
 import { Button } from "@/components/ui/button";
 import { useActiveBusinesses } from "@/hooks/use-directory-data";
+import { useDistricts, useLocalities } from "@/hooks/use-phase2b-data";
 
 export default function DistrictPage() {
   const { districtSlug } = useParams();
-  const district = districtSlug ? getDistrict(districtSlug) : undefined;
+  const { data: districts } = useDistricts();
+  const { data: localities } = useLocalities();
   const { data: businessRows } = useActiveBusinesses();
+
+  const district = (districts ?? []).find((d) => d.slug === districtSlug);
+  const districtLocals = (localities ?? []).filter(
+    (l) => l.district_slug === districtSlug,
+  );
 
   if (!district) {
     return (
@@ -56,10 +63,15 @@ export default function DistrictPage() {
       <div className="mb-10">
         <h2 className="text-lg font-semibold mb-3">Towns & Localities</h2>
         <div className="flex flex-wrap gap-2">
-          {district.localities.map((l) => (
-            <Button key={l} variant="outline" size="sm" asChild>
-              <Link to={`/businesses/${district.slug}/${l}`}>
-                {localityName(district.slug, l)}
+          {districtLocals.map((l) => (
+            <Button
+              key={`${l.district_slug}-${l.slug}`}
+              variant="outline"
+              size="sm"
+              asChild
+            >
+              <Link to={`/businesses/${district.slug}/${l.slug}`}>
+                {l.name}
               </Link>
             </Button>
           ))}
