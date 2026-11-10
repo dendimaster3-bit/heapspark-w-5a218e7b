@@ -88,7 +88,10 @@ export async function updateOwnerWidgetSettings(
   const { canUse, limit } = await import("./features.server");
   const widgetTabsLimit = await limit(businessId, "widget_tabs");
   const widgetDomainsLimit = await limit(businessId, "widget_domains");
-  const brandingRemovable = await canUse(businessId, "widget_branding_removable");
+  const brandingRemovable = await canUse(
+    businessId,
+    "widget_branding_removable",
+  );
 
   const update: {
     updated_at: string;
@@ -115,7 +118,12 @@ export async function updateOwnerWidgetSettings(
   }
   if (patch.allowed_domains !== undefined) {
     const cleaned = patch.allowed_domains
-      .map((d) => d.replace(/^https?:\/\//, "").replace(/\/$/, "").toLowerCase())
+      .map((d) =>
+        d
+          .replace(/^https?:\/\//, "")
+          .replace(/\/$/, "")
+          .toLowerCase(),
+      )
       .filter(Boolean)
       .slice(0, Math.max(widgetDomainsLimit, 0));
     update.allowed_domains = cleaned;
@@ -128,7 +136,8 @@ export async function updateOwnerWidgetSettings(
     .eq("business_id", businessId)
     .select(SETTINGS_SELECT)
     .single();
-  if (error) throw new Error(`Failed to update widget settings: ${error.message}`);
+  if (error)
+    throw new Error(`Failed to update widget settings: ${error.message}`);
   return data as unknown as WidgetSettingsRow;
 }
 
@@ -293,7 +302,9 @@ export async function fetchMyFeedback(
   const db = await adminClient();
   const { data: items, error } = await db
     .from("feedback_items")
-    .select("id, business_id, type, title, body, status, vote_count, created_at")
+    .select(
+      "id, business_id, type, title, body, status, vote_count, created_at",
+    )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
   if (error || !items) return [];

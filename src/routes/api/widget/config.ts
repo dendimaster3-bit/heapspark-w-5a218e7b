@@ -17,7 +17,8 @@ function corsHeaders() {
 export const Route = createFileRoute("/api/widget/config")({
   server: {
     handlers: {
-      OPTIONS: async () => new Response(null, { status: 204, headers: corsHeaders() }),
+      OPTIONS: async () =>
+        new Response(null, { status: 204, headers: corsHeaders() }),
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const key = url.searchParams.get("key");

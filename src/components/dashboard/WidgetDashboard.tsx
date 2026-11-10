@@ -30,7 +30,12 @@ const TAB_LABELS: Record<string, string> = {
   leave_review: "Leave review",
 };
 
-const ALL_TABS = ["report_issue", "request_feature", "share_feedback", "leave_review"];
+const ALL_TABS = [
+  "report_issue",
+  "request_feature",
+  "share_feedback",
+  "leave_review",
+];
 
 export function WidgetDashboard() {
   const fetchBusinesses = useServerFn(getMyBusinesses);
@@ -45,7 +50,8 @@ export function WidgetDashboard() {
   });
 
   const [selectedId, setSelectedId] = useState<string>("");
-  const businessId = selectedId || (businesses[0] as { id: string } | undefined)?.id || "";
+  const businessId =
+    selectedId || (businesses[0] as { id: string } | undefined)?.id || "";
   const [copied, setCopied] = useState(false);
 
   const { data: settings, isLoading } = useQuery({
@@ -60,7 +66,9 @@ export function WidgetDashboard() {
       saveSettings({ data: { business_id: businessId, ...patch } }),
     onSuccess: () => {
       toast.success("Widget settings saved.");
-      queryClient.invalidateQueries({ queryKey: ["widget-settings", businessId] });
+      queryClient.invalidateQueries({
+        queryKey: ["widget-settings", businessId],
+      });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -87,8 +95,8 @@ export function WidgetDashboard() {
           <Code2 className="w-5 h-5 text-primary" /> Feedback widget
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Embed a Feedbask-style feedback widget on your website. Configure tabs,
-          position, accent and allowed domains.
+          Embed a Feedbask-style feedback widget on your website. Configure
+          tabs, position, accent and allowed domains.
         </p>
       </div>
 
@@ -122,7 +130,9 @@ export function WidgetDashboard() {
               <h2 className="font-semibold">Configuration</h2>
 
               <div className="flex items-center justify-between">
-                <Label htmlFor="enabled" className="text-sm">Widget enabled</Label>
+                <Label htmlFor="enabled" className="text-sm">
+                  Widget enabled
+                </Label>
                 <Switch
                   id="enabled"
                   checked={settings.enabled}
@@ -136,7 +146,10 @@ export function WidgetDashboard() {
                   {ALL_TABS.map((tab) => {
                     const checked = settings.tabs?.includes(tab as never);
                     return (
-                      <div key={tab} className="flex items-center justify-between">
+                      <div
+                        key={tab}
+                        className="flex items-center justify-between"
+                      >
                         <span className="text-sm">{TAB_LABELS[tab]}</span>
                         <Switch
                           checked={!!checked}
@@ -176,7 +189,9 @@ export function WidgetDashboard() {
               </div>
 
               <div>
-                <Label className="text-xs" htmlFor="label">Button label</Label>
+                <Label className="text-xs" htmlFor="label">
+                  Button label
+                </Label>
                 <Input
                   id="label"
                   value={settings.label}
@@ -189,14 +204,22 @@ export function WidgetDashboard() {
                   size="sm"
                   variant="ghost"
                   className="mt-1 text-xs"
-                  onClick={() => saveMutation.mutate({ label: (document.getElementById("label") as HTMLInputElement)?.value || "Feedback" })}
+                  onClick={() =>
+                    saveMutation.mutate({
+                      label:
+                        (document.getElementById("label") as HTMLInputElement)
+                          ?.value || "Feedback",
+                    })
+                  }
                 >
                   Save label
                 </Button>
               </div>
 
               <div>
-                <Label className="text-xs" htmlFor="accent">Accent colour (hex, optional)</Label>
+                <Label className="text-xs" htmlFor="accent">
+                  Accent colour (hex, optional)
+                </Label>
                 <div className="flex items-center gap-2 mt-1">
                   <Input
                     id="accent"
@@ -208,7 +231,12 @@ export function WidgetDashboard() {
                     size="sm"
                     onClick={() =>
                       saveMutation.mutate({
-                        accent: (document.getElementById("accent") as HTMLInputElement)?.value || null,
+                        accent:
+                          (
+                            document.getElementById(
+                              "accent",
+                            ) as HTMLInputElement
+                          )?.value || null,
                       })
                     }
                   >
@@ -226,12 +254,16 @@ export function WidgetDashboard() {
                 </div>
                 <Switch
                   checked={settings.show_branding}
-                  onCheckedChange={(v) => saveMutation.mutate({ show_branding: v })}
+                  onCheckedChange={(v) =>
+                    saveMutation.mutate({ show_branding: v })
+                  }
                 />
               </div>
 
               <div>
-                <Label className="text-xs" htmlFor="domains">Allowed domains (one per line)</Label>
+                <Label className="text-xs" htmlFor="domains">
+                  Allowed domains (one per line)
+                </Label>
                 <textarea
                   id="domains"
                   defaultValue={(settings.allowed_domains || []).join("\n")}
@@ -244,8 +276,16 @@ export function WidgetDashboard() {
                   variant="ghost"
                   className="mt-1 text-xs"
                   onClick={() => {
-                    const raw = (document.getElementById("domains") as HTMLTextAreaElement)?.value || "";
-                    const domains = raw.split("\n").map((d) => d.trim()).filter(Boolean);
+                    const raw =
+                      (
+                        document.getElementById(
+                          "domains",
+                        ) as HTMLTextAreaElement
+                      )?.value || "";
+                    const domains = raw
+                      .split("\n")
+                      .map((d) => d.trim())
+                      .filter(Boolean);
                     saveMutation.mutate({ allowed_domains: domains });
                   }}
                 >
@@ -265,8 +305,7 @@ export function WidgetDashboard() {
               <CardContent className="p-5 space-y-3">
                 <h2 className="font-semibold">Embed snippet</h2>
                 <p className="text-xs text-muted-foreground">
-                  Paste this before the closing {"</body>"} tag on
-                  your website.
+                  Paste this before the closing {"</body>"} tag on your website.
                 </p>
                 <div className="relative">
                   <pre className="text-xs bg-muted rounded-lg p-3 pr-10 overflow-x-auto font-mono whitespace-pre-wrap break-all">
@@ -282,7 +321,11 @@ export function WidgetDashboard() {
                       setTimeout(() => setCopied(false), 2000);
                     }}
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
                   </Button>
                 </div>
               </CardContent>
@@ -292,8 +335,8 @@ export function WidgetDashboard() {
               <CardContent className="p-5 space-y-3">
                 <h2 className="font-semibold">Live preview</h2>
                 <p className="text-xs text-muted-foreground">
-                  This is how the widget appears on your site. The floating button
-                  is shown bottom-right.
+                  This is how the widget appears on your site. The floating
+                  button is shown bottom-right.
                 </p>
                 <div className="relative h-64 rounded-lg border bg-muted/30 overflow-hidden">
                   <div className="absolute inset-0 p-4 text-xs text-muted-foreground">
@@ -303,14 +346,33 @@ export function WidgetDashboard() {
                     className="absolute bottom-4 right-4 w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg"
                     style={{ backgroundColor: settings.accent || "#fc6602" }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                     </svg>
                   </div>
                 </div>
-                <Button asChild variant="outline" size="sm" className="w-full text-xs">
-                  <a href={`/business/${(businesses.find((b) => b.id === businessId) as { slug?: string } | undefined)?.slug || ""}/roadmap`} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> View public roadmap
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs"
+                >
+                  <a
+                    href={`/business/${(businesses.find((b) => b.id === businessId) as { slug?: string } | undefined)?.slug || ""}/roadmap`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> View public
+                    roadmap
                   </a>
                 </Button>
               </CardContent>

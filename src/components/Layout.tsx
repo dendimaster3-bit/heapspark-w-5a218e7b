@@ -100,18 +100,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     <NavigationMenuContent>
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
                         <ListItem
-                          to="/product/heapspark-plate"
-                          title="Heapspark Plate"
-                        >
-                          QR Code enabled review plates.
-                        </ListItem>
-                        <ListItem
-                          to="/product/heapspark-stand"
-                          title="Heapspark Stand"
-                        >
-                          QR Code & NFC review stands.
-                        </ListItem>
-                        <ListItem
                           to="/software/heapspark-ai"
                           title="Heapspark AI"
                         >
@@ -194,20 +182,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     <div className="px-3 py-1 mt-2 text-xs font-semibold text-muted-foreground uppercase">
                       Services
                     </div>
-                    <Link
-                      to="/product/heapspark-plate"
-                      onClick={() => setIsOpen(false)}
-                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Heapspark Plate
-                    </Link>
-                    <Link
-                      to="/product/heapspark-stand"
-                      onClick={() => setIsOpen(false)}
-                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Heapspark Stand
-                    </Link>
                     <Link
                       to="/software/heapspark-ai"
                       onClick={() => setIsOpen(false)}

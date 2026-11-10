@@ -39,7 +39,8 @@ export function InlineWidget({ publicKey }: { publicKey: string }) {
             (data as { full_name?: string } | null)?.full_name ||
             session.user.email ||
             "User";
-          const avatar = (data as { avatar_url?: string } | null)?.avatar_url || null;
+          const avatar =
+            (data as { avatar_url?: string } | null)?.avatar_url || null;
           const token = session.access_token;
           window.HeapsparkWidget.setSession(token, name, avatar);
         }

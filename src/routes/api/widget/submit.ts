@@ -44,7 +44,8 @@ const submitSchema = z.object({
 export const Route = createFileRoute("/api/widget/submit")({
   server: {
     handlers: {
-      OPTIONS: async () => new Response(null, { status: 204, headers: corsHeaders() }),
+      OPTIONS: async () =>
+        new Response(null, { status: 204, headers: corsHeaders() }),
       POST: async ({ request }) => {
         let body: unknown;
         try {
@@ -137,7 +138,9 @@ export const Route = createFileRoute("/api/widget/submit")({
   },
 });
 
-async function resolveUserFromToken(token: string): Promise<string | undefined> {
+async function resolveUserFromToken(
+  token: string,
+): Promise<string | undefined> {
   try {
     const { createClient } = await import("@supabase/supabase-js");
     const url = process.env.SUPABASE_URL;

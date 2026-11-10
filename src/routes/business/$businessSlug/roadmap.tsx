@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { getRoadmap, castVote, postRoadmapComment } from "@/lib/widget.functions";
+import {
+  getRoadmap,
+  castVote,
+  postRoadmapComment,
+} from "@/lib/widget.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
@@ -75,7 +79,11 @@ function RoadmapPage() {
   if (!data) {
     return (
       <div className="container py-24 text-center">
-        <SEOHead title="Roadmap not found" description="This roadmap is not available." noIndex />
+        <SEOHead
+          title="Roadmap not found"
+          description="This roadmap is not available."
+          noIndex
+        />
         <h1 className="text-2xl font-bold mb-4">Roadmap not available</h1>
         <p className="text-muted-foreground">
           This business hasn't enabled a public roadmap.
@@ -117,13 +125,17 @@ function RoadmapPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[item.status]}`}>
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[item.status]}`}
+                      >
                         {STATUS_LABELS[item.status]}
                       </span>
                     </div>
                     <p className="font-semibold text-sm">{item.title}</p>
                     {item.body && (
-                      <p className="text-sm text-muted-foreground mt-1">{item.body}</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {item.body}
+                      </p>
                     )}
                   </div>
                   <button
@@ -141,7 +153,9 @@ function RoadmapPage() {
                     }`}
                   >
                     <ChevronUp className="w-4 h-4" />
-                    <span className="text-xs font-semibold">{item.vote_count}</span>
+                    <span className="text-xs font-semibold">
+                      {item.vote_count}
+                    </span>
                   </button>
                 </div>
 
@@ -149,7 +163,9 @@ function RoadmapPage() {
                   <div className="space-y-1.5 pt-2 border-t">
                     {item.comments.map((c) => (
                       <div key={c.id} className="text-xs">
-                        <span className="font-medium text-foreground">{c.author_name || "User"}: </span>
+                        <span className="font-medium text-foreground">
+                          {c.author_name || "User"}:{" "}
+                        </span>
                         <span className="text-muted-foreground">{c.body}</span>
                       </div>
                     ))}
@@ -169,9 +185,14 @@ function RoadmapPage() {
                       <Button
                         size="sm"
                         className="text-xs h-7"
-                        disabled={commentMutation.isPending || !commentText.trim()}
+                        disabled={
+                          commentMutation.isPending || !commentText.trim()
+                        }
                         onClick={() =>
-                          commentMutation.mutate({ id: item.id, body: commentText.trim() })
+                          commentMutation.mutate({
+                            id: item.id,
+                            body: commentText.trim(),
+                          })
                         }
                       >
                         <Send className="w-3 h-3" /> Post

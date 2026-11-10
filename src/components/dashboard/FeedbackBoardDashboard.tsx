@@ -19,10 +19,22 @@ import { toast } from "sonner";
 
 const COLUMNS = [
   { key: "new", label: "New", color: "bg-blue-500/10 text-blue-500" },
-  { key: "planned", label: "Planned", color: "bg-purple-500/10 text-purple-500" },
-  { key: "in_progress", label: "In progress", color: "bg-amber-500/10 text-amber-500" },
+  {
+    key: "planned",
+    label: "Planned",
+    color: "bg-purple-500/10 text-purple-500",
+  },
+  {
+    key: "in_progress",
+    label: "In progress",
+    color: "bg-amber-500/10 text-amber-500",
+  },
   { key: "done", label: "Done", color: "bg-emerald-500/10 text-emerald-500" },
-  { key: "declined", label: "Declined", color: "bg-muted text-muted-foreground" },
+  {
+    key: "declined",
+    label: "Declined",
+    color: "bg-muted text-muted-foreground",
+  },
 ];
 
 const TYPE_LABELS: Record<string, string> = {
@@ -45,7 +57,8 @@ export function FeedbackBoardDashboard() {
   });
 
   const [selectedId, setSelectedId] = useState<string>("");
-  const businessId = selectedId || (businesses[0] as { id: string } | undefined)?.id || "";
+  const businessId =
+    selectedId || (businesses[0] as { id: string } | undefined)?.id || "";
 
   const { data: items = [], isLoading } = useQuery({
     queryKey: ["owner-feedback", businessId],
@@ -58,7 +71,9 @@ export function FeedbackBoardDashboard() {
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       statusFn({ data: { feedback_id: id, status: status as never } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["owner-feedback", businessId] });
+      queryClient.invalidateQueries({
+        queryKey: ["owner-feedback", businessId],
+      });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -72,7 +87,9 @@ export function FeedbackBoardDashboard() {
       toast.success("Reply posted.");
       setCommentingId(null);
       setCommentText("");
-      queryClient.invalidateQueries({ queryKey: ["owner-feedback", businessId] });
+      queryClient.invalidateQueries({
+        queryKey: ["owner-feedback", businessId],
+      });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -98,7 +115,8 @@ export function FeedbackBoardDashboard() {
             <MessageSquare className="w-5 h-5 text-primary" /> Feedback board
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Drag cards between columns to update status. Reply to your customers inline.
+            Drag cards between columns to update status. Reply to your customers
+            inline.
           </p>
         </div>
         {businesses.length > 1 && (
@@ -108,7 +126,9 @@ export function FeedbackBoardDashboard() {
             className="text-sm rounded-md border border-input bg-background px-3 py-2 max-w-[200px]"
           >
             {businesses.map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
             ))}
           </select>
         )}
@@ -141,10 +161,14 @@ export function FeedbackBoardDashboard() {
               >
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${col.color}`}>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full ${col.color}`}
+                    >
                       {col.label}
                     </span>
-                    <span className="text-xs text-muted-foreground">{colItems.length}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {colItems.length}
+                    </span>
                   </div>
                 </div>
                 <div className="space-y-3 min-h-[100px]">
@@ -163,23 +187,33 @@ export function FeedbackBoardDashboard() {
                           </Badge>
                           <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
                         </div>
-                        <p className="text-sm font-medium leading-snug">{item.title}</p>
+                        <p className="text-sm font-medium leading-snug">
+                          {item.title}
+                        </p>
                         {item.body && (
-                          <p className="text-xs text-muted-foreground line-clamp-3">{item.body}</p>
+                          <p className="text-xs text-muted-foreground line-clamp-3">
+                            {item.body}
+                          </p>
                         )}
                         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                           <span className="inline-flex items-center gap-0.5">
                             <ChevronUp className="w-3 h-3" /> {item.vote_count}
                           </span>
                           <span>·</span>
-                          <span>{item.author_name || item.email || "Guest"}</span>
+                          <span>
+                            {item.author_name || item.email || "Guest"}
+                          </span>
                         </div>
                         {item.comments.length > 0 && (
                           <div className="space-y-1.5 pt-1 border-t">
                             {item.comments.map((c) => (
                               <div key={c.id} className="text-xs">
-                                <span className="font-medium text-foreground">{c.author_name || "User"}: </span>
-                                <span className="text-muted-foreground">{c.body}</span>
+                                <span className="font-medium text-foreground">
+                                  {c.author_name || "User"}:{" "}
+                                </span>
+                                <span className="text-muted-foreground">
+                                  {c.body}
+                                </span>
                               </div>
                             ))}
                           </div>
@@ -197,9 +231,15 @@ export function FeedbackBoardDashboard() {
                               <Button
                                 size="sm"
                                 className="text-xs h-7"
-                                disabled={commentMutation.isPending || !commentText.trim()}
+                                disabled={
+                                  commentMutation.isPending ||
+                                  !commentText.trim()
+                                }
                                 onClick={() =>
-                                  commentMutation.mutate({ id: item.id, body: commentText.trim() })
+                                  commentMutation.mutate({
+                                    id: item.id,
+                                    body: commentText.trim(),
+                                  })
                                 }
                               >
                                 <Send className="w-3 h-3" /> Send

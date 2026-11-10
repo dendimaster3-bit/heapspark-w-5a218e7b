@@ -84,7 +84,9 @@ export function MyFeedbackDashboard() {
                   <Badge variant="outline" className="text-[10px]">
                     {TYPE_LABELS[item.type] || item.type}
                   </Badge>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[item.status] || ""}`}>
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[item.status] || ""}`}
+                  >
                     {item.status.replace("_", " ")}
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground">
@@ -94,13 +96,20 @@ export function MyFeedbackDashboard() {
               </div>
               <p className="font-medium text-sm">{item.title}</p>
               {item.body && (
-                <p className="text-sm text-muted-foreground whitespace-pre-line">{item.body}</p>
+                <p className="text-sm text-muted-foreground whitespace-pre-line">
+                  {item.body}
+                </p>
               )}
               {item.comments.length > 0 && (
                 <div className="space-y-1.5 pt-2 border-t">
                   {item.comments.map((c) => (
-                    <div key={c.id} className="text-xs bg-muted/40 rounded-lg p-2">
-                      <span className="font-medium text-foreground">{c.author_name || "Business"}: </span>
+                    <div
+                      key={c.id}
+                      className="text-xs bg-muted/40 rounded-lg p-2"
+                    >
+                      <span className="font-medium text-foreground">
+                        {c.author_name || "Business"}:{" "}
+                      </span>
                       <span className="text-muted-foreground">{c.body}</span>
                     </div>
                   ))}

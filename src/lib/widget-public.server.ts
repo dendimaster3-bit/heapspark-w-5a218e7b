@@ -23,10 +23,7 @@ async function adminClient() {
 }
 
 export type WidgetTab =
-  | "report_issue"
-  | "request_feature"
-  | "share_feedback"
-  | "leave_review";
+  "report_issue" | "request_feature" | "share_feedback" | "leave_review";
 
 export const ALL_TABS: WidgetTab[] = [
   "report_issue",
@@ -112,11 +109,15 @@ export async function fetchWidgetConfig(
   const { canUse, limit } = await import("./features.server");
   const widgetTabsLimit = await limit(busRow.id, "widget_tabs");
   const widgetDomainsLimit = await limit(busRow.id, "widget_domains");
-  const brandingRemovable = await canUse(busRow.id, "widget_branding_removable");
+  const brandingRemovable = await canUse(
+    busRow.id,
+    "widget_branding_removable",
+  );
   const publicRoadmap = await canUse(busRow.id, "public_roadmap");
 
   const ordered = ALL_TABS.filter((t) => (wsRow.tabs ?? []).includes(t));
-  const clampedTabs = widgetTabsLimit > 0 ? ordered.slice(0, widgetTabsLimit) : [];
+  const clampedTabs =
+    widgetTabsLimit > 0 ? ordered.slice(0, widgetTabsLimit) : [];
   const clampedDomains =
     widgetDomainsLimit > 0
       ? (wsRow.allowed_domains ?? []).slice(0, widgetDomainsLimit)
@@ -146,7 +147,12 @@ export function isDomainAllowed(
 ): boolean {
   const hosts = new Set<string>();
   for (const d of config.allowed_domains) {
-    hosts.add(d.replace(/^https?:\/\//, "").replace(/\/$/, "").toLowerCase());
+    hosts.add(
+      d
+        .replace(/^https?:\/\//, "")
+        .replace(/\/$/, "")
+        .toLowerCase(),
+    );
   }
   hosts.add("heapspark.com");
   hosts.add("preview-1794246272879492560.vibepreview.app");
@@ -194,7 +200,10 @@ export async function logSubmission(
   await db
     .from("widget_submissions")
     .delete()
-    .lt("created_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+    .lt(
+      "created_at",
+      new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    );
 }
 
 export interface FeedbackSubmitInput {
@@ -261,9 +270,7 @@ export async function submitWidgetReview(input: {
   return { ok: true, id: rev.id };
 }
 
-export async function fetchWidgetReviews(
-  publicKey: string,
-): Promise<{
+export async function fetchWidgetReviews(publicKey: string): Promise<{
   average: number | null;
   total: number;
   reviews: {
@@ -281,7 +288,9 @@ export async function fetchWidgetReviews(
   const supabase = makePublishableClient();
   const { data, error } = await supabase
     .from("reviews")
-    .select("id, author_name, author_avatar_url, rating, title, body, created_at")
+    .select(
+      "id, author_name, author_avatar_url, rating, title, body, created_at",
+    )
     .eq("business_id", businessId)
     .eq("status", "visible")
     .order("created_at", { ascending: false })
@@ -301,7 +310,10 @@ export async function fetchWidgetReviews(
     .select("rating, review_count")
     .eq("id", businessId)
     .maybeSingle();
-  const b = bus as unknown as { rating: number | null; review_count: number } | null;
+  const b = bus as unknown as {
+    rating: number | null;
+    review_count: number;
+  } | null;
   return {
     average: b?.rating ?? null,
     total: b?.review_count ?? 0,

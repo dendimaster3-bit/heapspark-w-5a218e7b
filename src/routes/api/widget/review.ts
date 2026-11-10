@@ -43,7 +43,8 @@ const reviewSchema = z.object({
 export const Route = createFileRoute("/api/widget/review")({
   server: {
     handlers: {
-      OPTIONS: async () => new Response(null, { status: 204, headers: corsHeaders() }),
+      OPTIONS: async () =>
+        new Response(null, { status: 204, headers: corsHeaders() }),
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const key = url.searchParams.get("key");
@@ -55,7 +56,10 @@ export const Route = createFileRoute("/api/widget/review")({
         }
         try {
           const data = await fetchWidgetReviews(key);
-          return Response.json({ ok: true, ...data }, { headers: corsHeaders() });
+          return Response.json(
+            { ok: true, ...data },
+            { headers: corsHeaders() },
+          );
         } catch (err) {
           console.error("[widget/review GET]", err);
           return Response.json(
@@ -139,9 +143,13 @@ export const Route = createFileRoute("/api/widget/review")({
             photos: data.photos,
           });
           await logSubmission(data.key, ip, "review");
-          return Response.json({ ok: true, id: result.id }, { headers: corsHeaders() });
+          return Response.json(
+            { ok: true, id: result.id },
+            { headers: corsHeaders() },
+          );
         } catch (err) {
-          const msg = err instanceof Error ? err.message : "Failed to submit review";
+          const msg =
+            err instanceof Error ? err.message : "Failed to submit review";
           console.error("[widget/review POST]", msg);
           return Response.json(
             { ok: false, error: msg },
@@ -153,7 +161,9 @@ export const Route = createFileRoute("/api/widget/review")({
   },
 });
 
-async function resolveUserFromToken(token: string): Promise<string | undefined> {
+async function resolveUserFromToken(
+  token: string,
+): Promise<string | undefined> {
   try {
     const { createClient } = await import("@supabase/supabase-js");
     const url = process.env.SUPABASE_URL;
