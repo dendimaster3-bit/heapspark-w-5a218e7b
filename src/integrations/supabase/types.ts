@@ -866,6 +866,101 @@ export type Database = {
           },
         ]
       }
+      review_showcase_items: {
+        Row: {
+          created_at: string
+          id: string
+          review_id: string
+          showcase_id: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          review_id: string
+          showcase_id: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          review_id?: string
+          showcase_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_showcase_items_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_showcase_items_showcase_id_fkey"
+            columns: ["showcase_id"]
+            isOneToOne: false
+            referencedRelation: "review_showcases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_showcases: {
+        Row: {
+          accent: string | null
+          allowed_domains: string[]
+          auto_count: number
+          auto_min_stars: number
+          business_id: string
+          created_at: string
+          id: string
+          layout: string
+          name: string
+          selection_mode: string
+          show_replies: boolean
+          theme: string
+          updated_at: string
+        }
+        Insert: {
+          accent?: string | null
+          allowed_domains?: string[]
+          auto_count?: number
+          auto_min_stars?: number
+          business_id: string
+          created_at?: string
+          id?: string
+          layout?: string
+          name: string
+          selection_mode?: string
+          show_replies?: boolean
+          theme?: string
+          updated_at?: string
+        }
+        Update: {
+          accent?: string | null
+          allowed_domains?: string[]
+          auto_count?: number
+          auto_min_stars?: number
+          business_id?: string
+          created_at?: string
+          id?: string
+          layout?: string
+          name?: string
+          selection_mode?: string
+          show_replies?: boolean
+          theme?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_showcases_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviews: {
         Row: {
           author_avatar_url: string | null
@@ -1092,6 +1187,41 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      showcase_events: {
+        Row: {
+          created_at: string
+          event_date: string
+          id: string
+          kind: string
+          showcase_id: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_date?: string
+          id?: string
+          kind: string
+          showcase_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          event_date?: string
+          id?: string
+          kind?: string
+          showcase_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "showcase_events_showcase_id_fkey"
+            columns: ["showcase_id"]
+            isOneToOne: false
+            referencedRelation: "review_showcases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

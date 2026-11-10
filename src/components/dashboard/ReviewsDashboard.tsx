@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Star, Flag, Send, BarChart3, Lock } from "lucide-react";
+import { Star, Flag, Send, BarChart3, Lock, Award, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Dialog,
@@ -21,6 +28,11 @@ import {
   reportReviewFn,
   getReviewInsights,
 } from "@/lib/reviews.functions";
+import {
+  getOwnerShowcases,
+  addShowcaseItemFn,
+  getReviewShowcaseMembership,
+} from "@/lib/showcase.functions";
 import { toast } from "sonner";
 
 type SortKey = "newest" | "highest" | "lowest";

@@ -61,6 +61,7 @@ import { Route as AuthenticatedDashboardSavedRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardUsersRouteImport } from './routes/_authenticated/dashboard/users'
 import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
+import { Route as ApiShowcaseIdRouteImport } from './routes/api/showcase/$id'
 import { Route as ApiWidgetConfigRouteImport } from './routes/api/widget/config'
 import { Route as ApiWidgetReviewRouteImport } from './routes/api/widget/review'
 import { Route as ApiWidgetSubmitRouteImport } from './routes/api/widget/submit'
@@ -356,6 +357,11 @@ const ApiPaymentsCallbackRoute = ApiPaymentsCallbackRouteImport.update({
   path: '/api/payments/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiShowcaseIdRoute = ApiShowcaseIdRouteImport.update({
+  id: '/api/showcase/$id',
+  path: '/api/showcase/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiWidgetConfigRoute = ApiWidgetConfigRouteImport.update({
   id: '/api/widget/config',
   path: '/api/widget/config',
@@ -441,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
+  '/api/showcase/$id': typeof ApiShowcaseIdRoute
   '/api/widget/config': typeof ApiWidgetConfigRoute
   '/api/widget/review': typeof ApiWidgetReviewRoute
   '/api/widget/submit': typeof ApiWidgetSubmitRoute
@@ -499,6 +506,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
+  '/api/showcase/$id': typeof ApiShowcaseIdRoute
   '/api/widget/config': typeof ApiWidgetConfigRoute
   '/api/widget/review': typeof ApiWidgetReviewRoute
   '/api/widget/submit': typeof ApiWidgetSubmitRoute
@@ -560,6 +568,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/users': typeof AuthenticatedDashboardUsersRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
+  '/api/showcase/$id': typeof ApiShowcaseIdRoute
   '/api/widget/config': typeof ApiWidgetConfigRoute
   '/api/widget/review': typeof ApiWidgetReviewRoute
   '/api/widget/submit': typeof ApiWidgetSubmitRoute
@@ -621,6 +630,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/api/payments/callback'
+    | '/api/showcase/$id'
     | '/api/widget/config'
     | '/api/widget/review'
     | '/api/widget/submit'
@@ -679,6 +689,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/api/payments/callback'
+    | '/api/showcase/$id'
     | '/api/widget/config'
     | '/api/widget/review'
     | '/api/widget/submit'
@@ -739,6 +750,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/users'
     | '/api/payments/callback'
+    | '/api/showcase/$id'
     | '/api/widget/config'
     | '/api/widget/review'
     | '/api/widget/submit'
@@ -773,6 +785,7 @@ export interface RootRouteChildren {
   SoftwareHeapsparkAiRoute: typeof SoftwareHeapsparkAiRoute
   OfferIndexRoute: typeof OfferIndexRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
+  ApiShowcaseIdRoute: typeof ApiShowcaseIdRoute
   ApiWidgetConfigRoute: typeof ApiWidgetConfigRoute
   ApiWidgetReviewRoute: typeof ApiWidgetReviewRoute
   ApiWidgetSubmitRoute: typeof ApiWidgetSubmitRoute
@@ -1144,6 +1157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaymentsCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/showcase/$id': {
+      id: '/api/showcase/$id'
+      path: '/api/showcase/$id'
+      fullPath: '/api/showcase/$id'
+      preLoaderRoute: typeof ApiShowcaseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/widget/config': {
       id: '/api/widget/config'
       path: '/api/widget/config'
@@ -1341,6 +1361,7 @@ const rootRouteChildren: RootRouteChildren = {
   SoftwareHeapsparkAiRoute: SoftwareHeapsparkAiRoute,
   OfferIndexRoute: OfferIndexRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
+  ApiShowcaseIdRoute: ApiShowcaseIdRoute,
   ApiWidgetConfigRoute: ApiWidgetConfigRoute,
   ApiWidgetReviewRoute: ApiWidgetReviewRoute,
   ApiWidgetSubmitRoute: ApiWidgetSubmitRoute,
