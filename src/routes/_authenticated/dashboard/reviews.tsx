@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { ReviewsDashboard } from "@/components/dashboard/ReviewsDashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard/reviews")({
-  component: () => (
-    <DashboardPage
-      title="Reviews"
-      description="Reviews customers have left for your business will appear here."
-    />
-  ),
+  component: () => <ReviewsDashboard />,
 });

@@ -705,6 +705,109 @@ export type Database = {
           },
         ]
       }
+      review_reports: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string | null
+          reporter_user_id: string
+          review_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          reporter_user_id: string
+          review_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          reporter_user_id?: string
+          review_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_reports_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          author_avatar_url: string | null
+          author_name: string
+          body: string
+          business_id: string
+          created_at: string
+          id: string
+          photos: string[]
+          rating: number
+          reply: string | null
+          reply_at: string | null
+          reply_user_id: string | null
+          report_count: number
+          source: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author_avatar_url?: string | null
+          author_name: string
+          body: string
+          business_id: string
+          created_at?: string
+          id?: string
+          photos?: string[]
+          rating: number
+          reply?: string | null
+          reply_at?: string | null
+          reply_user_id?: string | null
+          report_count?: number
+          source?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author_avatar_url?: string | null
+          author_name?: string
+          body?: string
+          business_id?: string
+          created_at?: string
+          id?: string
+          photos?: string[]
+          rating?: number
+          reply?: string | null
+          reply_at?: string | null
+          reply_user_id?: string | null
+          report_count?: number
+          source?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_orders: {
         Row: {
           business_id: string | null

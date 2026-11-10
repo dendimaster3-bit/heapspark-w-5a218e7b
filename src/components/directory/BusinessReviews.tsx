@@ -1,235 +1,124 @@
-import { useState } from "react";
-import {
-  Star,
-  Plus,
-  Send,
-  CheckCircle2,
-  Sparkles,
-  ExternalLink,
-  X,
-  Upload,
-  MessageSquare,
-  CornerDownRight,
-  Camera,
-} from "lucide-react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Star, Plus, ExternalLink, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { fireConfetti as confetti } from "@/lib/confetti";
-import { BusinessReview } from "@/data/directory";
-
-const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
-const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
-const PROJECT_ID = "1794246272879492560";
-
-function getTrackingSessionId(): string {
-  try {
-    const sid = document.cookie.match(
-      /(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/,
-    )?.[1];
-    if (sid) return sid;
-  } catch {}
-  return crypto.randomUUID();
-}
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { AuthDialog } from "@/components/auth/AuthDialog";
+import { ReviewCard } from "./ReviewCard";
+import { WriteReviewForm } from "./WriteReviewForm";
+import { getBusinessReviews, reportReviewFn } from "@/lib/reviews.functions";
+import { toast } from "sonner";
 
 interface BusinessReviewsProps {
+  businessId: string;
   businessName: string;
-  initialReviews?: BusinessReview[];
+  businessSlug: string;
   googleReviewLink?: string;
+  autoOpenReview?: boolean;
+  reviewSource?: "profile" | "widget" | "nfc";
 }
 
-type StandardTrackingFieldKey = string;
-type RegisteredCustomFieldId = string;
-type TrackingCustomField = { value?: unknown; label: string };
-
-const postTrackingEvent = (
-  trackingPayload: Record<string, unknown> & {
-    formData: Record<StandardTrackingFieldKey, unknown>;
-    formLabels: Record<StandardTrackingFieldKey, string>;
-  },
-  options: {
-    customFields?: Record<RegisteredCustomFieldId, TrackingCustomField>;
-  } = {},
-) => {
-  const { customFields = {} } = options;
-  const eventPayload = {
-    ...trackingPayload,
-    formData: { ...trackingPayload.formData },
-    formLabels: { ...trackingPayload.formLabels },
-  };
-  const body = new FormData();
-
-  for (const [key, field] of Object.entries(customFields)) {
-    if (field.value === undefined) continue;
-    eventPayload.formData[key] = field.value;
-    eventPayload.formLabels[key] = field.label;
-  }
-
-  for (const key of Object.keys(eventPayload.formData)) {
-    eventPayload.formLabels[key] ||= key;
-  }
-
-  body.append("event", JSON.stringify(eventPayload));
-
-  fetch("https://backend.leadconnectorhq.com/external-tracking/events", {
-    method: "POST",
-    headers: {
-      version: "2021-07-28",
-    },
-    body,
-  }).catch(() => {});
-};
+type SortKey = "newest" | "highest" | "lowest";
 
 export function BusinessReviews({
+  businessId,
   businessName,
-  initialReviews = [],
+  businessSlug,
   googleReviewLink,
+  autoOpenReview,
+  reviewSource = "profile",
 }: BusinessReviewsProps) {
-  const [reviews, setReviews] = useState<BusinessReview[]>(initialReviews);
-  const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewerName, setReviewerName] = useState("");
-  const [reviewerEmail, setReviewerEmail] = useState("");
-  const [reviewerRating, setReviewerRating] = useState(5);
-  const [reviewerHoverRating, setReviewerHoverRating] = useState<number | null>(
-    null,
-  );
-  const [reviewText, setReviewText] = useState("");
-  const [reviewPhotos, setReviewPhotos] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { user } = useAuthSession();
+  const queryClient = useQueryClient();
+  const fetchReviews = useServerFn(getBusinessReviews);
+  const reportFn = useServerFn(reportReviewFn);
 
-  // Owner reply form state
-  const [replyingReviewId, setReplyingReviewId] = useState<string | null>(null);
-  const [replyName, setReplyName] = useState("Owner / Management");
-  const [replyText, setReplyText] = useState("");
-
-  // Calculate rating stats
-  const totalReviews = reviews.length;
-  const averageRating =
-    totalReviews > 0
-      ? (reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(
-          1,
-        )
-      : null;
-
-  const distribution = [5, 4, 3, 2, 1].map((star) => {
-    const count = reviews.filter((r) => Math.round(r.rating) === star).length;
-    const percentage = totalReviews > 0 ? (count / totalReviews) * 100 : 0;
-    return { star, count, percentage };
+  const reviewsQuery = useQuery({
+    queryKey: ["reviews", businessId],
+    queryFn: () => fetchReviews({ data: { business_id: businessId } }),
+    enabled: !!businessId,
+    staleTime: 1000 * 30,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reviewerName.trim() || !reviewerEmail.trim() || !reviewText.trim()) {
-      return;
-    }
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>("newest");
+  const [filterStar, setFilterStar] = useState<number | null>(null);
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
-    setIsSubmitting(true);
+  const reviews = reviewsQuery.data?.reviews ?? [];
+  const average = reviewsQuery.data?.average ?? null;
+  const total = reviewsQuery.data?.total ?? 0;
+  const distribution = reviewsQuery.data?.distribution ?? [];
 
-    const trackingPayload = {
-      type: "external_form_submission",
-      timestamp: Date.now(),
-      formId: "business-review-form",
-      formData: {
-        first_name: reviewerName.trim().split(" ")[0] || reviewerName.trim(),
-        last_name: reviewerName.trim().split(" ").slice(1).join(" ") || "",
-        email: reviewerEmail.trim(),
-      },
-      formLabels: {
-        first_name: "First Name",
-        last_name: "Last Name",
-        email: "Email",
-      },
-      url: window.location.href,
-      title: document.title,
-      path: window.location.pathname,
-      userAgent: navigator.userAgent,
-      trackingId: TRACKING_ID,
-      locationId: LOCATION_ID,
-      projectId: PROJECT_ID,
-      sessionId: getTrackingSessionId(),
-      properties: {
-        deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
-          ? "mobile"
-          : "desktop",
-        source: "ai_studio",
-        projectId: PROJECT_ID,
-        formName: `Business Review - ${businessName}`,
-      },
-    };
-
-    postTrackingEvent(trackingPayload, {
-      customFields: {
-        uQRjh1XYDKvC9iYTPAam: {
-          value: reviewerRating,
-          label: "Review Rating",
-        },
-        "1Jzzuzl9c7Wt6ADFnLwD": {
-          value: businessName,
-          label: "Reviewed Business",
-        },
-      },
-    });
-
-    try {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.6 },
+  useEffect(() => {
+    if (autoOpenReview) {
+      sectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
       });
-    } catch (_) {}
+      if (user) {
+        setShowReviewForm(true);
+      } else {
+        setAuthOpen(true);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpenReview, user]);
 
-    const newRev: BusinessReview = {
-      id: `rev-${Date.now()}`,
-      authorName: reviewerName.trim(),
-      rating: reviewerRating,
-      date: "Today",
-      text: reviewText.trim(),
-      photos: reviewPhotos.length > 0 ? [...reviewPhotos] : undefined,
-      verified: true,
-    };
+  const sortedReviews = useMemo(() => {
+    let list = [...reviews];
+    if (filterStar !== null) {
+      list = list.filter((r) => r.rating === filterStar);
+    }
+    if (sortKey === "highest") {
+      list.sort((a, b) => b.rating - a.rating);
+    } else if (sortKey === "lowest") {
+      list.sort((a, b) => a.rating - b.rating);
+    } else {
+      list.sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+    }
+    return list;
+  }, [reviews, sortKey, filterStar]);
 
-    setReviews([newRev, ...reviews]);
-    setIsSubmitting(false);
-    setShowReviewForm(false);
-    setReviewText("");
-    setReviewPhotos([]);
-  };
-
-  const handlePostReply = (reviewId: string) => {
-    if (!replyText.trim()) return;
-
-    setReviews((prev) =>
-      prev.map((r) => {
-        if (r.id === reviewId) {
-          return {
-            ...r,
-            reply: {
-              authorName: replyName.trim() || "Owner / Management",
-              date: "Today",
-              text: replyText.trim(),
-            },
-          };
-        }
-        return r;
+  const reportMutation = useMutation({
+    mutationFn: (reviewId: string) =>
+      reportFn({
+        data: { review_id: reviewId, reason: reportReason.trim() || undefined },
       }),
-    );
-
-    setReplyingReviewId(null);
-    setReplyText("");
-  };
+    onSuccess: () => {
+      toast.success("Report submitted. Our team will review it.");
+      setReportingId(null);
+      setReportReason("");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   return (
-    <section className="space-y-6">
+    <section ref={sectionRef} className="space-y-6 scroll-mt-20">
       {/* Header with actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4">
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             Customer Reviews
-            {reviews.length > 0 && (
+            {total > 0 && (
               <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                {reviews.length}
+                {total}
               </span>
             )}
           </h2>
@@ -251,7 +140,13 @@ export function BusinessReviews({
           )}
           <Button
             size="sm"
-            onClick={() => setShowReviewForm((v) => !v)}
+            onClick={() => {
+              if (!user) {
+                setAuthOpen(true);
+                return;
+              }
+              setShowReviewForm((v) => !v);
+            }}
             className="gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" /> Write Review
@@ -260,15 +155,14 @@ export function BusinessReviews({
       </div>
 
       {/* Star Rating Distribution Breakdown */}
-      {totalReviews > 0 && (
+      {total > 0 && (
         <Card className="border bg-card/60">
           <CardContent className="p-5">
             <div className="grid sm:grid-cols-12 gap-6 items-center">
-              {/* Score display */}
               <div className="sm:col-span-4 text-center sm:text-left sm:border-r sm:pr-6">
                 <div className="flex items-baseline justify-center sm:justify-start gap-2">
                   <span className="text-4xl font-extrabold text-foreground">
-                    {averageRating}
+                    {average}
                   </span>
                   <span className="text-muted-foreground text-sm font-medium">
                     / 5.0
@@ -279,7 +173,7 @@ export function BusinessReviews({
                     <Star
                       key={star}
                       className={`w-4 h-4 ${
-                        star <= Math.round(Number(averageRating))
+                        star <= Math.round(Number(average))
                           ? "fill-primary text-primary"
                           : "text-muted-foreground/30"
                       }`}
@@ -287,378 +181,106 @@ export function BusinessReviews({
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Based on {totalReviews}{" "}
-                  {totalReviews === 1 ? "review" : "reviews"}
+                  Based on {total} {total === 1 ? "review" : "reviews"}
                 </p>
               </div>
 
-              {/* Distribution bars */}
               <div className="sm:col-span-8 space-y-1.5">
-                {distribution.map(({ star, count, percentage }) => (
-                  <div key={star} className="flex items-center gap-3 text-xs">
-                    <span className="w-12 text-muted-foreground font-medium flex items-center gap-1">
-                      {star}{" "}
-                      <Star className="w-3 h-3 fill-primary text-primary" />
-                    </span>
-                    <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full transition-all duration-500"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                    <span className="w-8 text-right text-muted-foreground font-medium">
-                      {count}
-                    </span>
-                  </div>
-                ))}
+                {distribution.map(({ star, count }) => {
+                  const percentage = total > 0 ? (count / total) * 100 : 0;
+                  const active = filterStar === star;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() =>
+                        setFilterStar((prev) => (prev === star ? null : star))
+                      }
+                      className={`flex items-center gap-3 text-xs w-full text-left rounded px-1 py-0.5 transition-colors ${
+                        active ? "bg-primary/10" : "hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="w-12 text-muted-foreground font-medium flex items-center gap-1">
+                        {star}{" "}
+                        <Star className="w-3 h-3 fill-primary text-primary" />
+                      </span>
+                      <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all duration-500"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right text-muted-foreground font-medium">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+                {filterStar !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setFilterStar(null)}
+                    className="text-[11px] text-primary font-medium hover:underline"
+                  >
+                    Clear filter ({filterStar}★)
+                  </button>
+                )}
               </div>
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Sort controls */}
+      {total > 0 && (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-muted-foreground">Sort:</span>
+          {(["newest", "highest", "lowest"] as SortKey[]).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setSortKey(k)}
+              className={`px-2.5 py-1 rounded-full font-medium transition-colors ${
+                sortKey === k
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-muted/70"
+              }`}
+            >
+              {k === "newest"
+                ? "Newest"
+                : k === "highest"
+                  ? "Highest"
+                  : "Lowest"}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* Write review form */}
-      {showReviewForm && (
-        <Card className="border-primary/40 bg-card shadow-xs animate-in fade-in-50 duration-200">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-sm flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-primary" /> Leave a Review for{" "}
-                {businessName}
-              </h3>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                onClick={() => setShowReviewForm(false)}
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1">
-                <Label className="text-xs">Your Rating *</Label>
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const isFilled =
-                      (reviewerHoverRating ?? reviewerRating) >= star;
-                    return (
-                      <button
-                        type="button"
-                        key={star}
-                        onClick={() => setReviewerRating(star)}
-                        onMouseEnter={() => setReviewerHoverRating(star)}
-                        onMouseLeave={() => setReviewerHoverRating(null)}
-                        className="p-1 focus:outline-hidden"
-                      >
-                        <Star
-                          className={`w-6 h-6 transition-colors ${
-                            isFilled
-                              ? "fill-primary text-primary"
-                              : "text-muted-foreground/40"
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                  <span className="text-xs font-medium ml-2 text-muted-foreground">
-                    {reviewerRating} of 5 stars
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="rev-name" className="text-xs">
-                    Your Name *
-                  </Label>
-                  <Input
-                    id="rev-name"
-                    placeholder="e.g. Marie Dupont"
-                    value={reviewerName}
-                    onChange={(e) => setReviewerName(e.target.value)}
-                    required
-                    className="h-9"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="rev-email" className="text-xs">
-                    Email Address *
-                  </Label>
-                  <Input
-                    id="rev-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={reviewerEmail}
-                    onChange={(e) => setReviewerEmail(e.target.value)}
-                    required
-                    className="h-9"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <Label htmlFor="rev-text" className="text-xs">
-                  Your Review *
-                </Label>
-                <Textarea
-                  id="rev-text"
-                  rows={3}
-                  placeholder={`Share your experience with ${businessName}...`}
-                  value={reviewText}
-                  onChange={(e) => setReviewText(e.target.value)}
-                  required
-                />
-              </div>
-
-              {/* Photo Upload Support */}
-              <div className="space-y-2 border rounded-xl p-3 bg-muted/20">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-primary" /> Attach
-                    Photos of Your Experience (Optional)
-                  </Label>
-                  {reviewPhotos.length > 0 && (
-                    <span className="text-[10px] bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
-                      {reviewPhotos.length} attached
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <label
-                    htmlFor="review-photos-input"
-                    className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 border rounded-lg bg-card hover:bg-muted text-xs font-medium transition-colors"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-primary" />
-                    Upload Photos
-                  </label>
-                  <input
-                    id="review-photos-input"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files || []);
-                      files.forEach((file) => {
-                        const reader = new FileReader();
-                        reader.onloadend = () => {
-                          if (typeof reader.result === "string") {
-                            setReviewPhotos((prev) => [
-                              ...prev,
-                              reader.result as string,
-                            ]);
-                          }
-                        };
-                        reader.readAsDataURL(file);
-                      });
-                    }}
-                  />
-                  <span className="text-[11px] text-muted-foreground">
-                    Photos of dishes, store, atmosphere or results
-                  </span>
-                </div>
-
-                {reviewPhotos.length > 0 && (
-                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-1">
-                    {reviewPhotos.map((photo, i) => (
-                      <div
-                        key={i}
-                        className="relative aspect-square rounded-lg overflow-hidden border bg-muted"
-                      >
-                        <img
-                          src={photo}
-                          alt={`Review attachment ${i + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReviewPhotos((prev) =>
-                              prev.filter((_, idx) => idx !== i),
-                            )
-                          }
-                          className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 hover:bg-black"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-2 pt-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowReviewForm(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSubmitting}
-                  className="gap-1.5"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  {isSubmitting ? "Submitting..." : "Submit Review"}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+      {showReviewForm && user && (
+        <WriteReviewForm
+          businessId={businessId}
+          businessName={businessName}
+          businessSlug={businessSlug}
+          user={user}
+          source={reviewSource}
+          onClose={() => setShowReviewForm(false)}
+        />
       )}
 
       {/* Reviews list */}
-      {reviews.length > 0 ? (
+      {sortedReviews.length > 0 ? (
         <div className="space-y-4">
-          {reviews.map((rev) => (
-            <Card key={rev.id} className="border shadow-none">
-              <CardContent className="p-4 sm:p-5 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0">
-                      {rev.authorName.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold text-sm leading-tight">
-                          {rev.authorName}
-                        </p>
-                        {rev.verified && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full">
-                            <CheckCircle2 className="w-2.5 h-2.5" /> Verified
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {rev.date}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star
-                        key={star}
-                        className={`w-3.5 h-3.5 ${
-                          star <= rev.rating
-                            ? "fill-primary text-primary"
-                            : "text-muted-foreground/30"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line">
-                  {rev.text}
-                </p>
-
-                {/* Customer Uploaded Photos */}
-                {rev.photos && rev.photos.length > 0 && (
-                  <div className="flex items-center gap-2 pt-1 overflow-x-auto pb-1">
-                    {rev.photos.map((photo, pIdx) => (
-                      <div
-                        key={pIdx}
-                        className="w-20 h-20 rounded-lg overflow-hidden border bg-muted shrink-0"
-                      >
-                        <img
-                          src={photo}
-                          alt={`${rev.authorName} experience photo ${pIdx + 1}`}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Public Owner Reply */}
-                {rev.reply && (
-                  <div className="bg-muted/40 border-l-2 border-primary rounded-r-lg p-3 text-xs space-y-1">
-                    <div className="flex items-center gap-1.5 text-foreground font-semibold">
-                      <CornerDownRight className="w-3.5 h-3.5 text-primary" />
-                      <span>{rev.reply.authorName}</span>
-                      <span className="text-[10px] text-muted-foreground font-normal">
-                        • {rev.reply.date}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground leading-relaxed pl-5 whitespace-pre-line">
-                      {rev.reply.text}
-                    </p>
-                  </div>
-                )}
-
-                {/* Owner Reply Button & Inline Form */}
-                <div className="pt-1 flex items-center justify-between border-t border-muted/50 text-xs">
-                  {!rev.reply && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs text-muted-foreground hover:text-primary gap-1 px-2"
-                      onClick={() =>
-                        setReplyingReviewId(
-                          replyingReviewId === rev.id ? null : rev.id,
-                        )
-                      }
-                    >
-                      <MessageSquare className="w-3 h-3" /> Reply as Owner
-                    </Button>
-                  )}
-
-                  {replyingReviewId === rev.id && (
-                    <div className="w-full pt-2 space-y-2 border-t mt-2">
-                      <div className="space-y-1">
-                        <Label className="text-[11px]">
-                          Representative / Title
-                        </Label>
-                        <Input
-                          value={replyName}
-                          onChange={(e) => setReplyName(e.target.value)}
-                          placeholder="e.g. Owner / Management"
-                          className="h-8 text-xs"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-[11px]">Public Reply</Label>
-                        <Textarea
-                          rows={2}
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                          placeholder={`Thank ${rev.authorName} or address their feedback...`}
-                          className="text-xs"
-                        />
-                      </div>
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 text-xs"
-                          onClick={() => setReplyingReviewId(null)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          size="sm"
-                          className="h-7 text-xs gap-1"
-                          onClick={() => handlePostReply(rev.id)}
-                        >
-                          <Send className="w-3 h-3" /> Post Reply
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+          {sortedReviews.map((rev) => (
+            <ReviewCard
+              key={rev.id}
+              rev={rev}
+              isMine={user?.id === rev.user_id}
+              onReport={() => setReportingId(rev.id)}
+            />
           ))}
         </div>
-      ) : (
+      ) : total === 0 ? (
         <div className="text-center py-8 px-4 border border-dashed rounded-xl bg-muted/20">
           <Star className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
           <p className="font-semibold text-sm">No reviews yet</p>
@@ -669,7 +291,13 @@ export function BusinessReviews({
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button
               size="sm"
-              onClick={() => setShowReviewForm(true)}
+              onClick={() => {
+                if (!user) {
+                  setAuthOpen(true);
+                  return;
+                }
+                setShowReviewForm(true);
+              }}
               className="gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" /> Write First Review
@@ -688,7 +316,65 @@ export function BusinessReviews({
             )}
           </div>
         </div>
+      ) : (
+        <p className="text-sm text-muted-foreground text-center py-4">
+          No {filterStar}★ reviews.{" "}
+          <button
+            onClick={() => setFilterStar(null)}
+            className="text-primary font-medium hover:underline"
+          >
+            Show all
+          </button>
+        </p>
       )}
+
+      {/* Report dialog */}
+      <Dialog
+        open={!!reportingId}
+        onOpenChange={(o) => !o && setReportingId(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report this review</DialogTitle>
+            <DialogDescription>
+              Let our team know why this review should be reviewed. False
+              reports may lead to action against your account.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Textarea
+              rows={3}
+              placeholder="Reason (optional)"
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              maxLength={500}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setReportingId(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                disabled={reportMutation.isPending}
+                onClick={() =>
+                  reportingId && reportMutation.mutate(reportingId)
+                }
+                className="gap-1.5"
+              >
+                <Flag className="w-3.5 h-3.5" />
+                {reportMutation.isPending ? "Sending…" : "Report"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Auth dialog for unsigned visitors */}
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
     </section>
   );
 }

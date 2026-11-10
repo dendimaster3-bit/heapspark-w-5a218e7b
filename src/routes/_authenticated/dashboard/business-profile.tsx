@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import { DISTRICTS, localityName } from "@/data/directory";
 import { useCategories } from "@/hooks/use-directory-data";
 import { Link } from "@/lib/router-compat";
-import { Store, Plus } from "lucide-react";
+import { Store, Plus, QrCode, Copy, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/business-profile",
@@ -313,6 +313,68 @@ function BusinessProfileEditor() {
               {saving ? "Saving..." : "Save Changes"}
             </Button>
           </form>
+        </CardContent>
+      </Card>
+
+      {/* Review Stand link + QR code */}
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-bold">Review Stand</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Print this QR code for your NFC/QR review stand. Scanning it opens
+            your business profile with the review form ready — reviews submitted
+            this way are tagged as{" "}
+            <span className="font-medium text-foreground">NFC</span> and show a
+            Verified badge.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="rounded-xl border bg-white p-3 shrink-0">
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+                  `${typeof window !== "undefined" ? window.location.origin : "https://heapspark.com"}/business/${business.slug}?review=1&src=nfc`,
+                )}`}
+                alt="Review stand QR code"
+                width={160}
+                height={160}
+                className="rounded"
+              />
+            </div>
+            <div className="space-y-3 flex-1 w-full">
+              <div className="space-y-1">
+                <Label className="text-xs">Stand link</Label>
+                <div className="flex items-center gap-2">
+                  <code className="text-xs bg-muted px-2 py-1.5 rounded flex-1 truncate">
+                    {`/business/${business.slug}?review=1&src=nfc`}
+                  </code>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={() => {
+                      const url = `${typeof window !== "undefined" ? window.location.origin : "https://heapspark.com"}/business/${business.slug}?review=1&src=nfc`;
+                      navigator.clipboard?.writeText(url);
+                      toast.success("Stand link copied.");
+                    }}
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </div>
+              <Button asChild variant="outline" size="sm">
+                <a
+                  href={`/business/${business.slug}?review=1&src=nfc`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Open stand
+                  page
+                </a>
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

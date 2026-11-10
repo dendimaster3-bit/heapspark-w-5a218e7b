@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useParams, Link } from "@/lib/router-compat";
+import { useParams, Link, useLocation } from "@/lib/router-compat";
 import {
   Phone,
   MessageCircle,
@@ -36,6 +36,20 @@ import { toast } from "sonner";
 
 export default function BusinessProfile() {
   const { businessSlug } = useParams();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(
+    typeof location.search === "string"
+      ? location.search.replace(/^\?/, "")
+      : "",
+  );
+  const autoOpenReview = searchParams.get("review") === "1";
+  const reviewSource = (
+    searchParams.get("src") === "nfc"
+      ? "nfc"
+      : searchParams.get("src") === "widget"
+        ? "widget"
+        : "profile"
+  ) as "profile" | "widget" | "nfc";
   const fetchBusiness = useServerFn(getBusinessBySlug);
   const submitClaimFn = useServerFn(submitClaim);
   const queryClient = useQueryClient();
@@ -278,9 +292,12 @@ export default function BusinessProfile() {
 
           {/* Reviews Section */}
           <BusinessReviews
+            businessId={row!.id}
             businessName={business.name}
-            initialReviews={business.reviews || []}
+            businessSlug={business.slug}
             googleReviewLink={reviewUrl}
+            autoOpenReview={autoOpenReview}
+            reviewSource={reviewSource}
           />
 
           {business.promoOffer && (
