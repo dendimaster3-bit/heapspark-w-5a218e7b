@@ -18,7 +18,10 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { SEOHead } from "@/components/SEOHead";
-import MembershipPlanPicker from "@/components/MembershipPlanPicker";
+import MembershipPlanPicker, {
+  parsePlanValue,
+  PLAN_PRICE_IDS,
+} from "@/components/MembershipPlanPicker";
 import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
 import { DISTRICTS, localityName, getDistrict } from "@/data/directory";
@@ -62,7 +65,7 @@ export default function ForBusinesses() {
   const [locality, setLocality] = useState("");
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
-  const [plan, setPlan] = useState("founding-monthly");
+  const [plan, setPlan] = useState("basic-monthly");
   const [workPhotos, setWorkPhotos] = useState<File[]>([]);
   const [workPhotoPreviews, setWorkPhotoPreviews] = useState<string[]>([]);
   const [referralCode, setReferralCode] = useState("");
@@ -142,18 +145,17 @@ export default function ForBusinesses() {
       }
 
       // Map picker plan back to schema plan (free, basic, pro, premium)
+      const { plan: pickedPlan, cycle: pickedCycle } = parsePlanValue(plan);
       const mappedPlan: "free" | "basic" | "pro" | "premium" =
-        plan.startsWith("founding") || plan.startsWith("basic")
-          ? "basic"
-          : plan.startsWith("pro")
-            ? "pro"
-            : plan.startsWith("premium")
-              ? "premium"
-              : "free";
+        pickedPlan === "free"
+          ? "free"
+          : pickedPlan === "basic"
+            ? "basic"
+            : pickedPlan === "pro"
+              ? "pro"
+              : "premium";
 
-      const cycle: "monthly" | "yearly" = plan.endsWith("yearly")
-        ? "yearly"
-        : "monthly";
+      const cycle: "monthly" | "yearly" = pickedCycle;
 
       // 2. Call authed server fn to insert business (pending) + payment row
       const result = await createFn({
@@ -252,15 +254,15 @@ export default function ForBusinesses() {
               token: result.callbackToken,
             }),
           );
-          // Set checkout product selection (founding monthly price id by default)
+          // Set checkout product selection to the matching catalog price id
           const priceId =
-            plan === "founding-yearly"
-              ? "6ac91936d444536f78038bdf"
-              : "6ac914bcad26af42ead2af20";
-          localStorage.setItem(
-            "vibe.checkout.selection.v1",
-            JSON.stringify({ items: [{ priceId, quantity: 1 }] }),
-          );
+            mappedPlan !== "free" ? PLAN_PRICE_IDS[mappedPlan][cycle] : null;
+          if (priceId) {
+            localStorage.setItem(
+              "vibe.checkout.selection.v1",
+              JSON.stringify({ items: [{ priceId, quantity: 1 }] }),
+            );
+          }
           localStorage.setItem(
             "vibe.checkout.contact_prefill.v1",
             JSON.stringify({
@@ -579,11 +581,7 @@ export default function ForBusinesses() {
         <PlanComparisonTable
           onChoose={(p) => {
             const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
-            setPlan(
-              p === "free"
-                ? "free"
-                : `${p === "basic" ? "founding" : p}-${cycle}`,
-            );
+            setPlan(p === "free" ? "free" : `${p}-${cycle}`);
             document
               .getElementById("list-your-business")
               ?.scrollIntoView({ behavior: "smooth" });
