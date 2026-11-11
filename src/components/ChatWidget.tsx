@@ -24,34 +24,41 @@ export default function ChatWidget() {
     let unsub: (() => void) | null = null;
     let cancelled = false;
 
-    loadChatCore(chatWidgetConfig.coreUrl).then((mod) => {
-      if (cancelled) return;
-      const createChatClient =
-        mod.createChatClient || mod.default?.createChatClient;
-      if (!createChatClient) {
-        console.error("Chat core: createChatClient not found");
-        return;
-      }
-      const chat = createChatClient({
-        locationId: chatWidgetConfig.locationId,
-        widgetId: chatWidgetConfig.chatWidgetId,
-        marketplaceUrl: chatWidgetConfig.marketplaceUrl,
-        source: chatWidgetConfig.source,
-      }) as ChatClient;
-      chatRef.current = chat;
-      unsub = chat.subscribe((s: ChatState) => {
-        setState(s);
+    loadChatCore(chatWidgetConfig.coreUrl)
+      .then((mod) => {
+        if (cancelled) return;
+        const createChatClient =
+          mod.createChatClient || mod.default?.createChatClient;
+        if (!createChatClient) {
+          console.error("Chat core: createChatClient not found");
+          return;
+        }
+        const chat = createChatClient({
+          locationId: chatWidgetConfig.locationId,
+          widgetId: chatWidgetConfig.chatWidgetId,
+          marketplaceUrl: chatWidgetConfig.marketplaceUrl,
+          source: chatWidgetConfig.source,
+        }) as ChatClient;
+        chatRef.current = chat;
+        unsub = chat.subscribe((s: ChatState) => {
+          setState(s);
+          if (typeof s.isPanelOpen === "boolean") {
+            setIsOpen(s.isPanelOpen);
+          }
+        });
+        // Pre-warm the core by fetching widget config
+        chat.open().catch((err: unknown) => {
+          console.warn("Chat prewarm:", err);
+        });
+        if (openIntentRef.current) {
+          openIntentRef.current = false;
+          setIsOpen(true);
+          chat.setPanelOpen(true);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load chat core module:", err);
       });
-      // Pre-warm the core by fetching widget config
-      chat.open().catch((err: unknown) => {
-        console.warn("Chat prewarm:", err);
-      });
-      if (openIntentRef.current) {
-        openIntentRef.current = false;
-        setIsOpen(true);
-        chat.setPanelOpen(true);
-      }
-    });
 
     return () => {
       cancelled = true;
