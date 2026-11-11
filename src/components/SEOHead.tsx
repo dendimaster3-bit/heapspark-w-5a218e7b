@@ -18,7 +18,10 @@ export const SEOHead = ({
   schemaJson,
 }: SEOHeadProps) => {
   const siteName = "Heapspark";
-  const fullTitle = `${title} | ${siteName}`;
+  const cleanTitle = title.trim();
+  const fullTitle = cleanTitle.toLowerCase().endsWith("heapspark")
+    ? cleanTitle
+    : `${cleanTitle} | ${siteName}`;
   const siteUrl = "https://heapspark.com";
   const canonicalUrl = canonical
     ? canonical.startsWith("http")
