@@ -13,10 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
-import {
-  adminGetPayments,
-  adminMarkPaymentPaid,
-} from "@/lib/admin.functions";
+import { adminGetPayments, adminMarkPaymentPaid } from "@/lib/admin.functions";
 import { toast } from "sonner";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -60,8 +57,7 @@ export function AdminPaymentsDashboard() {
   }, [payments, productFilter, statusFilter]);
 
   const markPaidMutation = useMutation({
-    mutationFn: (payment_id: string) =>
-      markPaidFn({ data: { payment_id } }),
+    mutationFn: (payment_id: string) => markPaidFn({ data: { payment_id } }),
     onSuccess: () => {
       toast.success("Marked as paid.");
       queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
@@ -116,7 +112,13 @@ export function AdminPaymentsDashboard() {
             export.
           </p>
         </div>
-        <Button variant="outline" size="sm" className="gap-1.5" onClick={exportCsv} id={csvId}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          onClick={exportCsv}
+          id={csvId}
+        >
           <Download className="w-3.5 h-3.5" /> Export CSV
         </Button>
       </div>

@@ -247,7 +247,9 @@ export const adminUpdateSettings = createServerFn({ method: "POST" })
   .validator((d) => settingsSchema.parse(d))
   .handler(async ({ context, data }) => {
     await requireSuperadmin(context.userId);
-    await updateSettings(data as Parameters<typeof updateSettings>[0]);
+    await updateSettings(
+      data as unknown as Parameters<typeof updateSettings>[0],
+    );
     await writeAudit(context.userId, "update_settings", "settings", "1", {
       fields: Object.keys(data),
     });
@@ -273,7 +275,11 @@ export const adminChangePlan = createServerFn({ method: "POST" })
   .validator((d) => changePlanSchema.parse(d))
   .handler(async ({ context, data }) => {
     await requireSuperadmin(context.userId);
-    await changeBusinessPlan(data.business_id, data.plan, data.billing_cycle ?? null);
+    await changeBusinessPlan(
+      data.business_id,
+      data.plan,
+      data.billing_cycle ?? null,
+    );
     await writeAudit(
       context.userId,
       "change_plan",

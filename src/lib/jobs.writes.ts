@@ -8,6 +8,7 @@ import { limit } from "./features.server";
 import { canUse, slugify, adminClient } from "./jobs.reads";
 import { activePaidBusinessIds, JOB_SELECT } from "./jobs.reads";
 import type { JobRow, JobApplicationRow } from "./jobs.types";
+import { notify } from "./notifications.server";
 
 type AdminDb = Awaited<ReturnType<typeof adminClient>>;
 
@@ -240,7 +241,29 @@ export async function applyToJob(
     }
     throw new Error(`Failed to apply: ${error.message}`);
   }
-  return data as unknown as JobApplicationRow;
+  const application = data as unknown as JobApplicationRow;
+
+  // Notify the business owner of the new applicant.
+  try {
+    const { data: bus } = await db
+      .from("businesses")
+      .select("owner_id, name")
+      .eq("id", job.business_id)
+      .maybeSingle();
+    const b = bus as { owner_id: string | null; name: string } | null;
+    if (b?.owner_id) {
+      await notify({
+        userId: b.owner_id,
+        event: "new-applicant",
+        title: `New applicant for your job at ${b.name}`,
+        body: "A candidate has applied. Review their CV in your dashboard.",
+        link: "/dashboard/jobs",
+      });
+    }
+  } catch {
+    /* never block an application on a notification failure */
+  }
+  return application;
 }
 
 export async function updateApplicationStatus(
@@ -268,5 +291,17 @@ export async function updateApplicationStatus(
     .update({ status, updated_at: new Date().toISOString() })
     .eq("id", applicationId);
   if (error) throw new Error(`Failed to update status: ${error.message}`);
+  // Notify the applicant of the status change.
+  try {
+    await notify({
+      userId: app.user_id,
+      event: "application-status",
+      title: `Your application status changed to ${status}`,
+      body: "Check your Job applications dashboard for details.",
+      link: "/dashboard/job-applications",
+    });
+  } catch {
+    /* never block on a notification failure */
+  }
   return { ok: true, applicant_id: app.user_id };
 }

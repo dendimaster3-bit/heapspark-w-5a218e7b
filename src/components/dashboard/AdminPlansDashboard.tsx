@@ -39,7 +39,8 @@ export function AdminPlansDashboard() {
   });
 
   const filtered = useMemo(
-    () => (planFilter === "all" ? list : list.filter((b) => b.plan === planFilter)),
+    () =>
+      planFilter === "all" ? list : list.filter((b) => b.plan === planFilter),
     [list, planFilter],
   );
 
@@ -108,7 +109,10 @@ export function AdminPlansDashboard() {
                       <span className="font-semibold truncate">
                         {b.business_name}
                       </span>
-                      <Badge variant="secondary" className="text-[10px] capitalize">
+                      <Badge
+                        variant="secondary"
+                        className="text-[10px] capitalize"
+                      >
                         {b.plan}
                       </Badge>
                       {b.is_founding && (
@@ -157,7 +161,10 @@ export function AdminPlansDashboard() {
                     </Button>
                   </div>
                 </div>
-                <CreditButtons businessId={b.business_id} creditsFn={creditsFn} />
+                <CreditButtons
+                  businessId={b.business_id}
+                  creditsFn={creditsFn}
+                />
               </CardContent>
             </Card>
           ))}
@@ -176,8 +183,11 @@ function CreditButtons({
 }) {
   const queryClient = useQueryClient();
   const grant = useMutation({
-    mutationFn: (p: { business_id: string; kind: "launch" | "audit"; amount: number }) =>
-      creditsFn({ data: p }),
+    mutationFn: (p: {
+      business_id: string;
+      kind: "launch" | "audit";
+      amount: number;
+    }) => creditsFn({ data: p }),
     onSuccess: () => {
       toast.success("Credits added.");
       queryClient.invalidateQueries({ queryKey: ["admin-businesses-by-plan"] });
@@ -191,7 +201,9 @@ function CreditButtons({
         variant="outline"
         size="sm"
         disabled={grant.isPending}
-        onClick={() => grant.mutate({ business_id: businessId, kind: "launch", amount: 1 })}
+        onClick={() =>
+          grant.mutate({ business_id: businessId, kind: "launch", amount: 1 })
+        }
       >
         +1 Launch
       </Button>
@@ -199,7 +211,9 @@ function CreditButtons({
         variant="outline"
         size="sm"
         disabled={grant.isPending}
-        onClick={() => grant.mutate({ business_id: businessId, kind: "audit", amount: 1 })}
+        onClick={() =>
+          grant.mutate({ business_id: businessId, kind: "audit", amount: 1 })
+        }
       >
         +1 Audit
       </Button>

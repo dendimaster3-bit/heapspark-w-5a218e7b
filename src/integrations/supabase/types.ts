@@ -954,6 +954,39 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          event: string
+          id: string
+          link: string | null
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          event: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          event?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       partner_applications: {
         Row: {
           business_name: string | null
@@ -1057,6 +1090,7 @@ export type Database = {
           active_mode: string
           avatar_url: string | null
           created_at: string
+          email_prefs: Json
           full_name: string | null
           id: string
           phone: string | null
@@ -1066,6 +1100,7 @@ export type Database = {
           active_mode?: string
           avatar_url?: string | null
           created_at?: string
+          email_prefs?: Json
           full_name?: string | null
           id: string
           phone?: string | null
@@ -1075,6 +1110,7 @@ export type Database = {
           active_mode?: string
           avatar_url?: string | null
           created_at?: string
+          email_prefs?: Json
           full_name?: string | null
           id?: string
           phone?: string | null
@@ -1510,6 +1546,8 @@ export type Database = {
           basic_annual_rs: number
           basic_monthly_rs: number
           category_spot_rs: number
+          email_notifications_enabled: boolean
+          email_notifications_token: string | null
           featured_business_rs: number
           founding_spots: number
           id: number
@@ -1533,6 +1571,8 @@ export type Database = {
           basic_annual_rs?: number
           basic_monthly_rs?: number
           category_spot_rs?: number
+          email_notifications_enabled?: boolean
+          email_notifications_token?: string | null
           featured_business_rs?: number
           founding_spots?: number
           id?: number
@@ -1556,6 +1596,8 @@ export type Database = {
           basic_annual_rs?: number
           basic_monthly_rs?: number
           category_spot_rs?: number
+          email_notifications_enabled?: boolean
+          email_notifications_token?: string | null
           featured_business_rs?: number
           founding_spots?: number
           id?: number

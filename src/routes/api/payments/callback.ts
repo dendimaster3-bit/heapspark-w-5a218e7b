@@ -90,12 +90,18 @@ export const Route = createFileRoute("/api/payments/callback")({
         }
 
         // ── Phase 2C: apply membership perks (founding status, Premium perks) ──
+        let fullPayment: {
+          product_type: string | null;
+          product_ref: unknown;
+          business_id: string | null;
+        } | null = null;
         try {
-          const { data: fullPayment } = await supabaseAdmin
+          const { data: fp } = await supabaseAdmin
             .from("payments")
             .select("product_type, product_ref, business_id")
             .eq("id", paymentId)
             .maybeSingle();
+          fullPayment = fp as { product_type: string | null; product_ref: unknown; business_id: string | null } | null;
 
           if (
             fullPayment?.product_type === "membership" &&
@@ -153,6 +159,35 @@ export const Route = createFileRoute("/api/payments/callback")({
             "[payments/callback] perks processing failed",
             perksErr,
           );
+        }
+
+        // ── Phase 9: notify superadmin of the payment (in-app + optional email) ──
+        try {
+          const { notifySuperadmins } =
+            await import("@/lib/notifications.server");
+          const productType = (fullPayment?.product_type ??
+            "payment") as string;
+          await notifySuperadmins({
+            event: "payment-received",
+            title: `Payment received: ${productType}`,
+            body: `Order ${orderId} was marked paid.`,
+            link: "/dashboard/payments",
+          });
+          // Anything that now needs approval → also notify.
+          if (
+            fullPayment?.product_type === "membership" ||
+            fullPayment?.product_type === "sale_listing" ||
+            fullPayment?.product_type === "launch"
+          ) {
+            await notifySuperadmins({
+              event: "approval-needed",
+              title: `Approval needed: ${productType}`,
+              body: "A paid item is waiting for review in Moderation.",
+              link: "/dashboard/moderation",
+            });
+          }
+        } catch {
+          /* never fail a payment callback on a notification error */
         }
 
         return Response.json({ ok: true, status: "paid" });

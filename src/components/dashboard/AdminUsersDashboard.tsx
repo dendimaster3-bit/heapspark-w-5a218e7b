@@ -48,8 +48,7 @@ export function AdminUsersDashboard() {
   }, [users, search]);
 
   const roleMutation = useMutation({
-    mutationFn: (p: { user_id: string; role: string }) =>
-      roleFn({ data: p }),
+    mutationFn: (p: { user_id: string; role: string }) => roleFn({ data: p }),
     onSuccess: () => {
       toast.success("Role updated.");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
@@ -58,8 +57,7 @@ export function AdminUsersDashboard() {
   });
 
   const banMutation = useMutation({
-    mutationFn: (p: { user_id: string; banned: boolean }) =>
-      banFn({ data: p }),
+    mutationFn: (p: { user_id: string; banned: boolean }) => banFn({ data: p }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },

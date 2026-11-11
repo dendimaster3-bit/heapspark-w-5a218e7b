@@ -71,6 +71,8 @@ export interface SettingsRow {
     pro?: { photos: number };
     premium?: { photos: number };
   };
+  announcement: string | null;
+  email_notifications_enabled: boolean;
 }
 
 const BUSINESS_SELECT =
@@ -232,7 +234,7 @@ export async function fetchSettings(): Promise<SettingsRow | null> {
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "basic_monthly_rs, basic_annual_rs, pro_monthly_rs, pro_annual_rs, premium_monthly_rs, premium_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features",
+      "basic_monthly_rs, basic_annual_rs, pro_monthly_rs, pro_annual_rs, premium_monthly_rs, premium_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled",
     )
     .eq("id", 1)
     .maybeSingle();

@@ -9,6 +9,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { notify } from "./notifications.server";
 
 function makePublishableClient() {
   const url = process.env.SUPABASE_URL;
@@ -158,7 +159,34 @@ export async function createReview(
     }
     throw new Error(`Failed to submit review: ${error.message}`);
   }
-  return data as unknown as ReviewRow;
+  const review = data as unknown as ReviewRow;
+
+  // Notify the business owner (in-app + optional email).
+  try {
+    const db = await adminClient();
+    const { data: bus } = await db
+      .from("businesses")
+      .select("owner_id, name, slug")
+      .eq("id", input.business_id)
+      .maybeSingle();
+    const b = bus as {
+      owner_id: string | null;
+      name: string;
+      slug: string;
+    } | null;
+    if (b?.owner_id) {
+      await notify({
+        userId: b.owner_id,
+        event: "new-review",
+        title: `New ${input.rating}★ review on ${b.name}`,
+        body: input.title,
+        link: `/dashboard/reviews`,
+      });
+    }
+  } catch {
+    /* never block a review on a notification failure */
+  }
+  return review;
 }
 
 /** Update your own review (author only — RLS + trigger enforce). */

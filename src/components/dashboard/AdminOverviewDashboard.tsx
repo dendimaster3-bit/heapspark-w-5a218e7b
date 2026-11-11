@@ -89,10 +89,7 @@ export function AdminOverviewDashboard() {
                 <div className="flex items-center justify-between mb-2">
                   <Icon className="w-4 h-4 text-primary" />
                   {"delta" in s && s.delta !== undefined && (
-                    <Badge
-                      variant="secondary"
-                      className="text-[10px] gap-0.5"
-                    >
+                    <Badge variant="secondary" className="text-[10px] gap-0.5">
                       <ArrowUpRight className="w-2.5 h-2.5" />
                       {s.delta}
                     </Badge>

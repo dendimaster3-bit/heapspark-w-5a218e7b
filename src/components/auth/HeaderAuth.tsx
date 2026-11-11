@@ -13,6 +13,7 @@ import { LogOut, LayoutDashboard, Settings, User } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { useAuthSession, useSignOut } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
+import { NotificationBell } from "@/components/NotificationBell";
 import { toast } from "sonner";
 
 export function HeaderAuth() {
@@ -51,6 +52,9 @@ export function HeaderAuth() {
 
   return (
     <>
+      <div className="hidden md:block">
+        <NotificationBell />
+      </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button

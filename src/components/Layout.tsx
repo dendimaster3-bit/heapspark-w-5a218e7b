@@ -317,11 +317,24 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                 </Link>
               </li>
               <li>
+                <Link to="/jobs" className="hover:text-white transition-colors">
+                  Jobs
+                </Link>
+              </li>
+              <li>
                 <Link
                   to="/business-for-sale"
                   className="hover:text-white transition-colors"
                 >
-                  Businesses for Sale
+                  Businesses For Sale
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/launchpad"
+                  className="hover:text-white transition-colors"
+                >
+                  Launchpad
                 </Link>
               </li>
             </ul>

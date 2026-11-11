@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Settings, Save } from "lucide-react";
+import { Settings, Save, Mail } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { getSettings } from "@/lib/directory.functions";
 import { adminUpdateSettings } from "@/lib/admin.functions";
-import { useQueryClient } from "@tanstack/react-query";
 
 const PRICE_FIELDS: { key: string; label: string }[] = [
   { key: "basic_monthly_rs", label: "Basic monthly (Rs)" },
@@ -41,6 +41,8 @@ export function AdminPricingDashboard() {
     queryFn: () => fetchSettings(),
   });
   const [announcement, setAnnouncement] = useState("");
+  const [emailOn, setEmailOn] = useState(false);
+  const emailEnabled = settings?.email_notifications_enabled ?? false;
 
   const saveMutation = useMutation({
     mutationFn: (payload: Record<string, unknown>) =>
@@ -106,12 +108,36 @@ export function AdminPricingDashboard() {
             size="sm"
             className="gap-1.5"
             disabled={saveMutation.isPending}
-            onClick={() =>
-              saveMutation.mutate({ announcement })
-            }
+            onClick={() => saveMutation.mutate({ announcement })}
           >
             <Save className="w-3.5 h-3.5" /> Save announcement
           </Button>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-lg border bg-card">
+        <CardContent className="p-5 space-y-3">
+          <h2 className="font-semibold text-sm flex items-center gap-2">
+            <Mail className="w-4 h-4 text-primary" /> Email notifications
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            When on, in-app notifications also trigger a branded email via your
+            connected CRM. The HighLevel private integration token must be
+            stored as a secret. Off by default; in-app alerts always stay on.
+          </p>
+          <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2.5">
+            <Label htmlFor="email-toggle" className="text-sm font-medium">
+              Send email notifications
+            </Label>
+            <Switch
+              id="email-toggle"
+              checked={emailOn || emailEnabled}
+              onCheckedChange={(v) => {
+                setEmailOn(v);
+                saveMutation.mutate({ email_notifications_enabled: v });
+              }}
+            />
+          </div>
         </CardContent>
       </Card>
     </div>

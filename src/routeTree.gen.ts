@@ -61,12 +61,14 @@ import { Route as AuthenticatedDashboardModerationRouteImport } from './routes/_
 import { Route as AuthenticatedDashboardMyFeedbackRouteImport } from './routes/_authenticated/dashboard/my-feedback'
 import { Route as AuthenticatedDashboardMyReviewsRouteImport } from './routes/_authenticated/dashboard/my-reviews'
 import { Route as AuthenticatedDashboardPaymentsRouteImport } from './routes/_authenticated/dashboard/payments'
+import { Route as AuthenticatedDashboardPlansRouteImport } from './routes/_authenticated/dashboard/plans'
 import { Route as AuthenticatedDashboardPricingSettingsRouteImport } from './routes/_authenticated/dashboard/pricing-settings'
 import { Route as AuthenticatedDashboardReviewShowcaseRouteImport } from './routes/_authenticated/dashboard/review-showcase'
 import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_authenticated/dashboard/reviews'
 import { Route as AuthenticatedDashboardSavedRouteImport } from './routes/_authenticated/dashboard/saved'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardUsersRouteImport } from './routes/_authenticated/dashboard/users'
+import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
 import { Route as ApiShowcaseIdRouteImport } from './routes/api/showcase/$id'
 import { Route as ApiWidgetConfigRouteImport } from './routes/api/widget/config'
@@ -358,6 +360,12 @@ const AuthenticatedDashboardPaymentsRoute =
     path: '/payments',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardPlansRoute =
+  AuthenticatedDashboardPlansRouteImport.update({
+    id: '/plans',
+    path: '/plans',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardPricingSettingsRoute =
   AuthenticatedDashboardPricingSettingsRouteImport.update({
     id: '/pricing-settings',
@@ -394,6 +402,11 @@ const AuthenticatedDashboardUsersRoute =
     path: '/users',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const ApiCronDailyRoute = ApiCronDailyRouteImport.update({
+  id: '/api/cron/daily',
+  path: '/api/cron/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPaymentsCallbackRoute = ApiPaymentsCallbackRouteImport.update({
   id: '/api/payments/callback',
   path: '/api/payments/callback',
@@ -489,12 +502,14 @@ export interface FileRoutesByFullPath {
   '/dashboard/my-feedback': typeof AuthenticatedDashboardMyFeedbackRoute
   '/dashboard/my-reviews': typeof AuthenticatedDashboardMyReviewsRoute
   '/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
+  '/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
   '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/api/showcase/$id': typeof ApiShowcaseIdRoute
   '/api/widget/config': typeof ApiWidgetConfigRoute
@@ -554,12 +569,14 @@ export interface FileRoutesByTo {
   '/dashboard/my-feedback': typeof AuthenticatedDashboardMyFeedbackRoute
   '/dashboard/my-reviews': typeof AuthenticatedDashboardMyReviewsRoute
   '/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
+  '/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
   '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/api/showcase/$id': typeof ApiShowcaseIdRoute
   '/api/widget/config': typeof ApiWidgetConfigRoute
@@ -623,12 +640,14 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/my-feedback': typeof AuthenticatedDashboardMyFeedbackRoute
   '/_authenticated/dashboard/my-reviews': typeof AuthenticatedDashboardMyReviewsRoute
   '/_authenticated/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
+  '/_authenticated/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/_authenticated/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
   '/_authenticated/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/_authenticated/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/_authenticated/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/users': typeof AuthenticatedDashboardUsersRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/api/showcase/$id': typeof ApiShowcaseIdRoute
   '/api/widget/config': typeof ApiWidgetConfigRoute
@@ -692,12 +711,14 @@ export interface FileRouteTypes {
     | '/dashboard/my-feedback'
     | '/dashboard/my-reviews'
     | '/dashboard/payments'
+    | '/dashboard/plans'
     | '/dashboard/pricing-settings'
     | '/dashboard/review-showcase'
     | '/dashboard/reviews'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/dashboard/users'
+    | '/api/cron/daily'
     | '/api/payments/callback'
     | '/api/showcase/$id'
     | '/api/widget/config'
@@ -757,12 +778,14 @@ export interface FileRouteTypes {
     | '/dashboard/my-feedback'
     | '/dashboard/my-reviews'
     | '/dashboard/payments'
+    | '/dashboard/plans'
     | '/dashboard/pricing-settings'
     | '/dashboard/review-showcase'
     | '/dashboard/reviews'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/dashboard/users'
+    | '/api/cron/daily'
     | '/api/payments/callback'
     | '/api/showcase/$id'
     | '/api/widget/config'
@@ -825,12 +848,14 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/my-feedback'
     | '/_authenticated/dashboard/my-reviews'
     | '/_authenticated/dashboard/payments'
+    | '/_authenticated/dashboard/plans'
     | '/_authenticated/dashboard/pricing-settings'
     | '/_authenticated/dashboard/review-showcase'
     | '/_authenticated/dashboard/reviews'
     | '/_authenticated/dashboard/saved'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/users'
+    | '/api/cron/daily'
     | '/api/payments/callback'
     | '/api/showcase/$id'
     | '/api/widget/config'
@@ -871,6 +896,7 @@ export interface RootRouteChildren {
   BusinessForSaleIndexRoute: typeof BusinessForSaleIndexRoute
   LaunchpadIndexRoute: typeof LaunchpadIndexRoute
   OfferIndexRoute: typeof OfferIndexRoute
+  ApiCronDailyRoute: typeof ApiCronDailyRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
   ApiShowcaseIdRoute: typeof ApiShowcaseIdRoute
   ApiWidgetConfigRoute: typeof ApiWidgetConfigRoute
@@ -1244,6 +1270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardPaymentsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/plans': {
+      id: '/_authenticated/dashboard/plans'
+      path: '/plans'
+      fullPath: '/dashboard/plans'
+      preLoaderRoute: typeof AuthenticatedDashboardPlansRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/pricing-settings': {
       id: '/_authenticated/dashboard/pricing-settings'
       path: '/pricing-settings'
@@ -1285,6 +1318,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/users'
       preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/api/cron/daily': {
+      id: '/api/cron/daily'
+      path: '/api/cron/daily'
+      fullPath: '/api/cron/daily'
+      preLoaderRoute: typeof ApiCronDailyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/payments/callback': {
       id: '/api/payments/callback'
@@ -1366,6 +1406,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardMyFeedbackRoute: typeof AuthenticatedDashboardMyFeedbackRoute
   AuthenticatedDashboardMyReviewsRoute: typeof AuthenticatedDashboardMyReviewsRoute
   AuthenticatedDashboardPaymentsRoute: typeof AuthenticatedDashboardPaymentsRoute
+  AuthenticatedDashboardPlansRoute: typeof AuthenticatedDashboardPlansRoute
   AuthenticatedDashboardPricingSettingsRoute: typeof AuthenticatedDashboardPricingSettingsRoute
   AuthenticatedDashboardReviewShowcaseRoute: typeof AuthenticatedDashboardReviewShowcaseRoute
   AuthenticatedDashboardReviewsRoute: typeof AuthenticatedDashboardReviewsRoute
@@ -1407,6 +1448,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
       AuthenticatedDashboardMyFeedbackRoute,
     AuthenticatedDashboardMyReviewsRoute: AuthenticatedDashboardMyReviewsRoute,
     AuthenticatedDashboardPaymentsRoute: AuthenticatedDashboardPaymentsRoute,
+    AuthenticatedDashboardPlansRoute: AuthenticatedDashboardPlansRoute,
     AuthenticatedDashboardPricingSettingsRoute:
       AuthenticatedDashboardPricingSettingsRoute,
     AuthenticatedDashboardReviewShowcaseRoute:
@@ -1513,6 +1555,7 @@ const rootRouteChildren: RootRouteChildren = {
   BusinessForSaleIndexRoute: BusinessForSaleIndexRoute,
   LaunchpadIndexRoute: LaunchpadIndexRoute,
   OfferIndexRoute: OfferIndexRoute,
+  ApiCronDailyRoute: ApiCronDailyRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
   ApiShowcaseIdRoute: ApiShowcaseIdRoute,
   ApiWidgetConfigRoute: ApiWidgetConfigRoute,

@@ -51,13 +51,17 @@ export function AdminAuditLogDashboard() {
                     {entry.target_type && (
                       <span className="text-xs text-muted-foreground">
                         {entry.target_type}
-                        {entry.target_id ? `:${entry.target_id.slice(0, 8)}` : ""}
+                        {entry.target_id
+                          ? `:${entry.target_id.slice(0, 8)}`
+                          : ""}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {entry.actor_id ? `by ${entry.actor_id.slice(0, 8)}` : "system"} ·{" "}
-                    {new Date(entry.created_at).toLocaleString("en-GB")}
+                    {entry.actor_id
+                      ? `by ${entry.actor_id.slice(0, 8)}`
+                      : "system"}{" "}
+                    · {new Date(entry.created_at).toLocaleString("en-GB")}
                   </p>
                 </div>
               </CardContent>

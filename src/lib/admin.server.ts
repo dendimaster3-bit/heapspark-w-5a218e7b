@@ -39,7 +39,9 @@ export async function writeAudit(
     action,
     target_type: targetType ?? null,
     target_id: targetId ?? null,
-    details: (details as unknown as import("@/integrations/supabase/types").Json) ?? null,
+    details:
+      (details as unknown as import("@/integrations/supabase/types").Json) ??
+      null,
   });
 }
 
@@ -140,7 +142,10 @@ export async function fetchOverviewStats(): Promise<OverviewStats> {
   // Revenue by product type
   const revenueMap = new Map<string, { total: number; count: number }>();
   if (revenue.data) {
-    for (const p of revenue.data as { product_type: string; amount_rs: number }[]) {
+    for (const p of revenue.data as {
+      product_type: string;
+      amount_rs: number;
+    }[]) {
       const key = p.product_type ?? "other";
       const entry = revenueMap.get(key) ?? { total: 0, count: 0 };
       entry.total += Number(p.amount_rs) || 0;
@@ -158,7 +163,8 @@ export async function fetchOverviewStats(): Promise<OverviewStats> {
     liveSales: sales.count ?? 0,
     liveLaunches: launches.count ?? 0,
     revenueByProduct: Array.from(revenueMap.entries()).map(
-    ([product_type, v]) => ({ product_type, ...v })),
+      ([product_type, v]) => ({ product_type, ...v }),
+    ),
     trends: {
       users: {
         count: users.count ?? 0,
@@ -200,7 +206,10 @@ export async function fetchAllUsers(): Promise<AdminUserRow[]> {
     .select("id, full_name, avatar_url, role, active_mode, created_at")
     .order("created_at", { ascending: false });
   if (error) return [];
-  const rows = (data ?? []) as unknown as AdminUserRow[];
+  const rows = (data ?? []) as unknown as Omit<
+    AdminUserRow,
+    "email" | "banned" | "suspended"
+  >[];
 
   // Fetch emails from auth.users via the auth admin API (PostgREST can't read auth.users).
   const emailMap = new Map<string, string>();
@@ -214,34 +223,37 @@ export async function fetchAllUsers(): Promise<AdminUserRow[]> {
   } catch {
     // auth admin API unavailable — emails stay null
   }
-  return rows.map((r) => ({ ...r, email: emailMap.get(r.id) ?? null }));
+  return rows.map((r) => ({
+    ...r,
+    email: emailMap.get(r.id) ?? null,
+    banned: false,
+    suspended: false,
+  }));
 }
 
-export async function setUserRole(
-  userId: string,
-  role: string,
-): Promise<void> {
+export async function setUserRole(userId: string, role: string): Promise<void> {
   const db = await adminClient();
-  // Update profiles
-  await db
-    .from("profiles")
-    .update({ role: role as "customer" | "business" | "superadmin" | "moderator" })
-    .eq("id", userId);
+  const profileUpdate = {
+    role,
+  } as Database["public"]["Tables"]["profiles"]["Update"];
+  await db.from("profiles").update(profileUpdate).eq("id", userId);
   // Upsert user_roles (role is an app_role enum)
   const existing = await db
     .from("user_roles")
     .select("id")
     .eq("user_id", userId)
     .maybeSingle();
+  const roleRow = {
+    user_id: userId,
+    role: role as never,
+  } as Database["public"]["Tables"]["user_roles"]["Insert"];
   if (existing) {
     await db
       .from("user_roles")
-      .update({ role: role as "superadmin" | "moderator" })
+      .update({ role: role as never })
       .eq("user_id", userId);
   } else {
-    await db
-      .from("user_roles")
-      .insert({ user_id: userId, role: role as "superadmin" | "moderator" });
+    await db.from("user_roles").insert(roleRow);
   }
 }
 
@@ -252,10 +264,10 @@ export async function setUserBanned(
   const db = await adminClient();
   // We store ban status on profiles.role — 'banned' or restore to 'customer'.
   const roleValue = banned ? "banned" : "customer";
-  await db
-    .from("profiles")
-    .update({ role: roleValue as Database["public"]["Tables"]["profiles"]["Update"]["role"] })
-    .eq("id", userId);
+  const profileUpdate = {
+    role: roleValue,
+  } as Database["public"]["Tables"]["profiles"]["Update"];
+  await db.from("profiles").update(profileUpdate).eq("id", userId);
 }
 
 // ── Business management ────────────────────────────────────────
@@ -296,15 +308,24 @@ export async function fetchAllBusinesses(): Promise<AdminBusinessRow[]> {
   const emailMap = await fetchEmailsForIds(ownerIds);
 
   return rows.map((r) => ({
-    ...r,
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    logo: r.logo,
+    category_slug: r.category_slug,
+    district_slug: r.district_slug,
+    locality_slug: r.locality_slug,
+    status: r.status,
+    is_featured: r.is_featured,
+    is_founding_member: r.is_founding_member,
+    is_claimed: r.is_claimed,
+    created_at: r.created_at,
     owner_email: r.owner_id ? (emailMap.get(r.owner_id) ?? null) : null,
   }));
 }
 
 /** Fetch emails for a set of user ids from auth.users via the auth admin API. */
-async function fetchEmailsForIds(
-  ids: string[],
-): Promise<Map<string, string>> {
+async function fetchEmailsForIds(ids: string[]): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   if (ids.length === 0) return map;
   try {
@@ -400,7 +421,10 @@ export async function fetchAllPayments(): Promise<AdminPaymentRow[]> {
     .order("created_at", { ascending: false });
   if (error) return [];
 
-  const rows = (data ?? []) as unknown as AdminPaymentRow[];
+  const rows = (data ?? []) as unknown as Omit<
+    AdminPaymentRow,
+    "buyer_email"
+  >[];
   const userIds = rows.map((r) => r.user_id).filter(Boolean) as string[];
   const emailMap = await fetchEmailsForIds(userIds);
   return rows.map((r) => ({
@@ -409,9 +433,7 @@ export async function fetchAllPayments(): Promise<AdminPaymentRow[]> {
   }));
 }
 
-export async function markPaymentPaid(
-  paymentId: string,
-): Promise<void> {
+export async function markPaymentPaid(paymentId: string): Promise<void> {
   const db = await adminClient();
   await db
     .from("payments")
@@ -447,13 +469,15 @@ export async function updateSettings(
 ): Promise<void> {
   const db = await adminClient();
   // Strip undefined fields so we don't null out unchanged prices.
-  const clean: Record<string, unknown> = {};
+  const clean = {} as Record<string, unknown>;
   for (const [k, v] of Object.entries(input)) {
     if (v !== undefined) clean[k] = v;
   }
   await db
     .from("settings")
-    .update(clean as Database["public"]["Tables"]["settings"]["Update"])
+    .update(
+      clean as unknown as Database["public"]["Tables"]["settings"]["Update"],
+    )
     .eq("id", 1);
 }
 
