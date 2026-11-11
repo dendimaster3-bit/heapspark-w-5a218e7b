@@ -100,13 +100,15 @@ export function FourPlanCards({
 
     if (key === "basic") {
       return {
-        badge: "Founding Member",
-        title: "Founding Business",
+        badge: foundingAvailable ? "Founding Member" : null,
+        title: "Basic",
         subtitle: "Review Stand included",
         priceMonthly: foundingAvailable ? 250 : basicMonthly,
         priceAnnual: foundingAvailable ? 2500 : basicAnnual,
         saveText: "save Rs 500",
-        ctaText: "Claim Founding Membership",
+        ctaText: foundingAvailable
+          ? "Claim Founding Membership"
+          : "Choose Basic",
         highlight: true,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },

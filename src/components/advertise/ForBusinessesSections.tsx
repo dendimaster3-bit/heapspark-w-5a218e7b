@@ -29,9 +29,7 @@ export function PricingSection({
           {foundingAvailable ? "Founding Member" : "Business Membership"}
         </span>
         <CardContent className="p-8 text-center">
-          <h2 className="font-bold text-xl mb-1">
-            {foundingAvailable ? "Founding Business" : "Heapspark Business"}
-          </h2>
+          <h2 className="font-bold text-xl mb-1">Basic</h2>
           <p className="text-xs text-muted-foreground mb-4">
             Membership for your business
           </p>

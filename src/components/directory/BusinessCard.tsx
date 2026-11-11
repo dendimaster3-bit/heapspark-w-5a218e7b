@@ -55,7 +55,7 @@ export function BusinessCard({ business }: { business: Business }) {
               <MapPin className="w-3 h-3" /> {locName}, {district?.name}
             </p>
           </div>
-          {business.rating != null && (
+          {business.rating != null && (business.reviewCount ?? 0) > 0 && (
             <div className="flex items-center gap-1 text-xs font-semibold shrink-0">
               <Star className="w-3.5 h-3.5 fill-primary text-primary" />{" "}
               {business.rating}

@@ -385,13 +385,6 @@ export default function MembershipPlanPicker({
           </div>
         </div>
       )}
-
-      {foundingAvailable && (
-        <p className="text-xs text-muted-foreground">
-          Founding pricing is available to the first {foundingSpots} activated
-          Heapspark Business memberships only — locked at Rs 250/month for life.
-        </p>
-      )}
     </div>
   );
 }
