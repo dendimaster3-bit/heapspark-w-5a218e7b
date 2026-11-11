@@ -101,7 +101,11 @@ export const Route = createFileRoute("/api/payments/callback")({
             .select("product_type, product_ref, business_id")
             .eq("id", paymentId)
             .maybeSingle();
-          fullPayment = fp as { product_type: string | null; product_ref: unknown; business_id: string | null } | null;
+          fullPayment = fp as {
+            product_type: string | null;
+            product_ref: unknown;
+            business_id: string | null;
+          } | null;
 
           if (
             fullPayment?.product_type === "membership" &&
