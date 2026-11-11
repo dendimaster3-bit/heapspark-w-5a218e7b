@@ -102,22 +102,12 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
-                    <Link to="/advertise">
-                      <NavigationMenuLink
-                        className={cn(
-                          navigationMenuTriggerStyle(),
-                          "text-primary font-semibold flex items-center gap-1.5",
-                        )}
-                      >
-                        <TrendingUp className="w-3.5 h-3.5 text-primary" />
-                        <span>Advertise</span>
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-                  <NavigationMenuItem>
                     <NavigationMenuTrigger>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
+                        <ListItem to="/advertise" title="Advertise">
+                          Main ad spots, featured placements and category spots.
+                        </ListItem>
                         <ListItem
                           to="/offer/smart-website"
                           title="Smart Website"

@@ -23,6 +23,8 @@ function buildRail(
     (b) => b.product_slug === "main_ad_spot" && b.position === position,
   );
   const slots: RailSlot[] = [];
+  let shownEmptyCount = 0;
+
   for (let i = 1; i <= 5; i++) {
     const booking = active.find((b) => b.slot_index === i);
     if (booking) {
@@ -35,14 +37,54 @@ function buildRail(
         badge: creative.badge || "Ad",
         isEmpty: false,
       });
-    } else {
+    } else if (shownEmptyCount === 0) {
+      // Show at most one "Your business here · N spots left" card per rail
+      const emptySpotsLeft = 5 - active.length;
       slots.push({
         id: `empty-${position}-${i}`,
-        name: "Advertise Here",
-        tagline: `Main Ad Spot — ${EMPTY_TAGLINE}`,
+        name: "Your business here",
+        tagline: `${emptySpotsLeft} spot${emptySpotsLeft > 1 ? "s" : ""} left · ${EMPTY_TAGLINE}`,
         href: "/advertise",
         badge: "Rs 1,000/mo",
         isEmpty: true,
+      });
+      shownEmptyCount++;
+    } else {
+      // Fill remaining empty slots with Heapspark's own content (On Heapspark)
+      const heapsparkFeatures = [
+        {
+          name: "Launchpad",
+          tagline: "Discover new Mauritian projects and upvote makers",
+          href: "/launchpad",
+          badge: "On Heapspark",
+        },
+        {
+          name: "Jobs in Mauritius",
+          tagline: "Explore latest openings from top local employers",
+          href: "/jobs",
+          badge: "On Heapspark",
+        },
+        {
+          name: "Businesses For Sale",
+          tagline: "Browse verified opportunities or sell your business",
+          href: "/business-for-sale",
+          badge: "On Heapspark",
+        },
+        {
+          name: "Smart Website",
+          tagline: "Fast 1-page & 5-page websites built for your business",
+          href: "/offer/smart-website",
+          badge: "On Heapspark",
+        },
+      ];
+      const filler = heapsparkFeatures[(i - 1) % heapsparkFeatures.length];
+      slots.push({
+        id: `promo-${position}-${i}`,
+        name: filler.name,
+        tagline: filler.tagline,
+        href: filler.href,
+        badge: filler.badge,
+        isEmpty: false,
       });
     }
   }
