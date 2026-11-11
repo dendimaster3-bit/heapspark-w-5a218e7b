@@ -39,7 +39,9 @@ import { Route as OfferIndexRouteImport } from './routes/offer/index'
 import { Route as OfferSmartWebsiteRouteImport } from './routes/offer.smart-website'
 import { Route as ProductHeapsparkPlateRouteImport } from './routes/product/heapspark-plate'
 import { Route as ProductHeapsparkStandRouteImport } from './routes/product/heapspark-stand'
+import { Route as ReviewsIndexRouteImport } from './routes/reviews.index'
 import { Route as SoftwareHeapsparkAiRouteImport } from './routes/software/heapspark-ai'
+import { Route as WriteAReviewIndexRouteImport } from './routes/write-a-review.index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardAdSpotsRouteImport } from './routes/_authenticated/dashboard/ad-spots'
 import { Route as AuthenticatedDashboardAdminAdSpotsRouteImport } from './routes/_authenticated/dashboard/admin-ad-spots'
@@ -229,9 +231,19 @@ const ProductHeapsparkStandRoute = ProductHeapsparkStandRouteImport.update({
   path: '/product/heapspark-stand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewsIndexRoute = ReviewsIndexRouteImport.update({
+  id: '/reviews/',
+  path: '/reviews/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SoftwareHeapsparkAiRoute = SoftwareHeapsparkAiRouteImport.update({
   id: '/software/heapspark-ai',
   path: '/software/heapspark-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WriteAReviewIndexRoute = WriteAReviewIndexRouteImport.update({
+  id: '/write-a-review/',
+  path: '/write-a-review/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardIndexRoute =
@@ -482,6 +494,8 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof JobsIndexRoute
   '/launchpad/': typeof LaunchpadIndexRoute
   '/offer/': typeof OfferIndexRoute
+  '/reviews/': typeof ReviewsIndexRoute
+  '/write-a-review/': typeof WriteAReviewIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
@@ -549,6 +563,8 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsIndexRoute
   '/launchpad': typeof LaunchpadIndexRoute
   '/offer': typeof OfferIndexRoute
+  '/reviews': typeof ReviewsIndexRoute
+  '/write-a-review': typeof WriteAReviewIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
@@ -620,6 +636,8 @@ export interface FileRoutesById {
   '/jobs/': typeof JobsIndexRoute
   '/launchpad/': typeof LaunchpadIndexRoute
   '/offer/': typeof OfferIndexRoute
+  '/reviews/': typeof ReviewsIndexRoute
+  '/write-a-review/': typeof WriteAReviewIndexRoute
   '/_authenticated/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/_authenticated/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
   '/_authenticated/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
@@ -691,6 +709,8 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/launchpad/'
     | '/offer/'
+    | '/reviews/'
+    | '/write-a-review/'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
     | '/dashboard/admin-for-sale'
@@ -758,6 +778,8 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/launchpad'
     | '/offer'
+    | '/reviews'
+    | '/write-a-review'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
     | '/dashboard/admin-for-sale'
@@ -828,6 +850,8 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/launchpad/'
     | '/offer/'
+    | '/reviews/'
+    | '/write-a-review/'
     | '/_authenticated/dashboard/ad-spots'
     | '/_authenticated/dashboard/admin-ad-spots'
     | '/_authenticated/dashboard/admin-for-sale'
@@ -896,6 +920,8 @@ export interface RootRouteChildren {
   BusinessForSaleIndexRoute: typeof BusinessForSaleIndexRoute
   LaunchpadIndexRoute: typeof LaunchpadIndexRoute
   OfferIndexRoute: typeof OfferIndexRoute
+  ReviewsIndexRoute: typeof ReviewsIndexRoute
+  WriteAReviewIndexRoute: typeof WriteAReviewIndexRoute
   ApiCronDailyRoute: typeof ApiCronDailyRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
   ApiShowcaseIdRoute: typeof ApiShowcaseIdRoute
@@ -1116,11 +1142,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductHeapsparkStandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reviews/': {
+      id: '/reviews/'
+      path: '/reviews'
+      fullPath: '/reviews/'
+      preLoaderRoute: typeof ReviewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/software/heapspark-ai': {
       id: '/software/heapspark-ai'
       path: '/software/heapspark-ai'
       fullPath: '/software/heapspark-ai'
       preLoaderRoute: typeof SoftwareHeapsparkAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/write-a-review/': {
+      id: '/write-a-review/'
+      path: '/write-a-review'
+      fullPath: '/write-a-review/'
+      preLoaderRoute: typeof WriteAReviewIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard/': {
@@ -1555,6 +1595,8 @@ const rootRouteChildren: RootRouteChildren = {
   BusinessForSaleIndexRoute: BusinessForSaleIndexRoute,
   LaunchpadIndexRoute: LaunchpadIndexRoute,
   OfferIndexRoute: OfferIndexRoute,
+  ReviewsIndexRoute: ReviewsIndexRoute,
+  WriteAReviewIndexRoute: WriteAReviewIndexRoute,
   ApiCronDailyRoute: ApiCronDailyRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
   ApiShowcaseIdRoute: ApiShowcaseIdRoute,

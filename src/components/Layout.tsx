@@ -48,7 +48,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
-                    <Link to="/#reviews">
+                    <Link to="/reviews">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
                       >
