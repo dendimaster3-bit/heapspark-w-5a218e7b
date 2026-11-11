@@ -398,13 +398,11 @@ export async function addShowcaseItem(
     ? (maxRow as { sort_order: number }).sort_order + 1
     : 0;
 
-  const { error } = await supabase
-    .from("review_showcase_items")
-    .insert({
-      showcase_id: showcaseId,
-      review_id: reviewId,
-      sort_order: nextOrder,
-    });
+  const { error } = await supabase.from("review_showcase_items").insert({
+    showcase_id: showcaseId,
+    review_id: reviewId,
+    sort_order: nextOrder,
+  });
   if (error) {
     if (error.code === "23505")
       throw new Error("This review is already in the showcase.");

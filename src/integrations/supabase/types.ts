@@ -556,6 +556,109 @@ export type Database = {
           },
         ]
       }
+      job_applications: {
+        Row: {
+          created_at: string
+          cv_path: string
+          id: string
+          job_id: string
+          note: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          cv_path: string
+          id?: string
+          job_id: string
+          note?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          cv_path?: string
+          id?: string
+          job_id?: string
+          note?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          business_id: string
+          category_slug: string
+          created_at: string
+          description: string
+          district_slug: string
+          featured_until: string | null
+          id: string
+          job_type: string
+          salary_max_rs: number | null
+          salary_min_rs: number | null
+          salary_visible: boolean
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          category_slug: string
+          created_at?: string
+          description: string
+          district_slug: string
+          featured_until?: string | null
+          id?: string
+          job_type?: string
+          salary_max_rs?: number | null
+          salary_min_rs?: number | null
+          salary_visible?: boolean
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          category_slug?: string
+          created_at?: string
+          description?: string
+          district_slug?: string
+          featured_until?: string | null
+          id?: string
+          job_type?: string
+          salary_max_rs?: number | null
+          salary_min_rs?: number | null
+          salary_visible?: boolean
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       localities: {
         Row: {
           created_at: string

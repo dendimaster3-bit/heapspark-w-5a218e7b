@@ -65,6 +65,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
+                    <Link to="/jobs">
+                      <NavigationMenuLink
+                        className={navigationMenuTriggerStyle()}
+                      >
+                        Jobs
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
                     <Link to="/for-businesses">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
@@ -156,6 +165,13 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       className="px-3 py-2 rounded-md hover:bg-muted"
                     >
                       Locations
+                    </Link>
+                    <Link
+                      to="/jobs"
+                      onClick={() => setIsOpen(false)}
+                      className="px-3 py-2 rounded-md hover:bg-muted"
+                    >
+                      Jobs
                     </Link>
                     <Link
                       to="/for-businesses"

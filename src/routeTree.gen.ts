@@ -17,6 +17,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as ForBusinessesRouteImport } from './routes/for-businesses'
+import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as PartnerRouteImport } from './routes/partner'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -28,6 +29,8 @@ import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authe
 import { Route as BusinessBusinessSlugRouteImport } from './routes/business/$businessSlug'
 import { Route as BusinessesDistrictSlugRouteImport } from './routes/businesses/$districtSlug'
 import { Route as CategoryCategorySlugRouteImport } from './routes/category/$categorySlug'
+import { Route as JobsIndexRouteImport } from './routes/jobs.index'
+import { Route as JobsJobSlugRouteImport } from './routes/jobs.$jobSlug'
 import { Route as OfferIndexRouteImport } from './routes/offer/index'
 import { Route as OfferSmartWebsiteRouteImport } from './routes/offer.smart-website'
 import { Route as ProductHeapsparkPlateRouteImport } from './routes/product/heapspark-plate'
@@ -108,6 +111,11 @@ const ForBusinessesRoute = ForBusinessesRouteImport.update({
   path: '/for-businesses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobsRoute = JobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocationsRoute = LocationsRouteImport.update({
   id: '/locations',
   path: '/locations',
@@ -164,6 +172,16 @@ const CategoryCategorySlugRoute = CategoryCategorySlugRouteImport.update({
   id: '/category/$categorySlug',
   path: '/category/$categorySlug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const JobsIndexRoute = JobsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => JobsRoute,
+} as any)
+const JobsJobSlugRoute = JobsJobSlugRouteImport.update({
+  id: '/$jobSlug',
+  path: '/$jobSlug',
+  getParentRoute: () => JobsRoute,
 } as any)
 const OfferIndexRoute = OfferIndexRouteImport.update({
   id: '/offer/',
@@ -404,6 +422,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
+  '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -415,10 +434,12 @@ export interface FileRoutesByFullPath {
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
+  '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
+  '/jobs/': typeof JobsIndexRoute
   '/offer/': typeof OfferIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
@@ -474,10 +495,12 @@ export interface FileRoutesByTo {
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
+  '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
+  '/jobs': typeof JobsIndexRoute
   '/offer': typeof OfferIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
@@ -525,6 +548,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
+  '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -536,10 +560,12 @@ export interface FileRoutesById {
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
+  '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
+  '/jobs/': typeof JobsIndexRoute
   '/offer/': typeof OfferIndexRoute
   '/_authenticated/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/_authenticated/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
@@ -587,6 +613,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/directory'
     | '/for-businesses'
+    | '/jobs'
     | '/locations'
     | '/partner'
     | '/privacy-policy'
@@ -598,10 +625,12 @@ export interface FileRouteTypes {
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
+    | '/jobs/$jobSlug'
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
+    | '/jobs/'
     | '/offer/'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
@@ -657,10 +686,12 @@ export interface FileRouteTypes {
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
+    | '/jobs/$jobSlug'
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
+    | '/jobs'
     | '/offer'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
@@ -707,6 +738,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/directory'
     | '/for-businesses'
+    | '/jobs'
     | '/locations'
     | '/partner'
     | '/privacy-policy'
@@ -718,10 +750,12 @@ export interface FileRouteTypes {
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
+    | '/jobs/$jobSlug'
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
+    | '/jobs/'
     | '/offer/'
     | '/_authenticated/dashboard/ad-spots'
     | '/_authenticated/dashboard/admin-ad-spots'
@@ -769,6 +803,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DirectoryRoute: typeof DirectoryRoute
   ForBusinessesRoute: typeof ForBusinessesRoute
+  JobsRoute: typeof JobsRouteWithChildren
   LocationsRoute: typeof LocationsRoute
   PartnerRoute: typeof PartnerRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -849,6 +884,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForBusinessesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobs': {
+      id: '/jobs'
+      path: '/jobs'
+      fullPath: '/jobs'
+      preLoaderRoute: typeof JobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/locations': {
       id: '/locations'
       path: '/locations'
@@ -925,6 +967,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/category/$categorySlug'
       preLoaderRoute: typeof CategoryCategorySlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/jobs/': {
+      id: '/jobs/'
+      path: '/'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof JobsIndexRouteImport
+      parentRoute: typeof JobsRoute
+    }
+    '/jobs/$jobSlug': {
+      id: '/jobs/$jobSlug'
+      path: '/$jobSlug'
+      fullPath: '/jobs/$jobSlug'
+      preLoaderRoute: typeof JobsJobSlugRouteImport
+      parentRoute: typeof JobsRoute
     }
     '/offer/': {
       id: '/offer/'
@@ -1299,6 +1355,18 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface JobsRouteChildren {
+  JobsJobSlugRoute: typeof JobsJobSlugRoute
+  JobsIndexRoute: typeof JobsIndexRoute
+}
+
+const JobsRouteChildren: JobsRouteChildren = {
+  JobsJobSlugRoute: JobsJobSlugRoute,
+  JobsIndexRoute: JobsIndexRoute,
+}
+
+const JobsRouteWithChildren = JobsRoute._addFileChildren(JobsRouteChildren)
+
 interface BusinessBusinessSlugRouteChildren {
   BusinessBusinessSlugRoadmapRoute: typeof BusinessBusinessSlugRoadmapRoute
 }
@@ -1345,6 +1413,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DirectoryRoute: DirectoryRoute,
   ForBusinessesRoute: ForBusinessesRoute,
+  JobsRoute: JobsRouteWithChildren,
   LocationsRoute: LocationsRoute,
   PartnerRoute: PartnerRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
