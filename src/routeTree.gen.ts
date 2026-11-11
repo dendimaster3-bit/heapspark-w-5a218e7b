@@ -33,6 +33,8 @@ import { Route as BusinessesDistrictSlugRouteImport } from './routes/businesses/
 import { Route as CategoryCategorySlugRouteImport } from './routes/category/$categorySlug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobSlugRouteImport } from './routes/jobs.$jobSlug'
+import { Route as LaunchpadIndexRouteImport } from './routes/launchpad.index'
+import { Route as LaunchpadLaunchSlugRouteImport } from './routes/launchpad.$launchSlug'
 import { Route as OfferIndexRouteImport } from './routes/offer/index'
 import { Route as OfferSmartWebsiteRouteImport } from './routes/offer.smart-website'
 import { Route as ProductHeapsparkPlateRouteImport } from './routes/product/heapspark-plate'
@@ -194,6 +196,16 @@ const JobsJobSlugRoute = JobsJobSlugRouteImport.update({
   id: '/$jobSlug',
   path: '/$jobSlug',
   getParentRoute: () => JobsRoute,
+} as any)
+const LaunchpadIndexRoute = LaunchpadIndexRouteImport.update({
+  id: '/launchpad/',
+  path: '/launchpad/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaunchpadLaunchSlugRoute = LaunchpadLaunchSlugRouteImport.update({
+  id: '/launchpad/$launchSlug',
+  path: '/launchpad/$launchSlug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OfferIndexRoute = OfferIndexRouteImport.update({
   id: '/offer/',
@@ -448,12 +460,14 @@ export interface FileRoutesByFullPath {
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
+  '/launchpad/$launchSlug': typeof LaunchpadLaunchSlugRoute
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/business-for-sale/': typeof BusinessForSaleIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/launchpad/': typeof LaunchpadIndexRoute
   '/offer/': typeof OfferIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
@@ -511,12 +525,14 @@ export interface FileRoutesByTo {
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
+  '/launchpad/$launchSlug': typeof LaunchpadLaunchSlugRoute
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/business-for-sale': typeof BusinessForSaleIndexRoute
   '/jobs': typeof JobsIndexRoute
+  '/launchpad': typeof LaunchpadIndexRoute
   '/offer': typeof OfferIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
@@ -578,12 +594,14 @@ export interface FileRoutesById {
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
+  '/launchpad/$launchSlug': typeof LaunchpadLaunchSlugRoute
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/business-for-sale/': typeof BusinessForSaleIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/launchpad/': typeof LaunchpadIndexRoute
   '/offer/': typeof OfferIndexRoute
   '/_authenticated/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/_authenticated/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
@@ -645,12 +663,14 @@ export interface FileRouteTypes {
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
     | '/jobs/$jobSlug'
+    | '/launchpad/$launchSlug'
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
     | '/business-for-sale/'
     | '/jobs/'
+    | '/launchpad/'
     | '/offer/'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
@@ -708,12 +728,14 @@ export interface FileRouteTypes {
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
     | '/jobs/$jobSlug'
+    | '/launchpad/$launchSlug'
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
     | '/business-for-sale'
     | '/jobs'
+    | '/launchpad'
     | '/offer'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
@@ -774,12 +796,14 @@ export interface FileRouteTypes {
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
     | '/jobs/$jobSlug'
+    | '/launchpad/$launchSlug'
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
     | '/business-for-sale/'
     | '/jobs/'
+    | '/launchpad/'
     | '/offer/'
     | '/_authenticated/dashboard/ad-spots'
     | '/_authenticated/dashboard/admin-ad-spots'
@@ -839,11 +863,13 @@ export interface RootRouteChildren {
   BusinessBusinessSlugRoute: typeof BusinessBusinessSlugRouteWithChildren
   BusinessesDistrictSlugRoute: typeof BusinessesDistrictSlugRouteWithChildren
   CategoryCategorySlugRoute: typeof CategoryCategorySlugRouteWithChildren
+  LaunchpadLaunchSlugRoute: typeof LaunchpadLaunchSlugRoute
   OfferSmartWebsiteRoute: typeof OfferSmartWebsiteRoute
   ProductHeapsparkPlateRoute: typeof ProductHeapsparkPlateRoute
   ProductHeapsparkStandRoute: typeof ProductHeapsparkStandRoute
   SoftwareHeapsparkAiRoute: typeof SoftwareHeapsparkAiRoute
   BusinessForSaleIndexRoute: typeof BusinessForSaleIndexRoute
+  LaunchpadIndexRoute: typeof LaunchpadIndexRoute
   OfferIndexRoute: typeof OfferIndexRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
   ApiShowcaseIdRoute: typeof ApiShowcaseIdRoute
@@ -1021,6 +1047,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/jobs/$jobSlug'
       preLoaderRoute: typeof JobsJobSlugRouteImport
       parentRoute: typeof JobsRoute
+    }
+    '/launchpad/': {
+      id: '/launchpad/'
+      path: '/launchpad'
+      fullPath: '/launchpad/'
+      preLoaderRoute: typeof LaunchpadIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/launchpad/$launchSlug': {
+      id: '/launchpad/$launchSlug'
+      path: '/launchpad/$launchSlug'
+      fullPath: '/launchpad/$launchSlug'
+      preLoaderRoute: typeof LaunchpadLaunchSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/offer/': {
       id: '/offer/'
@@ -1465,11 +1505,13 @@ const rootRouteChildren: RootRouteChildren = {
   BusinessBusinessSlugRoute: BusinessBusinessSlugRouteWithChildren,
   BusinessesDistrictSlugRoute: BusinessesDistrictSlugRouteWithChildren,
   CategoryCategorySlugRoute: CategoryCategorySlugRouteWithChildren,
+  LaunchpadLaunchSlugRoute: LaunchpadLaunchSlugRoute,
   OfferSmartWebsiteRoute: OfferSmartWebsiteRoute,
   ProductHeapsparkPlateRoute: ProductHeapsparkPlateRoute,
   ProductHeapsparkStandRoute: ProductHeapsparkStandRoute,
   SoftwareHeapsparkAiRoute: SoftwareHeapsparkAiRoute,
   BusinessForSaleIndexRoute: BusinessForSaleIndexRoute,
+  LaunchpadIndexRoute: LaunchpadIndexRoute,
   OfferIndexRoute: OfferIndexRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
   ApiShowcaseIdRoute: ApiShowcaseIdRoute,

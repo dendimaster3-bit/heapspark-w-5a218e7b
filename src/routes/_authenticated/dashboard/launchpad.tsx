@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { LaunchpadDashboard } from "@/components/dashboard/LaunchpadDashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard/launchpad")({
-  component: () => (
-    <DashboardPage
-      title="Launchpad"
-      description="Launch new products and services on the Heapspark launchpad."
-    />
-  ),
+  head: () => ({
+    meta: [
+      { title: "Launchpad | Heapspark Dashboard" },
+      {
+        name: "description",
+        content: "Launch new products and services on the Heapspark Launchpad.",
+      },
+    ],
+  }),
+  component: () => <LaunchpadDashboard />,
 });

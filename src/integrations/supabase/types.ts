@@ -733,6 +733,109 @@ export type Database = {
           },
         ]
       }
+      launch_comments: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          launch_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          launch_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          launch_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "launch_comments_launch_id_fkey"
+            columns: ["launch_id"]
+            isOneToOne: false
+            referencedRelation: "launches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      launches: {
+        Row: {
+          business_id: string | null
+          created_at: string
+          description: string
+          id: string
+          images: string[]
+          launch_date: string
+          logo: string | null
+          maker_user_id: string
+          name: string
+          payment_id: string | null
+          slug: string
+          status: string
+          tagline: string
+          updated_at: string
+          upvote_count: number
+          url: string | null
+        }
+        Insert: {
+          business_id?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          images?: string[]
+          launch_date: string
+          logo?: string | null
+          maker_user_id: string
+          name: string
+          payment_id?: string | null
+          slug: string
+          status?: string
+          tagline: string
+          updated_at?: string
+          upvote_count?: number
+          url?: string | null
+        }
+        Update: {
+          business_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          launch_date?: string
+          logo?: string | null
+          maker_user_id?: string
+          name?: string
+          payment_id?: string | null
+          slug?: string
+          status?: string
+          tagline?: string
+          updated_at?: string
+          upvote_count?: number
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "launches_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       localities: {
         Row: {
           created_at: string
@@ -1469,6 +1572,35 @@ export type Database = {
             columns: ["showcase_id"]
             isOneToOne: false
             referencedRelation: "review_showcases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      upvotes: {
+        Row: {
+          created_at: string
+          id: string
+          launch_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          launch_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          launch_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "upvotes_launch_id_fkey"
+            columns: ["launch_id"]
+            isOneToOne: false
+            referencedRelation: "launches"
             referencedColumns: ["id"]
           },
         ]

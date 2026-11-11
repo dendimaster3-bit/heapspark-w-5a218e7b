@@ -12,6 +12,7 @@ import {
   Navigation,
   Zap,
   Flag,
+  Rocket,
 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/directory/BusinessCard";
@@ -33,6 +34,7 @@ import { BusinessReviews } from "@/components/directory/BusinessReviews";
 import { InlineWidget } from "@/components/directory/InlineWidget";
 import { submitClaim } from "@/lib/phase2c.functions";
 import { getWidgetPublicKey } from "@/lib/widget.functions";
+import { getBusinessLaunches } from "@/lib/launch.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { toast } from "sonner";
 
@@ -70,6 +72,14 @@ export default function BusinessProfile() {
     queryFn: () => fetchBusiness({ data: { slug: businessSlug! } }),
     enabled: !!businessSlug,
     staleTime: 1000 * 60 * 5,
+  });
+
+  const fetchLaunches = useServerFn(getBusinessLaunches);
+  const { data: businessLaunches } = useQuery({
+    queryKey: ["business-launches", row?.id],
+    queryFn: () => fetchLaunches({ data: { business_id: row!.id } }),
+    enabled: !!row?.id,
+    staleTime: 1000 * 60,
   });
 
   const claimMutation = useMutation({
@@ -215,6 +225,14 @@ export default function BusinessProfile() {
                     </span>
                   ) : null}
                 </div>
+              )}
+              {businessLaunches && businessLaunches.length > 0 && (
+                <Link
+                  to={`/launchpad/${businessLaunches[0].slug}`}
+                  className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold rounded-full bg-primary/10 text-primary px-3 py-1 hover:bg-primary/20 transition-colors w-fit"
+                >
+                  <Rocket className="w-3.5 h-3.5" /> Launched on Heapspark
+                </Link>
               )}
             </div>
           </div>

@@ -1,13 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { AdminLaunchpadDashboard } from "@/components/dashboard/AdminLaunchpadDashboard";
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/admin-launchpad",
 )({
-  component: () => (
-    <DashboardPage
-      title="Launchpad"
-      description="Moderate all launches across Heapspark."
-    />
-  ),
+  head: () => ({
+    meta: [
+      { title: "Launchpad (Admin) | Heapspark Dashboard" },
+      {
+        name: "description",
+        content: "Moderate all launches across Heapspark.",
+      },
+    ],
+  }),
+  component: () => <AdminLaunchpadDashboard />,
 });

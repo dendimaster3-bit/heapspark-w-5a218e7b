@@ -132,6 +132,22 @@ export const Route = createFileRoute("/api/payments/callback")({
                 .eq("status", "pending_payment");
             }
           }
+
+          // ── Phase 7: launch paid → move to pending_review ──
+          if (fullPayment?.product_type === "launch") {
+            const ref = (fullPayment.product_ref ?? {}) as Record<
+              string,
+              unknown
+            >;
+            const launchId = String(ref.launch_id ?? "");
+            if (launchId) {
+              await supabaseAdmin
+                .from("launches")
+                .update({ status: "pending_review" })
+                .eq("id", launchId)
+                .eq("status", "pending_payment");
+            }
+          }
         } catch (perksErr) {
           console.error(
             "[payments/callback] perks processing failed",

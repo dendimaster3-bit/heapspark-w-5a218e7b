@@ -83,6 +83,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
+                    <Link to="/launchpad">
+                      <NavigationMenuLink
+                        className={navigationMenuTriggerStyle()}
+                      >
+                        Launchpad
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
                     <Link to="/for-businesses">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
@@ -188,6 +197,13 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
                     >
                       For Sale
+                    </Link>
+                    <Link
+                      to="/launchpad"
+                      onClick={() => setIsOpen(false)}
+                      className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
+                    >
+                      Launchpad
                     </Link>
                     <Link
                       to="/for-businesses"
