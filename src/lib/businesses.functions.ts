@@ -7,8 +7,11 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  makeCallbackToken as makeCallbackTokenServer,
+  verifyCallbackToken as verifyCallbackTokenServer,
+} from "./businesses-crypto.server";
 
 export type Plan = "free" | "basic" | "pro" | "premium";
 export type BillingCycle = "monthly" | "yearly";
@@ -81,21 +84,12 @@ function planPriceKey(
 
 /** Build an HMAC-SHA256 token for a payment id (timingSafeEqual-verified on callback). */
 export function makeCallbackToken(paymentId: string): string | null {
-  const secret = process.env.PAYMENT_CALLBACK_SECRET;
-  if (!secret) return null;
-  return createHmac("sha256", secret).update(paymentId).digest("hex");
+  return makeCallbackTokenServer(paymentId);
 }
 
 /** Constant-time token verification (used by the /api/payments/callback route). */
 export function verifyCallbackToken(paymentId: string, token: string): boolean {
-  const secret = process.env.PAYMENT_CALLBACK_SECRET;
-  if (!secret) return false;
-  const expected = makeCallbackToken(paymentId);
-  if (!expected) return false;
-  const a = Buffer.from(token);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+  return verifyCallbackTokenServer(paymentId, token);
 }
 
 /** Convert a business name to a URL-safe slug. */
