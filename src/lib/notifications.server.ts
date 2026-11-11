@@ -82,8 +82,8 @@ async function maybeSendEmail(opts: {
     .maybeSingle();
   const s = settings as { email_notifications_enabled?: boolean } | null;
   if (!s?.email_notifications_enabled) return;
-  // HighLevel private integration token — kept in Secrets, read at call time.
-  const token = process.env.HIGHLEVEL_PRIVATE_TOKEN;
+  // CRM private integration token — kept in Secrets, read at call time.
+  const token = process.env.CRM_PRIVATE_TOKEN;
   if (!token) return; // no token in Secrets → skip silently
 
   // Check user's per-event email preference (default ON).
