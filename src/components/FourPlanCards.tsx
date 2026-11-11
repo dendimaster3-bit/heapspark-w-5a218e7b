@@ -19,8 +19,15 @@ import {
   Globe,
   Tag,
 } from "lucide-react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { getSettings } from "@/lib/directory.functions";
 import { getPlanFeatures, type PlanFeatures } from "@/lib/features.functions";
 import { useFoundingCount } from "@/hooks/use-directory-data";
@@ -36,11 +43,15 @@ type PlanKey = "free" | "basic" | "pro" | "premium";
 export function FourPlanCards({
   onChoose,
   selectedPlan,
-  cycle = "monthly",
+  cycle: cycleProp = "monthly",
 }: FourPlanCardsProps) {
   const fetchSettings = useServerFn(getSettings);
   const fetchFeatures = useServerFn(getPlanFeatures);
   const { data: foundingCount = 0 } = useFoundingCount();
+
+  // Internal billing-cycle state so users can preview annual savings before
+  // picking a plan. Initialised from the parent prop (driven by the form).
+  const [cycle, setCycle] = useState<"monthly" | "yearly">(cycleProp);
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -121,6 +132,8 @@ export function FourPlanCards({
         saveText: "save Rs 1,500",
         ctaText: "Choose Pro",
         highlight: false,
+        // When founding is sold out, Pro is the recommended upgrade path.
+        recommended: !foundingAvailable,
         bulletItems: [
           { icon: CheckCircle2, text: "Everything in Basic" },
           { icon: Search, text: "Search boost in directory & categories" },
@@ -163,9 +176,17 @@ export function FourPlanCards({
     }
   };
 
+  // Yearly savings preview text for the toggle.
+  const yearlySavingsTotal = basicAnnual + proAnnual + premiumAnnual;
+  const yearlySavingsVsMonthly =
+    basicMonthly * 12 +
+    proMonthly * 12 +
+    premiumMonthly * 12 -
+    yearlySavingsTotal;
+
   return (
     <section className="mb-16">
-      <div className="text-center max-w-2xl mx-auto mb-10">
+      <div className="text-center max-w-2xl mx-auto mb-6">
         <h2 className="text-3xl font-extrabold tracking-tight mb-2">
           Choose Your Membership Plan
         </h2>
@@ -175,12 +196,47 @@ export function FourPlanCards({
         </p>
       </div>
 
+      {/* Billing cycle toggle */}
+      <div className="flex flex-col items-center gap-2 mb-10">
+        <div className="inline-flex items-center rounded-xl border bg-muted p-1">
+          <button
+            type="button"
+            onClick={() => setCycle("monthly")}
+            className={`px-5 py-2 text-sm rounded-lg font-semibold transition-colors ${
+              cycle === "monthly"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            onClick={() => setCycle("yearly")}
+            className={`px-5 py-2 text-sm rounded-lg font-semibold transition-colors ${
+              cycle === "yearly"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Yearly
+          </button>
+        </div>
+        {cycle === "yearly" && yearlySavingsVsMonthly > 0 && (
+          <p className="text-xs text-primary font-medium">
+            Save up to Rs {(proMonthly * 12 - proAnnual).toLocaleString()} per
+            year vs monthly billing
+          </p>
+        )}
+      </div>
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
         {planKeys.map((key) => {
           const details = getPlanDetails(key);
           const isSelected = selectedPlan?.startsWith(key);
           const price =
             cycle === "yearly" ? details.priceAnnual : details.priceMonthly;
+          const isRecommended = !!details.recommended;
 
           return (
             <div key={key} className="flex">
@@ -188,7 +244,9 @@ export function FourPlanCards({
                 className={`relative flex flex-col justify-between w-full rounded-2xl bg-card transition-all ${
                   details.highlight || isSelected
                     ? "border-primary ring-2 ring-primary/40 shadow-xl"
-                    : "border-border/80 hover:border-primary/40"
+                    : isRecommended
+                      ? "border-primary/60 ring-1 ring-primary/25 shadow-lg shadow-primary/10"
+                      : "border-border/80 hover:border-primary/40"
                 }`}
               >
                 {/* Top Badge */}
@@ -197,7 +255,9 @@ export function FourPlanCards({
                     className={`absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm ${
                       details.highlight
                         ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-foreground border border-border"
+                        : isRecommended
+                          ? "bg-primary/10 text-primary border border-primary/30"
+                          : "bg-muted text-foreground border border-border"
                     }`}
                   >
                     {details.badge}
@@ -262,7 +322,9 @@ export function FourPlanCards({
                   <Button
                     onClick={() => handleSelect(key)}
                     variant={
-                      details.highlight || isSelected ? "default" : "outline"
+                      details.highlight || isSelected || isRecommended
+                        ? "default"
+                        : "outline"
                     }
                     className="w-full font-semibold rounded-lg"
                     size="lg"
@@ -274,6 +336,84 @@ export function FourPlanCards({
             </div>
           );
         })}
+      </div>
+
+      {/* Mobile-only plan FAQ: differences + upgrade paths */}
+      <div className="mt-10 max-w-2xl mx-auto lg:hidden">
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="diff">
+            <AccordionTrigger className="text-sm font-semibold">
+              What's the difference between the plans?
+            </AccordionTrigger>
+            <AccordionContent className="text-xs text-muted-foreground space-y-2">
+              <p>
+                <strong className="text-foreground">Free</strong> gives you a
+                directory profile, up to 3 photos and the ability to receive
+                customer reviews — no payment required.
+              </p>
+              <p>
+                <strong className="text-foreground">Basic</strong> adds the
+                NFC/QR Review Stand, direct enquiries, replying to reviews and
+                unlimited job posts.
+              </p>
+              <p>
+                <strong className="text-foreground">Pro</strong> adds a search
+                boost, review insights, 7-day featured jobs, a public roadmap
+                page and 20% off ad spots.
+              </p>
+              <p>
+                <strong className="text-foreground">Premium</strong> adds an
+                included Featured Business spot, launch & audit credits, 50% off
+                Business For Sale listings, up to 3 branches and 3 staff logins.
+              </p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="upgrade">
+            <AccordionTrigger className="text-sm font-semibold">
+              Can I upgrade or downgrade later?
+            </AccordionTrigger>
+            <AccordionContent className="text-xs text-muted-foreground space-y-2">
+              <p>
+                Yes. Upgrades take effect immediately and are prorated against
+                your current plan. Downgrades apply at your next renewal date,
+                so you keep the higher-tier features until then.
+              </p>
+              <p>
+                Founding members keep the locked Rs 250/month price for life on
+                Basic. Upgrading to Pro or Premium charges the normal price for
+                that tier while keeping the Founding badge.
+              </p>
+              <p>
+                Manage your plan anytime from{" "}
+                <strong className="text-foreground">Dashboard → Billing</strong>
+                .
+              </p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="founding">
+            <AccordionTrigger className="text-sm font-semibold">
+              What is the Founding membership?
+            </AccordionTrigger>
+            <AccordionContent className="text-xs text-muted-foreground space-y-2">
+              <p>
+                The first {foundingSpots} businesses that pay for Basic become
+                Founding members: a locked price of Rs 250/month (Rs 2,500/year)
+                for life, plus the Founding badge.
+              </p>
+              {foundingAvailable ? (
+                <p className="text-primary font-medium">
+                  {slotsLeft} founding spot{slotsLeft === 1 ? "" : "s"} left —
+                  claim yours now.
+                </p>
+              ) : (
+                <p>
+                  All founding spots have been claimed. Pro is the recommended
+                  next step.
+                </p>
+              )}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
     </section>
   );
