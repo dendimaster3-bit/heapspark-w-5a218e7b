@@ -17,7 +17,7 @@ export function HomepageLatestReviews({
   if (reviews.length < 3) return null;
 
   return (
-    <section className="py-16">
+    <section id="reviews" className="py-16 scroll-mt-20">
       <div className="container px-4 md:px-6">
         <div className="flex items-center justify-between max-w-5xl mx-auto mb-8 flex-wrap gap-3">
           <div>

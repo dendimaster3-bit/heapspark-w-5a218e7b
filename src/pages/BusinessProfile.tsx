@@ -25,7 +25,6 @@ import {
   localityName,
   buildWhatsAppUrl,
   buildTelUrl,
-  buildGoogleReviewUrl,
   mapBusinessRow,
 } from "@/data/directory";
 import { PREMIUM_CATEGORY_SPOTS } from "@/data/advertising";
@@ -129,7 +128,6 @@ export default function BusinessProfile() {
 
   const telUrl = buildTelUrl(business.phone);
   const waUrl = buildWhatsAppUrl(business.whatsapp || business.phone);
-  const reviewUrl = buildGoogleReviewUrl(business.googleReviewLink);
 
   const galleryImages = [
     ...(business.gallery || []),
@@ -327,7 +325,6 @@ export default function BusinessProfile() {
             businessId={row!.id}
             businessName={business.name}
             businessSlug={business.slug}
-            googleReviewLink={reviewUrl}
             autoOpenReview={autoOpenReview}
             reviewSource={reviewSource}
           />

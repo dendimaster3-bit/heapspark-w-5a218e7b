@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Star, Plus, ExternalLink, Flag } from "lucide-react";
+import { Star, Plus, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -23,7 +23,6 @@ interface BusinessReviewsProps {
   businessId: string;
   businessName: string;
   businessSlug: string;
-  googleReviewLink?: string;
   autoOpenReview?: boolean;
   reviewSource?: "profile" | "widget" | "nfc";
 }
@@ -34,7 +33,6 @@ export function BusinessReviews({
   businessId,
   businessName,
   businessSlug,
-  googleReviewLink,
   autoOpenReview,
   reviewSource = "profile",
 }: BusinessReviewsProps) {
@@ -127,17 +125,6 @@ export function BusinessReviews({
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {googleReviewLink && (
-            <Button variant="outline" size="sm" asChild>
-              <a
-                href={googleReviewLink}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Review on Google
-              </a>
-            </Button>
-          )}
           <Button
             size="sm"
             onClick={() => {
@@ -302,18 +289,6 @@ export function BusinessReviews({
             >
               <Plus className="w-3.5 h-3.5" /> Write First Review
             </Button>
-            {googleReviewLink && (
-              <Button variant="outline" size="sm" asChild>
-                <a
-                  href={googleReviewLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Review on
-                  Google
-                </a>
-              </Button>
-            )}
           </div>
         </div>
       ) : (
