@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { AdminUsersDashboard } from "@/components/dashboard/AdminUsersDashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard/users")({
-  component: () => (
-    <DashboardPage
-      title="Users"
-      description="Manage Heapspark users and their roles."
-    />
-  ),
+  head: () => ({
+    meta: [
+      { title: "Users (Admin) | Heapspark Dashboard" },
+      {
+        name: "description",
+        content: "Manage Heapspark users and their roles.",
+      },
+    ],
+  }),
+  component: () => <AdminUsersDashboard />,
 });

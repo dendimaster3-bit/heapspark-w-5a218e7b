@@ -1,13 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { AdminPricingDashboard } from "@/components/dashboard/AdminPricingDashboard";
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/pricing-settings",
 )({
-  component: () => (
-    <DashboardPage
-      title="Pricing & settings"
-      description="Manage platform-wide pricing, settings and configuration."
-    />
-  ),
+  head: () => ({
+    meta: [
+      { title: "Pricing & settings (Admin) | Heapspark Dashboard" },
+      {
+        name: "description",
+        content: "Manage platform-wide pricing, settings and configuration.",
+      },
+    ],
+  }),
+  component: () => <AdminPricingDashboard />,
 });

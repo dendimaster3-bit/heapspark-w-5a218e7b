@@ -110,6 +110,36 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json | null
+          id: string
+          target_id: string | null
+          target_type: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Relationships: []
+      }
       business_claims: {
         Row: {
           business_id: string
@@ -1475,6 +1505,7 @@ export type Database = {
       settings: {
         Row: {
           ad_spot_rs: number
+          announcement: string | null
           audit_rs: number
           basic_annual_rs: number
           basic_monthly_rs: number
@@ -1497,6 +1528,7 @@ export type Database = {
         }
         Insert: {
           ad_spot_rs?: number
+          announcement?: string | null
           audit_rs?: number
           basic_annual_rs?: number
           basic_monthly_rs?: number
@@ -1519,6 +1551,7 @@ export type Database = {
         }
         Update: {
           ad_spot_rs?: number
+          announcement?: string | null
           audit_rs?: number
           basic_annual_rs?: number
           basic_monthly_rs?: number

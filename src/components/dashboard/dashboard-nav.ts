@@ -18,6 +18,7 @@ import {
   Users,
   Shield,
   ScrollText,
+  Layers,
   type LucideIcon,
 } from "lucide-react";
 
@@ -76,6 +77,7 @@ export const ADMIN_NAV: NavItem[] = [
     to: "/dashboard/pricing-settings",
     icon: Settings,
   },
+  { label: "Plans", to: "/dashboard/plans", icon: Layers },
   { label: "Audit log", to: "/dashboard/audit-log", icon: ScrollText },
 ];
 
