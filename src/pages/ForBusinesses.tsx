@@ -66,6 +66,9 @@ export default function ForBusinesses() {
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
   const [plan, setPlan] = useState("basic-monthly");
+  const [hardwareChoice, setHardwareChoice] = useState<
+    "plate-orange" | "plate-black" | "stand"
+  >("plate-orange");
   const [workPhotos, setWorkPhotos] = useState<File[]>([]);
   const [workPhotoPreviews, setWorkPhotoPreviews] = useState<string[]>([]);
   const [referralCode, setReferralCode] = useState("");
@@ -87,6 +90,8 @@ export default function ForBusinesses() {
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref");
     if (ref) setReferralCode(ref);
+    const p = params.get("plan");
+    if (p) setPlan(p);
   }, []);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -196,6 +201,7 @@ export default function ForBusinesses() {
           "contact.business_district": district,
           "contact.business_locality": locality,
           "contact.membership_plan": plan,
+          "contact.hardware_choice": hardwareChoice,
           "contact.business_id": result.businessId,
           "contact.payment_id": result.paymentId,
         },
@@ -209,6 +215,7 @@ export default function ForBusinesses() {
           "contact.business_district": "District",
           "contact.business_locality": "Locality",
           "contact.membership_plan": "Plan",
+          "contact.hardware_choice": "Hardware Choice",
         },
         url: window.location.href,
         title: document.title,
@@ -410,7 +417,12 @@ export default function ForBusinesses() {
                 </Select>
               </div>
 
-              <MembershipPlanPicker value={plan} onChange={setPlan} />
+              <MembershipPlanPicker
+                value={plan}
+                onChange={setPlan}
+                hardwareChoice={hardwareChoice}
+                onHardwareChange={setHardwareChoice}
+              />
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">

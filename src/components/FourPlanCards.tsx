@@ -169,10 +169,15 @@ export function FourPlanCards({
   const planKeys: PlanKey[] = ["free", "basic", "pro", "premium"];
 
   const handleSelect = (key: PlanKey) => {
-    onChoose?.(key);
+    if (onChoose) {
+      onChoose(key);
+    }
     const target = document.getElementById("list-your-business");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
+    } else if (typeof window !== "undefined") {
+      const planParam = key === "free" ? "free" : `${key}-${cycle}`;
+      window.location.href = `/for-businesses?plan=${planParam}#list-your-business`;
     }
   };
 

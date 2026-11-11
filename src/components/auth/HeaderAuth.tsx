@@ -29,11 +29,14 @@ export function HeaderAuth() {
 
   if (!user) {
     return (
-      <div className="hidden md:flex items-center gap-3">
-        <Button variant="ghost" onClick={() => setAuthOpen(true)}>
+      <div className="hidden md:flex items-center gap-2">
+        <Button
+          variant="ghost"
+          onClick={() => setAuthOpen(true)}
+          className="text-foreground/90 hover:text-foreground font-medium"
+        >
           Sign in
         </Button>
-        <Button onClick={() => setAuthOpen(true)}>Sign up</Button>
         <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
       </div>
     );

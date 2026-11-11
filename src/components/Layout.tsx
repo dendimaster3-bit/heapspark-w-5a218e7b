@@ -43,25 +43,16 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
                       >
-                        Directory
+                        Explore
                       </NavigationMenuLink>
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
-                    <Link to="/categories">
+                    <Link to="/directory#reviews">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
                       >
-                        Categories
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-                  <NavigationMenuItem>
-                    <Link to="/locations">
-                      <NavigationMenuLink
-                        className={navigationMenuTriggerStyle()}
-                      >
-                        Locations
+                        Reviews
                       </NavigationMenuLink>
                     </Link>
                   </NavigationMenuItem>
@@ -105,6 +96,14 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     <NavigationMenuTrigger>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
+                        <ListItem to="/categories" title="Categories">
+                          Browse all 17 local business categories across
+                          Mauritius.
+                        </ListItem>
+                        <ListItem to="/locations" title="Locations">
+                          Explore businesses across all 9 districts and 150+
+                          localities.
+                        </ListItem>
                         <ListItem to="/advertise" title="Advertise">
                           Main ad spots, featured placements and category spots.
                         </ListItem>
@@ -137,10 +136,20 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button asChild className="hidden md:inline-flex">
-              <Link to="/for-businesses">List Your Business</Link>
+            <Button
+              asChild
+              variant="outline"
+              className="hidden lg:inline-flex border-input"
+            >
+              <Link to="/directory#write-review">Write a review</Link>
             </Button>
             <HeaderAuth />
+            <Button
+              asChild
+              className="hidden md:inline-flex bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
+            >
+              <Link to="/for-businesses">List your business</Link>
+            </Button>
             <a
               href="https://wa.me/23058957813"
               target="_blank"

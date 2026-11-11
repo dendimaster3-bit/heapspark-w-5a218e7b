@@ -1,12 +1,16 @@
-import { Rocket, Check } from "lucide-react";
+import { useState } from "react";
+import { Rocket, Check, Sparkles } from "lucide-react";
 import { useSettings, useFoundingCount } from "@/hooks/use-directory-data";
 
 export type PlanKey = "free" | "basic" | "pro" | "premium";
 export type CycleKey = "monthly" | "yearly";
+export type HardwareOption = "plate-orange" | "plate-black" | "stand";
 
 interface MembershipPlanPickerProps {
   value: string;
   onChange: (value: string) => void;
+  hardwareChoice?: HardwareOption;
+  onHardwareChange?: (choice: HardwareOption) => void;
 }
 
 /** Catalog price IDs (from Payments config) keyed by plan + cycle. */
@@ -51,7 +55,18 @@ export function parsePlanValue(value: string): {
 export default function MembershipPlanPicker({
   value,
   onChange,
+  hardwareChoice: externalHardware,
+  onHardwareChange,
 }: MembershipPlanPickerProps) {
+  const [internalHardware, setInternalHardware] =
+    useState<HardwareOption>("plate-orange");
+  const hardware = externalHardware ?? internalHardware;
+
+  const setHardware = (choice: HardwareOption) => {
+    setInternalHardware(choice);
+    onHardwareChange?.(choice);
+  };
+
   const { data: settings } = useSettings();
   const { data: foundingCount = 0 } = useFoundingCount();
 
@@ -234,6 +249,133 @@ export default function MembershipPlanPicker({
           );
         })}
       </div>
+
+      {/* When Basic (or any plan with Review hardware) is selected, let them choose their hardware */}
+      {selectedPlan === "basic" && (
+        <div className="rounded-xl border border-primary/40 bg-card p-4 sm:p-5 mt-4 space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm font-bold">
+                  Choose Your Included Review Hardware
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Included free with your Basic membership. Tap with phone or scan
+                the QR code in store.
+              </p>
+            </div>
+            <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
+              Free with plan
+            </span>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-3 pt-1">
+            {/* Orange QR Plate */}
+            <label
+              className={`cursor-pointer rounded-lg border-2 p-3 transition-all flex flex-col items-center text-center ${
+                hardware === "plate-orange"
+                  ? "border-primary bg-primary/10 shadow-sm"
+                  : "border-border hover:border-primary/40 bg-muted/20"
+              }`}
+            >
+              <input
+                type="radio"
+                name="hardwareRadio"
+                value="plate-orange"
+                checked={hardware === "plate-orange"}
+                onChange={() => setHardware("plate-orange")}
+                className="sr-only"
+              />
+              <div className="w-20 h-24 rounded-md overflow-hidden bg-black/60 mb-2 p-1 flex items-center justify-center">
+                <img
+                  src="https://vibe.filesafe.space/1794246272879492560/attachments/5bb408ec-a9c8-4c3f-9126-e49e7946eb70.png"
+                  alt="QR Code Plate - Orange"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="font-semibold text-xs">QR Plate · Orange</span>
+              <span className="text-[10px] text-muted-foreground mt-0.5">
+                Acrylic table/wall plate
+              </span>
+              {hardware === "plate-orange" && (
+                <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+                  <Check className="w-3 h-3" /> Selected
+                </span>
+              )}
+            </label>
+
+            {/* Black QR Plate */}
+            <label
+              className={`cursor-pointer rounded-lg border-2 p-3 transition-all flex flex-col items-center text-center ${
+                hardware === "plate-black"
+                  ? "border-primary bg-primary/10 shadow-sm"
+                  : "border-border hover:border-primary/40 bg-muted/20"
+              }`}
+            >
+              <input
+                type="radio"
+                name="hardwareRadio"
+                value="plate-black"
+                checked={hardware === "plate-black"}
+                onChange={() => setHardware("plate-black")}
+                className="sr-only"
+              />
+              <div className="w-20 h-24 rounded-md overflow-hidden bg-black/60 mb-2 p-1 flex items-center justify-center">
+                <img
+                  src="https://vibe.filesafe.space/1794246272879492560/attachments/d09e705c-2378-4660-81a4-ed2baac56d47.png"
+                  alt="QR Code Plate - Black"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="font-semibold text-xs">QR Plate · Black</span>
+              <span className="text-[10px] text-muted-foreground mt-0.5">
+                Acrylic table/wall plate
+              </span>
+              {hardware === "plate-black" && (
+                <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+                  <Check className="w-3 h-3" /> Selected
+                </span>
+              )}
+            </label>
+
+            {/* NFC Review Stand */}
+            <label
+              className={`cursor-pointer rounded-lg border-2 p-3 transition-all flex flex-col items-center text-center ${
+                hardware === "stand"
+                  ? "border-primary bg-primary/10 shadow-sm"
+                  : "border-border hover:border-primary/40 bg-muted/20"
+              }`}
+            >
+              <input
+                type="radio"
+                name="hardwareRadio"
+                value="stand"
+                checked={hardware === "stand"}
+                onChange={() => setHardware("stand")}
+                className="sr-only"
+              />
+              <div className="w-20 h-24 rounded-md overflow-hidden bg-black/60 mb-2 p-1 flex items-center justify-center">
+                <img
+                  src="https://vibe.filesafe.space/1794246272879492560/attachments/23ea5150-2a3e-4d5a-b303-9a2ee1802ea7.png"
+                  alt="NFC Review Stand"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="font-semibold text-xs">NFC Stand</span>
+              <span className="text-[10px] text-muted-foreground mt-0.5">
+                NFC Tap + QR stand
+              </span>
+              {hardware === "stand" && (
+                <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+                  <Check className="w-3 h-3" /> Selected
+                </span>
+              )}
+            </label>
+          </div>
+        </div>
+      )}
 
       {foundingAvailable && (
         <p className="text-xs text-muted-foreground">
