@@ -177,6 +177,80 @@ export type Database = {
           },
         ]
       }
+      business_sales: {
+        Row: {
+          annual_profit_rs: number | null
+          annual_revenue_rs: number | null
+          asking_price_rs: number
+          business_id: string | null
+          created_at: string
+          description: string | null
+          district_slug: string
+          id: string
+          industry: string
+          is_confidential: boolean
+          locality_slug: string | null
+          payment_id: string | null
+          photos: string[]
+          reason_for_selling: string | null
+          seller_id: string
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          annual_profit_rs?: number | null
+          annual_revenue_rs?: number | null
+          asking_price_rs: number
+          business_id?: string | null
+          created_at?: string
+          description?: string | null
+          district_slug: string
+          id?: string
+          industry: string
+          is_confidential?: boolean
+          locality_slug?: string | null
+          payment_id?: string | null
+          photos?: string[]
+          reason_for_selling?: string | null
+          seller_id: string
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          annual_profit_rs?: number | null
+          annual_revenue_rs?: number | null
+          asking_price_rs?: number
+          business_id?: string | null
+          created_at?: string
+          description?: string | null
+          district_slug?: string
+          id?: string
+          industry?: string
+          is_confidential?: boolean
+          locality_slug?: string | null
+          payment_id?: string | null
+          photos?: string[]
+          reason_for_selling?: string | null
+          seller_id?: string
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_sales_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       businesses: {
         Row: {
           address: string | null
@@ -1128,6 +1202,79 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sale_enquiries: {
+        Row: {
+          approved_at: string | null
+          buyer_id: string
+          created_at: string
+          id: string
+          listing_id: string
+          message: string
+          nda_accepted: boolean
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          buyer_id: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          message: string
+          nda_accepted?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          message?: string
+          nda_accepted?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_enquiries_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "business_sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sale_saved: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_saved_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "business_sales"
             referencedColumns: ["id"]
           },
         ]

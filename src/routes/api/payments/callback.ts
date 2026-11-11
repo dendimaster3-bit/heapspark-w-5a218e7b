@@ -116,6 +116,22 @@ export const Route = createFileRoute("/api/payments/callback")({
               0,
             );
           }
+
+          // ── Phase 6: sale listing paid → move to pending_review ──
+          if (fullPayment?.product_type === "sale_listing") {
+            const ref = (fullPayment.product_ref ?? {}) as Record<
+              string,
+              unknown
+            >;
+            const listingId = String(ref.listing_id ?? "");
+            if (listingId) {
+              await supabaseAdmin
+                .from("business_sales")
+                .update({ status: "pending_review" })
+                .eq("id", listingId)
+                .eq("status", "pending_payment");
+            }
+          }
         } catch (perksErr) {
           console.error(
             "[payments/callback] perks processing failed",

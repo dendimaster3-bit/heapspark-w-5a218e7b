@@ -74,6 +74,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
+                    <Link to="/business-for-sale">
+                      <NavigationMenuLink
+                        className={navigationMenuTriggerStyle()}
+                      >
+                        For Sale
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
                     <Link to="/for-businesses">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
@@ -174,9 +183,16 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       Jobs
                     </Link>
                     <Link
+                      to="/business-for-sale"
+                      onClick={() => setIsOpen(false)}
+                      className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
+                    >
+                      For Sale
+                    </Link>
+                    <Link
                       to="/for-businesses"
                       onClick={() => setIsOpen(false)}
-                      className="px-3 py-2 rounded-md hover:bg-muted"
+                      className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
                     >
                       For Businesses
                     </Link>
@@ -282,6 +298,14 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                   className="hover:text-white transition-colors"
                 >
                   Locations
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/business-for-sale"
+                  className="hover:text-white transition-colors"
+                >
+                  Businesses for Sale
                 </Link>
               </li>
             </ul>

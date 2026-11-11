@@ -26,6 +26,8 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as CategorySlugLocalitySlugRouteImport } from './routes/$categorySlug/$localitySlug'
 import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
+import { Route as BusinessForSaleIndexRouteImport } from './routes/business-for-sale/index'
+import { Route as BusinessForSaleSaleSlugRouteImport } from './routes/business-for-sale/$saleSlug'
 import { Route as BusinessBusinessSlugRouteImport } from './routes/business/$businessSlug'
 import { Route as BusinessesDistrictSlugRouteImport } from './routes/businesses/$districtSlug'
 import { Route as CategoryCategorySlugRouteImport } from './routes/category/$categorySlug'
@@ -158,6 +160,16 @@ const AuthenticatedDashboardRouteRoute =
     path: '/dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const BusinessForSaleIndexRoute = BusinessForSaleIndexRouteImport.update({
+  id: '/business-for-sale/',
+  path: '/business-for-sale/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessForSaleSaleSlugRoute = BusinessForSaleSaleSlugRouteImport.update({
+  id: '/business-for-sale/$saleSlug',
+  path: '/business-for-sale/$saleSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessBusinessSlugRoute = BusinessBusinessSlugRouteImport.update({
   id: '/business/$businessSlug',
   path: '/business/$businessSlug',
@@ -431,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/terms-conditions': typeof TermsConditionsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
@@ -439,6 +452,7 @@ export interface FileRoutesByFullPath {
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
+  '/business-for-sale/': typeof BusinessForSaleIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/offer/': typeof OfferIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
@@ -492,6 +506,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
@@ -500,6 +515,7 @@ export interface FileRoutesByTo {
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
+  '/business-for-sale': typeof BusinessForSaleIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/offer': typeof OfferIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
@@ -557,6 +573,7 @@ export interface FileRoutesById {
   '/terms-conditions': typeof TermsConditionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
   '/category/$categorySlug': typeof CategoryCategorySlugRouteWithChildren
@@ -565,6 +582,7 @@ export interface FileRoutesById {
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
+  '/business-for-sale/': typeof BusinessForSaleIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/offer/': typeof OfferIndexRoute
   '/_authenticated/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
@@ -622,6 +640,7 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/dashboard'
     | '/$categorySlug/$localitySlug'
+    | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
@@ -630,6 +649,7 @@ export interface FileRouteTypes {
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
+    | '/business-for-sale/'
     | '/jobs/'
     | '/offer/'
     | '/dashboard/ad-spots'
@@ -683,6 +703,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/terms-conditions'
     | '/$categorySlug/$localitySlug'
+    | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
@@ -691,6 +712,7 @@ export interface FileRouteTypes {
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
+    | '/business-for-sale'
     | '/jobs'
     | '/offer'
     | '/dashboard/ad-spots'
@@ -747,6 +769,7 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/_authenticated/dashboard'
     | '/$categorySlug/$localitySlug'
+    | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
     | '/category/$categorySlug'
@@ -755,6 +778,7 @@ export interface FileRouteTypes {
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
     | '/software/heapspark-ai'
+    | '/business-for-sale/'
     | '/jobs/'
     | '/offer/'
     | '/_authenticated/dashboard/ad-spots'
@@ -811,6 +835,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   CategorySlugLocalitySlugRoute: typeof CategorySlugLocalitySlugRoute
+  BusinessForSaleSaleSlugRoute: typeof BusinessForSaleSaleSlugRoute
   BusinessBusinessSlugRoute: typeof BusinessBusinessSlugRouteWithChildren
   BusinessesDistrictSlugRoute: typeof BusinessesDistrictSlugRouteWithChildren
   CategoryCategorySlugRoute: typeof CategoryCategorySlugRouteWithChildren
@@ -818,6 +843,7 @@ export interface RootRouteChildren {
   ProductHeapsparkPlateRoute: typeof ProductHeapsparkPlateRoute
   ProductHeapsparkStandRoute: typeof ProductHeapsparkStandRoute
   SoftwareHeapsparkAiRoute: typeof SoftwareHeapsparkAiRoute
+  BusinessForSaleIndexRoute: typeof BusinessForSaleIndexRoute
   OfferIndexRoute: typeof OfferIndexRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
   ApiShowcaseIdRoute: typeof ApiShowcaseIdRoute
@@ -946,6 +972,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/business-for-sale/': {
+      id: '/business-for-sale/'
+      path: '/business-for-sale'
+      fullPath: '/business-for-sale/'
+      preLoaderRoute: typeof BusinessForSaleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/business-for-sale/$saleSlug': {
+      id: '/business-for-sale/$saleSlug'
+      path: '/business-for-sale/$saleSlug'
+      fullPath: '/business-for-sale/$saleSlug'
+      preLoaderRoute: typeof BusinessForSaleSaleSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/business/$businessSlug': {
       id: '/business/$businessSlug'
@@ -1421,6 +1461,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   CategorySlugLocalitySlugRoute: CategorySlugLocalitySlugRoute,
+  BusinessForSaleSaleSlugRoute: BusinessForSaleSaleSlugRoute,
   BusinessBusinessSlugRoute: BusinessBusinessSlugRouteWithChildren,
   BusinessesDistrictSlugRoute: BusinessesDistrictSlugRouteWithChildren,
   CategoryCategorySlugRoute: CategoryCategorySlugRouteWithChildren,
@@ -1428,6 +1469,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductHeapsparkPlateRoute: ProductHeapsparkPlateRoute,
   ProductHeapsparkStandRoute: ProductHeapsparkStandRoute,
   SoftwareHeapsparkAiRoute: SoftwareHeapsparkAiRoute,
+  BusinessForSaleIndexRoute: BusinessForSaleIndexRoute,
   OfferIndexRoute: OfferIndexRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
   ApiShowcaseIdRoute: ApiShowcaseIdRoute,
