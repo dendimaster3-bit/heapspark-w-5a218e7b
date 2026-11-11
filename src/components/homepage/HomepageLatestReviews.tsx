@@ -9,7 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Star, CheckCircle2 } from "lucide-react";
 import type { HomepageReview } from "@/lib/homepage.functions";
 
-export function HomepageLatestReviews({ reviews }: { reviews: HomepageReview[] }) {
+export function HomepageLatestReviews({
+  reviews,
+}: {
+  reviews: HomepageReview[];
+}) {
   if (reviews.length < 3) return null;
 
   return (

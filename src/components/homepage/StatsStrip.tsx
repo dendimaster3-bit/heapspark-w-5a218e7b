@@ -53,7 +53,9 @@ export function StatsStrip({
             </div>
           ))}
           <div className="text-center">
-            <div className="text-2xl md:text-3xl font-bold text-primary">Rs 0</div>
+            <div className="text-2xl md:text-3xl font-bold text-primary">
+              Rs 0
+            </div>
             <div className="text-xs md:text-sm text-muted-foreground">
               to search & review
             </div>

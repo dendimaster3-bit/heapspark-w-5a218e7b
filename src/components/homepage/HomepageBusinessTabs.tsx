@@ -53,11 +53,9 @@ export function HomepageBusinessTabs({
   const displayList = useMemo(() => {
     const current = lists[tab];
     if (current.length >= 4) return current.slice(0, 6);
-    const others = [
-      ...lists.featured,
-      ...lists.top,
-      ...lists.new,
-    ].filter((b) => !current.some((x) => x.slug === b.slug));
+    const others = [...lists.featured, ...lists.top, ...lists.new].filter(
+      (b) => !current.some((x) => x.slug === b.slug),
+    );
     return [...current, ...others].slice(0, 6);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, lists]);

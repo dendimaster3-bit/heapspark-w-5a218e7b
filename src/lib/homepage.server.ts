@@ -220,9 +220,7 @@ export async function fetchHomepageJobs(limit = 2): Promise<HomepageJob[]> {
 }
 
 /** Newest live sale listings, up to `limit`. */
-export async function fetchHomepageSales(
-  limit = 2,
-): Promise<HomepageSale[]> {
+export async function fetchHomepageSales(limit = 2): Promise<HomepageSale[]> {
   const supabase = makePublishableClient();
   const { data, error } = await supabase
     .from("business_sales")
@@ -320,7 +318,8 @@ export async function fetchHomepageLaunches(
   const week = effective.filter(
     (r) => new Date(r.launch_date).getTime() >= weekAgoStart,
   );
-  const pool = today.length >= limit ? today : week.length >= limit ? week : effective;
+  const pool =
+    today.length >= limit ? today : week.length >= limit ? week : effective;
 
   const top = pool.slice(0, limit);
   if (top.length === 0) return [];
@@ -387,15 +386,21 @@ export async function fetchPublishedReviewCount(): Promise<number> {
 
 /** Aggregate everything the homepage needs in parallel. */
 export async function fetchHomepageData(): Promise<HomepageData> {
-  const [reviews, jobs, sales, launches, activeBusinessCount, publishedReviewCount] =
-    await Promise.all([
-      fetchHomepageReviews(4),
-      fetchHomepageJobs(2),
-      fetchHomepageSales(2),
-      fetchHomepageLaunches(2),
-      fetchActiveBusinessCount(),
-      fetchPublishedReviewCount(),
-    ]);
+  const [
+    reviews,
+    jobs,
+    sales,
+    launches,
+    activeBusinessCount,
+    publishedReviewCount,
+  ] = await Promise.all([
+    fetchHomepageReviews(4),
+    fetchHomepageJobs(2),
+    fetchHomepageSales(2),
+    fetchHomepageLaunches(2),
+    fetchActiveBusinessCount(),
+    fetchPublishedReviewCount(),
+  ]);
   return {
     reviews,
     jobs,

@@ -23,7 +23,11 @@ export const POPULAR_SEARCHES = [
   "Car repair",
 ];
 
-export function HeroSearch({ districts }: { districts: { slug: string; name: string }[] }) {
+export function HeroSearch({
+  districts,
+}: {
+  districts: { slug: string; name: string }[];
+}) {
   const navigate = useNavigate();
   const [what, setWhat] = useState("");
   const [district, setDistrict] = useState<string>("all");

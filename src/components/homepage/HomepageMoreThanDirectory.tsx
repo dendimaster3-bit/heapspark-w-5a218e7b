@@ -78,8 +78,7 @@ export function HomepageMoreThanDirectory({
                     >
                       <p className="font-medium truncate">{j.title}</p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {j.business_name} ·{" "}
-                        {j.district_slug.replace(/-/g, " ")}
+                        {j.business_name} · {j.district_slug.replace(/-/g, " ")}
                       </p>
                     </Link>
                   ))}

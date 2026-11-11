@@ -37,7 +37,8 @@ export function HomepageBrowseCategories({
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {popular.map((c) => {
-            const Icon = (c.icon ? (Icons as any)[c.icon] : null) || Icons.Store;
+            const Icon =
+              (c.icon ? (Icons as any)[c.icon] : null) || Icons.Store;
             return (
               <Link key={c.slug} to={`/category/${c.slug}`}>
                 <Card className="hover:border-primary/50 hover:shadow-md transition-all h-full text-center">

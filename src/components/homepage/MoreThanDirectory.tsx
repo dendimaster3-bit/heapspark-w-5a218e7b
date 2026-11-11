@@ -142,7 +142,10 @@ export function MoreThanDirectory({
               ) : (
                 <ul className="space-y-3">
                   {launches.map((l) => (
-                    <li key={l.id} className="flex items-start justify-between gap-2">
+                    <li
+                      key={l.id}
+                      className="flex items-start justify-between gap-2"
+                    >
                       <Link
                         to="/launchpad/$launchSlug"
                         params={{ launchSlug: l.slug }}

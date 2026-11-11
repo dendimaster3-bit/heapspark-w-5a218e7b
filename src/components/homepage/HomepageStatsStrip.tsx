@@ -16,8 +16,7 @@ export function HomepageStatsStrip({
 }) {
   const bizThreshold = settings?.stats_business_threshold ?? 100;
   const reviewThreshold = settings?.stats_review_threshold ?? 250;
-  const showLiveBizCount =
-    (homepage?.activeBusinessCount ?? 0) >= bizThreshold;
+  const showLiveBizCount = (homepage?.activeBusinessCount ?? 0) >= bizThreshold;
   const showLiveReviewCount =
     (homepage?.publishedReviewCount ?? 0) >= reviewThreshold;
 
@@ -26,7 +25,9 @@ export function HomepageStatsStrip({
       <div className="container px-4 md:px-6 py-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
           <div>
-            <p className="text-2xl md:text-3xl font-extrabold text-primary">9</p>
+            <p className="text-2xl md:text-3xl font-extrabold text-primary">
+              9
+            </p>
             <p className="text-xs text-muted-foreground">districts</p>
           </div>
           <div>

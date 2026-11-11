@@ -57,9 +57,7 @@ export function HomepageFAQ() {
         <Accordion type="single" collapsible className="w-full">
           {FAQS.map((f, i) => (
             <AccordionItem key={f.q} value={`item-${i}`}>
-              <AccordionTrigger className="text-left">
-                {f.q}
-              </AccordionTrigger>
+              <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
               <AccordionContent className="text-muted-foreground">
                 {f.a}
               </AccordionContent>

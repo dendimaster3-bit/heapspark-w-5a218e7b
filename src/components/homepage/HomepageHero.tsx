@@ -13,7 +13,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, ShieldCheck, Nfc, CheckCircle2, LocateFixed } from "lucide-react";
+import {
+  Search,
+  ShieldCheck,
+  Nfc,
+  CheckCircle2,
+  LocateFixed,
+} from "lucide-react";
 import { DISTRICTS } from "@/data/directory";
 import { MauritiusFlag, POPULAR_SEARCHES } from "./homepage-shared";
 import { toast } from "sonner";
@@ -125,7 +131,10 @@ export function HomepageHero() {
 
         <div className="grid sm:grid-cols-3 gap-3 mt-8 max-w-3xl mx-auto">
           {[
-            { icon: ShieldCheck, text: "Owners can reply, never delete reviews" },
+            {
+              icon: ShieldCheck,
+              text: "Owners can reply, never delete reviews",
+            },
             { icon: Nfc, text: "Verified reviews from in-store NFC/QR stands" },
             { icon: CheckCircle2, text: "Free to search, no sign-up" },
           ].map((t) => (
