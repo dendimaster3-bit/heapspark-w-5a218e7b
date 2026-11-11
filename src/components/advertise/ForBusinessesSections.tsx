@@ -33,9 +33,7 @@ export function PricingSection({
             {foundingAvailable ? "Founding Business" : "Heapspark Business"}
           </h2>
           <p className="text-xs text-muted-foreground mb-4">
-            {foundingAvailable
-              ? `First 100 businesses only — ${slotsLeft} spots left`
-              : "Membership for your business"}
+            Membership for your business
           </p>
           <div className="flex items-baseline justify-center gap-2 mb-1">
             <span className="text-4xl font-extrabold text-primary">Rs 250</span>

@@ -35,7 +35,7 @@ import {
   BenefitsSection,
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
-import { PlanComparisonTable } from "@/components/PlanComparisonTable";
+import { FourPlanCards } from "@/components/FourPlanCards";
 import { ArrowRight, Upload, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { createBusiness } from "@/lib/businesses.functions";
@@ -326,10 +326,6 @@ export default function ForBusinesses() {
         </p>
       </div>
 
-      <PricingSection
-        foundingAvailable={foundingAvailable}
-        slotsLeft={slotsLeft}
-      />
       <BenefitsSection />
       <HowItWorksSection />
 
@@ -576,18 +572,15 @@ export default function ForBusinesses() {
         </Card>
       </section>
 
-      {/* Plan comparison table */}
-      <section className="max-w-5xl mx-auto">
-        <PlanComparisonTable
-          onChoose={(p) => {
-            const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
-            setPlan(p === "free" ? "free" : `${p}-${cycle}`);
-            document
-              .getElementById("list-your-business")
-              ?.scrollIntoView({ behavior: "smooth" });
-          }}
-        />
-      </section>
+      {/* Four Plan Cards */}
+      <FourPlanCards
+        selectedPlan={plan}
+        cycle={plan.endsWith("yearly") ? "yearly" : "monthly"}
+        onChoose={(p) => {
+          const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
+          setPlan(p === "free" ? "free" : `${p}-${cycle}`);
+        }}
+      />
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto">

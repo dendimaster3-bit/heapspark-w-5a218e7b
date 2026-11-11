@@ -134,16 +134,6 @@ export default function MembershipPlanPicker({
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <span className="text-base font-semibold">Membership Plan *</span>
-        {foundingAvailable ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-bold">
-            <Rocket className="w-3.5 h-3.5" />
-            {slotsLeft} founding spots left
-          </span>
-        ) : (
-          <span className="inline-flex items-center rounded-full bg-muted text-muted-foreground px-3 py-1 text-xs font-semibold">
-            Founding allocation filled
-          </span>
-        )}
       </div>
 
       {/* Billing cycle toggle */}

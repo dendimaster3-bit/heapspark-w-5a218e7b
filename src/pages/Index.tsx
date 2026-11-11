@@ -374,11 +374,8 @@ const Index = () => {
                     Founding Member Offer
                   </span>
                   <h2 className="text-2xl md:text-3xl font-bold mb-2">
-                    First 100 Businesses Only
+                    Founding Business Membership
                   </h2>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    {slotsLeft} founding spots remaining
-                  </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-6 my-6">
                     <div>
                       <p className="text-3xl font-extrabold text-primary">
