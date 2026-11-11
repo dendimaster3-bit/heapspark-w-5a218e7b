@@ -20,16 +20,7 @@ export const BUSINESSES_LIST: Business[] = [
       "https://vibe.filesafe.space/1777481850115067753/attachments/34ead79b-fd6d-4407-a58c-42b9dc10f81e.jpg",
       "https://vibe.filesafe.space/1777481850115067753/assets/fcd1698b-f3a0-438f-8f57-fa1ba812a45c.png",
     ],
-    reviews: [
-      {
-        id: "lce-1",
-        authorName: "Priya M.",
-        rating: 5,
-        date: "1 month ago",
-        text: "Lovely selection of sarees and traditional jewellery. Staff is very helpful and welcoming!",
-        verified: true,
-      },
-    ],
+    reviews: [],
     services: [
       "Sarees & Indian Wear",
       "Traditional Jewellery",
@@ -67,16 +58,7 @@ export const BUSINESSES_LIST: Business[] = [
       "https://vibe.filesafe.space/1777481850115067753/attachments/f23b2d06-6959-4ce1-bd9d-7a2ac92da68d.jpg",
       "https://vibe.filesafe.space/1777481850115067753/assets/4ad8dec6-8151-40f4-b247-90fb01f2f40f.png",
     ],
-    reviews: [
-      {
-        id: "sn-1",
-        authorName: "Kavita S.",
-        rating: 5,
-        date: "3 weeks ago",
-        text: "Best nail artist in Roches Noires! Clean work, durable gel extensions and creative designs.",
-        verified: true,
-      },
-    ],
+    reviews: [],
     services: [
       "Nail Art & Extensions",
       "Gel & Acrylic Nails",
@@ -164,16 +146,7 @@ export const BUSINESSES_LIST: Business[] = [
       "https://vibe.filesafe.space/1777481850115067753/attachments/6d867bdf-2c26-4e2d-94a7-7b6cbb1d4239.jpg",
       "https://vibe.filesafe.space/1777481850115067753/assets/20e50f91-7115-4bf9-a6f0-4551ce6e0f6f.png",
     ],
-    reviews: [
-      {
-        id: "hs-1",
-        authorName: "Nadia D.",
-        rating: 5,
-        date: "2 weeks ago",
-        text: "Hansini did my bridal makeup and it was flawless from morning till late night. Very sweet and talented!",
-        verified: true,
-      },
-    ],
+    reviews: [],
     services: [
       "Bridal & Event Makeup",
       "Facial Treatments",
@@ -237,21 +210,7 @@ export const BUSINESSES_LIST: Business[] = [
       "https://vibe.filesafe.space/1777481850115067753/assets/6d1b8521-3882-414e-ab6b-49d078430e3c.png",
       "https://vibe.filesafe.space/1777481850115067753/assets/443a8e77-b689-46f5-942d-62940e4bff0e.png",
     ],
-    reviews: [
-      {
-        id: "ttw-1",
-        authorName: "Anousha Ramgoolam",
-        rating: 5,
-        date: "2 weeks ago",
-        text: "Outstanding full-body massage and warm hospitality. The ambiance is peaceful and the therapist was very professional. Highly recommended!",
-        verified: true,
-        reply: {
-          authorName: "Tranquil Time Wellness Team",
-          date: "1 week ago",
-          text: "Thank you so much Anousha for your warm feedback! It was an absolute pleasure hosting you and we look forward to welcoming you back.",
-        },
-      },
-    ],
+    reviews: [],
     services: [
       "Full-Body Massage",
       "Facial Treatments",

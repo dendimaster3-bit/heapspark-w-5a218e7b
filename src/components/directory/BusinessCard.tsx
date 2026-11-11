@@ -56,9 +56,14 @@ export function BusinessCard({ business }: { business: Business }) {
             </p>
           </div>
           {business.rating != null && (business.reviewCount ?? 0) > 0 && (
-            <div className="flex items-center gap-1 text-xs font-semibold shrink-0">
-              <Star className="w-3.5 h-3.5 fill-primary text-primary" />{" "}
-              {business.rating}
+            <div className="flex items-center gap-1.5 text-xs font-semibold shrink-0">
+              <span className="flex items-center gap-1 text-primary">
+                <Star className="w-3.5 h-3.5 fill-primary text-primary" />
+                {business.rating}
+              </span>
+              <span className="text-[11px] font-normal text-muted-foreground bg-muted/80 px-1.5 py-0.5 rounded">
+                ({business.reviewCount})
+              </span>
             </div>
           )}
           <CardBookmarkButton businessId={business.id} />
