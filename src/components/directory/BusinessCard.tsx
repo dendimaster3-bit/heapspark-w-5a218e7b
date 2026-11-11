@@ -2,6 +2,7 @@ import { Link } from "@/lib/router-compat";
 import { Phone, MessageCircle, Globe, MapPin, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CardBookmarkButton } from "@/components/directory/BookmarkButton";
 import {
   Business,
   getCategory,
@@ -60,6 +61,7 @@ export function BusinessCard({ business }: { business: Business }) {
               {business.rating}
             </div>
           )}
+          <CardBookmarkButton businessId={business.id} />
         </div>
 
         {business.description && (

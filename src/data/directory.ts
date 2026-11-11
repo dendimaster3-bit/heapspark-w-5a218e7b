@@ -12,6 +12,7 @@ import type { BusinessRow } from "@/lib/directory.functions";
 
 /** Map a Cloud business row to the legacy Business interface used by cards/pages. */
 export const mapBusinessRow = (b: BusinessRow): Business => ({
+  id: b.id,
   slug: b.slug,
   name: b.name,
   logo: b.logo ?? undefined,
@@ -69,6 +70,7 @@ export interface BusinessHours {
 }
 
 export interface Business {
+  id?: string;
   slug: string;
   name: string;
   logo?: string;

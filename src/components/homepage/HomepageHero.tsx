@@ -1,8 +1,9 @@
 /**
  * Homepage hero section: flag badge, H1, search bar (what + district + Near me
- * + Search), popular search chips, and three trust points.
+ * + Search) with instant autocomplete dropdown, popular search chips, and
+ * three trust points.
  */
-import { useState } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,15 +20,21 @@ import {
   Nfc,
   CheckCircle2,
   LocateFixed,
+  CornerDownLeft,
 } from "lucide-react";
-import { DISTRICTS } from "@/data/directory";
+import { DISTRICTS, getCategory, getDistrict } from "@/data/directory";
 import { MauritiusFlag, POPULAR_SEARCHES } from "./homepage-shared";
+import { useActiveBusinesses } from "@/hooks/use-directory-data";
 import { toast } from "sonner";
 
 export function HomepageHero() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [district, setDistrict] = useState("all");
+  const [showSuggest, setShowSuggest] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { data: activeRows } = useActiveBusinesses();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +56,62 @@ export function HomepageHero() {
       () => navigate(`/directory?near=1`),
       { timeout: 8000 },
     );
+  };
+
+  // Instant autocomplete suggestions from cached active businesses.
+  const suggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q || !activeRows || activeRows.length === 0) return [];
+    const matches = activeRows
+      .filter((b) => {
+        const name = (b.name ?? "").toLowerCase();
+        const cat = getCategory(b.category_slug)?.name?.toLowerCase() ?? "";
+        return name.includes(q) || cat.includes(q);
+      })
+      .slice(0, 6);
+    return matches.map((b) => ({
+      id: b.id,
+      slug: b.slug,
+      name: b.name,
+      category: getCategory(b.category_slug)?.name ?? "",
+      district: getDistrict(b.district_slug)?.name ?? "",
+    }));
+  }, [query, activeRows]);
+
+  // Close the dropdown on outside click.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setShowSuggest(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  const pickSuggestion = (slug: string) => {
+    setShowSuggest(false);
+    setActiveIdx(-1);
+    navigate(`/business/${slug}`);
+  };
+
+  const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (suggestions.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setShowSuggest(true);
+      setActiveIdx((i) => Math.min(i + 1, suggestions.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIdx((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter" && activeIdx >= 0) {
+      e.preventDefault();
+      const s = suggestions[activeIdx];
+      if (s) pickSuggestion(s.slug);
+    } else if (e.key === "Escape") {
+      setShowSuggest(false);
+      setActiveIdx(-1);
+    }
   };
 
   return (
@@ -74,14 +137,63 @@ export function HomepageHero() {
           onSubmit={handleSearch}
           className="max-w-4xl mx-auto bg-card border rounded-2xl p-3 md:p-4 shadow-lg grid gap-3 md:grid-cols-[1fr_auto_auto]"
         >
-          <div className="relative">
+          <div className="relative" ref={wrapRef}>
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setShowSuggest(true);
+                setActiveIdx(-1);
+              }}
+              onFocus={() => query && setShowSuggest(true)}
+              onKeyDown={onInputKeyDown}
               placeholder="Restaurant, plumber, salon, dentist…"
               className="pl-9 h-12"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={showSuggest && suggestions.length > 0}
+              role="combobox"
             />
+            {showSuggest && suggestions.length > 0 && (
+              <div
+                className="absolute z-50 left-0 right-0 mt-1 rounded-lg border bg-card shadow-lg overflow-hidden"
+                role="listbox"
+              >
+                {suggestions.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="option"
+                    aria-selected={i === activeIdx}
+                    onMouseEnter={() => setActiveIdx(i)}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pickSuggestion(s.slug);
+                    }}
+                    className={`w-full text-left px-3 py-2.5 flex items-center gap-3 transition-colors ${
+                      i === activeIdx ? "bg-primary/10" : "hover:bg-muted"
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
+                      {s.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold truncate">
+                        {s.name}
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {s.category}
+                        {s.district ? ` · ${s.district}` : ""}
+                      </div>
+                    </div>
+                    {i === activeIdx && (
+                      <CornerDownLeft className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <Select value={district} onValueChange={setDistrict}>
             <SelectTrigger className="h-12 w-full md:w-[180px]">
