@@ -9,12 +9,14 @@ import {
   Outlet,
   useLocation,
   useRouter,
+  ClientOnly,
 } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Layout from "@/components/Layout";
+import ChatWidget from "@/components/ChatWidget";
 import CookieConsent from "@/components/CookieConsent";
 import NotFound from "@/pages/NotFound";
 import { reportVibeError } from "@/lib/vibe-error-reporting";
@@ -79,6 +81,9 @@ function RootComponent() {
           <Layout>
             <Outlet />
           </Layout>
+          <ClientOnly>
+            <ChatWidget />
+          </ClientOnly>
         </TooltipProvider>
       </HelmetProvider>
     </QueryClientProvider>
