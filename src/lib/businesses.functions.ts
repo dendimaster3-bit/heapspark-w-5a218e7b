@@ -246,9 +246,14 @@ export const adminCreateUnclaimedBusiness = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => adminCreateSchema.parse(d))
   .handler(async ({ context, data }) => {
-    const { supabase, userId } = context;
-    // superadmin check
-    const { data: isAdmin } = await supabase.rpc("has_role", {
+    const { userId } = context;
+    // superadmin check via admin client (service_role bypasses RLS so the
+    // role lookup works regardless of the caller's user_roles visibility).
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const adminDb =
+      supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+    const { data: isAdmin } = await adminDb.rpc("has_role", {
       _user_id: userId,
       _role: "superadmin",
     });
@@ -256,14 +261,14 @@ export const adminCreateUnclaimedBusiness = createServerFn({ method: "POST" })
 
     const base = slugify(data.name);
     let slug = base || `business-${Date.now()}`;
-    const { data: existing } = await supabase
+    const { data: existing } = await adminDb
       .from("businesses")
       .select("slug")
       .eq("slug", slug)
       .maybeSingle();
     if (existing) slug = `${base}-${Math.random().toString(36).slice(2, 6)}`;
 
-    const { data: business, error } = await supabase
+    const { data: business, error } = await adminDb
       .from("businesses")
       .insert({
         owner_id: null,
@@ -289,7 +294,7 @@ export const adminCreateUnclaimedBusiness = createServerFn({ method: "POST" })
     }
 
     // free membership row
-    await supabase.from("memberships").insert({
+    await adminDb.from("memberships").insert({
       business_id: business.id,
       plan: "free",
       status: "active",

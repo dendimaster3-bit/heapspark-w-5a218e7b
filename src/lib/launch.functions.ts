@@ -15,6 +15,7 @@ import {
   fetchMyUpvotedLaunches,
   fetchLaunchesForBusiness,
   fetchAllLaunchesForAdmin,
+  adminClient,
 } from "./launch.reads";
 import {
   createLaunch,
@@ -160,7 +161,10 @@ export const setLaunchStatusFn = createServerFn({ method: "POST" })
 export const getAllLaunchesForAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+    // superadmin check via admin client (service_role bypasses RLS so the
+    // role lookup works regardless of the caller's user_roles visibility).
+    const db = await adminClient();
+    const { data: isAdmin } = await db.rpc("has_role", {
       _user_id: context.userId,
       _role: "superadmin",
     });
