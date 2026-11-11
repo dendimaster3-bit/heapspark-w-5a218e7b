@@ -127,7 +127,11 @@ export async function updateSaleListing(
     .select("id, seller_id, status")
     .eq("id", listing_id)
     .maybeSingle();
-  const ex = existing as { id: string; seller_id: string; status: string } | null;
+  const ex = existing as {
+    id: string;
+    seller_id: string;
+    status: string;
+  } | null;
   if (!ex) throw new Error("Listing not found.");
   if (ex.seller_id !== sellerId) {
     throw new Error("Unauthorized: you do not own this listing.");
@@ -136,8 +140,10 @@ export async function updateSaleListing(
   const update: Record<string, unknown> = {};
   if (patch.title !== undefined) update.title = patch.title.trim();
   if (patch.industry !== undefined) update.industry = patch.industry.trim();
-  if (patch.district_slug !== undefined) update.district_slug = patch.district_slug;
-  if (patch.locality_slug !== undefined) update.locality_slug = patch.locality_slug;
+  if (patch.district_slug !== undefined)
+    update.district_slug = patch.district_slug;
+  if (patch.locality_slug !== undefined)
+    update.locality_slug = patch.locality_slug;
   if (patch.asking_price_rs !== undefined)
     update.asking_price_rs = patch.asking_price_rs;
   if (patch.annual_revenue_rs !== undefined)
@@ -209,15 +215,19 @@ export async function createSaleEnquiry(
     .select("id, is_confidential, status")
     .eq("id", listingId)
     .maybeSingle();
-  const l = listing as
-    | { id: string; is_confidential: boolean; status: string }
-    | null;
+  const l = listing as {
+    id: string;
+    is_confidential: boolean;
+    status: string;
+  } | null;
   if (!l) throw new Error("Listing not found.");
   if (!["live", "under_offer"].includes(l.status)) {
     throw new Error("This listing is no longer accepting enquiries.");
   }
   if (l.is_confidential && !ndaAccepted) {
-    throw new Error("You must accept the NDA to enquire on this confidential listing.");
+    throw new Error(
+      "You must accept the NDA to enquire on this confidential listing.",
+    );
   }
   const { error } = await db.from("sale_enquiries").insert({
     listing_id: listingId,
@@ -292,6 +302,7 @@ export async function unsaveSaleListing(
     .delete()
     .eq("user_id", userId)
     .eq("listing_id", listingId);
-  if (error) throw new Error(`Failed to remove saved listing: ${error.message}`);
+  if (error)
+    throw new Error(`Failed to remove saved listing: ${error.message}`);
   return { ok: true };
 }

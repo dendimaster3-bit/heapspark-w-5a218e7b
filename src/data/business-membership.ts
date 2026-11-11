@@ -6,7 +6,7 @@ export interface FaqItem {
 export const BUSINESS_FAQS: FaqItem[] = [
   {
     q: "How much does it cost to list my business?",
-    a: "The first 100 qualifying businesses can join for Rs 250/month or Rs 2,500/year. After the founding allocation is filled, standard membership is Rs 500/month or Rs 5,000/year.",
+    a: "The first 100 qualifying businesses can join for Rs 250/month or Rs 2,500/year, locked for life. After the founding allocation is filled, membership is Rs 250/month or Rs 2,500/year.",
   },
   {
     q: "Is there a free listing?",
@@ -27,13 +27,10 @@ export const BUSINESS_FAQS: FaqItem[] = [
 ];
 
 /**
- * Maps MembershipPlanPicker plan values to real Payments price IDs. All four
- * membership prices (founding + standard, monthly + yearly) are configured in
- * Payments, so every plan flows straight to checkout.
+ * Maps founding membership plan values to real Payments price IDs. Founding
+ * pricing is locked at Rs 250/month or Rs 2,500/year for life.
  */
 export const PLAN_PRICE_IDS: Record<string, string> = {
   "founding-monthly": "6ac914bcad26af42ead2af20",
   "founding-yearly": "6ac91936d444536f78038bdf",
-  "standard-monthly": "6ac9167caa711274ec0e69d4",
-  "standard-yearly": "6ac91952fd6e88b1d4fa2745",
 };

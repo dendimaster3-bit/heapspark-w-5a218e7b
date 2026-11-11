@@ -2,13 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@/lib/router-compat";
-import {
-  Plus,
-  Pencil,
-  Users,
-  CreditCard,
-  Lock,
-} from "lucide-react";
+import { Plus, Pencil, Users, CreditCard, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -414,7 +408,9 @@ function SaleForm({
   return (
     <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>{listing ? "Edit listing" : "List a business for sale"}</DialogTitle>
+        <DialogTitle>
+          {listing ? "Edit listing" : "List a business for sale"}
+        </DialogTitle>
       </DialogHeader>
       <div className="space-y-4">
         <div>
@@ -510,7 +506,9 @@ function SaleForm({
         </label>
         <Button
           className="w-full"
-          disabled={saving || !title || !industry || !districtSlug || !askingPrice}
+          disabled={
+            saving || !title || !industry || !districtSlug || !askingPrice
+          }
           onClick={async () => {
             setSaving(true);
             try {

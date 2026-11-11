@@ -41,7 +41,10 @@ const ENQUIRY_SELECT =
   "id, listing_id, buyer_id, message, nda_accepted, status, approved_at, created_at, updated_at";
 
 /** Mask a confidential listing for an unapproved viewer. */
-function maskListing(row: SaleListingRow, revealed: boolean): PublicSaleListing {
+function maskListing(
+  row: SaleListingRow,
+  revealed: boolean,
+): PublicSaleListing {
   if (row.is_confidential && !revealed) {
     return {
       ...row,
@@ -233,17 +236,15 @@ export async function fetchMyEnquiries(
     .in("id", listingIds);
   const map = new Map(
     (listings ?? []).map(
-      (
-        l: {
-          id: string;
-          slug: string;
-          title: string;
-          industry: string;
-          district_slug: string;
-          asking_price_rs: number;
-          is_confidential: boolean;
-        },
-      ) => [l.id, l],
+      (l: {
+        id: string;
+        slug: string;
+        title: string;
+        industry: string;
+        district_slug: string;
+        asking_price_rs: number;
+        is_confidential: boolean;
+      }) => [l.id, l],
     ),
   );
   return rows.map((r) => {

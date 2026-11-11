@@ -90,7 +90,7 @@ const Index = () => {
     {
       question: "How much does it cost to list my business?",
       answer:
-        "The first 100 qualifying businesses can join for Rs 250/month or Rs 2,500/year. After the founding allocation is filled, standard membership is Rs 500/month or Rs 5,000/year.",
+        "The first 100 qualifying businesses can join for Rs 250/month or Rs 2,500/year, locked for life. After the founding allocation is filled, membership is Rs 250/month or Rs 2,500/year.",
     },
     {
       question: "Is there a free listing?",

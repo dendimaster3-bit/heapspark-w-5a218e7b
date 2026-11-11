@@ -22,7 +22,11 @@ import {
   unsaveSaleListingFn,
   type PublicSaleListing,
 } from "@/lib/sale.functions";
-import { formatRs, SALE_STATUS_COLORS, SALE_STATUS_LABELS } from "@/lib/sale.shared";
+import {
+  formatRs,
+  SALE_STATUS_COLORS,
+  SALE_STATUS_LABELS,
+} from "@/lib/sale.shared";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
@@ -166,7 +170,9 @@ function ForSalePage() {
         <Card>
           <CardContent className="p-12 text-center">
             <ShoppingBag className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">No businesses for sale</h2>
+            <h2 className="text-xl font-semibold mb-2">
+              No businesses for sale
+            </h2>
             <p className="text-muted-foreground">
               No listings match your filters yet. Check back soon.
             </p>

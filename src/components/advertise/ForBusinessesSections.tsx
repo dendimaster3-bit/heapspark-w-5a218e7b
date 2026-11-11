@@ -23,79 +23,26 @@ export function PricingSection({
   slotsLeft,
 }: PricingSectionProps) {
   return (
-    <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-16">
-      {foundingAvailable ? (
-        <Card className="border-primary/40 shadow-lg relative">
-          <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-            Founding Member
-          </span>
-          <CardContent className="p-8 text-center">
-            <h2 className="font-bold text-xl mb-1">Founding Business</h2>
-            <p className="text-xs text-muted-foreground mb-4">
-              First 100 businesses only — {slotsLeft} spots left
-            </p>
-            <div className="flex items-baseline justify-center gap-2 mb-1">
-              <span className="text-4xl font-extrabold text-primary">
-                Rs 250
-              </span>
-              <span className="text-muted-foreground">/month</span>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              or Rs 2,500/year{" "}
-              <span className="text-primary">(save Rs 500)</span>
-            </p>
-            <ul className="text-sm text-left space-y-2 mb-6">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-primary" /> Directory
-                profile
-              </li>
-              <li className="flex items-center gap-2">
-                <PackageCheck className="w-4 h-4 text-primary" /> NFC/QR Review
-                Stand included
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-primary" /> Direct
-                enquiries
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-primary" /> SEO-friendly
-                profile
-              </li>
-            </ul>
-            <Button className="w-full" asChild>
-              <a href="#signup">Claim Founding Membership</a>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card className="opacity-60">
-          <CardContent className="p-8 text-center">
-            <h2 className="font-bold text-xl mb-1">Founding Business</h2>
-            <p className="text-xs text-muted-foreground mb-4">
-              Founding allocation filled
-            </p>
-            <p className="text-sm text-muted-foreground">
-              The first 100 founding memberships have been activated. Standard
-              pricing now applies.
-            </p>
-          </CardContent>
-        </Card>
-      )}
-      <Card className={!foundingAvailable ? "border-primary/40 shadow-lg" : ""}>
+    <div className="max-w-md mx-auto mb-16">
+      <Card className="border-primary/40 shadow-lg relative">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
+          {foundingAvailable ? "Founding Member" : "Business Membership"}
+        </span>
         <CardContent className="p-8 text-center">
-          <h2 className="font-bold text-xl mb-1">Standard Membership</h2>
+          <h2 className="font-bold text-xl mb-1">
+            {foundingAvailable ? "Founding Business" : "Heapspark Business"}
+          </h2>
           <p className="text-xs text-muted-foreground mb-4">
             {foundingAvailable
-              ? "After the first 100 businesses"
-              : "Available now"}
+              ? `First 100 businesses only — ${slotsLeft} spots left`
+              : "Membership for your business"}
           </p>
           <div className="flex items-baseline justify-center gap-2 mb-1">
-            <span className="text-4xl font-extrabold">Rs 500</span>
+            <span className="text-4xl font-extrabold text-primary">Rs 250</span>
             <span className="text-muted-foreground">/month</span>
           </div>
           <p className="text-sm text-muted-foreground mb-4">
-            or Rs 5,000/year{" "}
-            <span className="text-primary">(save Rs 1,000)</span>
+            or Rs 2,500/year <span className="text-primary">(save Rs 500)</span>
           </p>
           <ul className="text-sm text-left space-y-2 mb-6">
             <li className="flex items-center gap-2">
@@ -114,13 +61,18 @@ export function PricingSection({
               profile
             </li>
           </ul>
-          <Button
-            variant={foundingAvailable ? "outline" : "default"}
-            className="w-full"
-            asChild
-          >
-            <a href="#signup">List My Business</a>
+          <Button className="w-full" asChild>
+            <a href="#signup">
+              {foundingAvailable
+                ? "Claim Founding Membership"
+                : "List My Business"}
+            </a>
           </Button>
+          {!foundingAvailable && (
+            <p className="text-xs text-muted-foreground mt-3">
+              The first 100 founding memberships have been activated.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>
