@@ -12,6 +12,7 @@ const loadChatCore = (url: string) =>
 
 export default function ChatWidget() {
   const [state, setState] = useState<ChatState | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const [text, setText] = useState("");
   const chatRef = useRef<ChatClient | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -38,11 +39,17 @@ export default function ChatWidget() {
         source: chatWidgetConfig.source,
       }) as ChatClient;
       chatRef.current = chat;
-      unsub = chat.subscribe(setState);
+      unsub = chat.subscribe((s: ChatState) => {
+        setState(s);
+      });
+      // Pre-warm the core by fetching widget config
+      chat.open().catch((err: unknown) => {
+        console.warn("Chat prewarm:", err);
+      });
       if (openIntentRef.current) {
         openIntentRef.current = false;
+        setIsOpen(true);
         chat.setPanelOpen(true);
-        chat.open().catch(() => {});
       }
     });
 
@@ -57,7 +64,7 @@ export default function ChatWidget() {
     if (panelRef.current && chatRef.current) {
       chatRef.current.setCaptchaAnchor(panelRef.current);
     }
-  }, [state?.isPanelOpen]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -66,6 +73,7 @@ export default function ChatWidget() {
   }, [state?.messages?.length, state?.agentTyping]);
 
   const openPanel = () => {
+    setIsOpen(true);
     if (!chatRef.current) {
       openIntentRef.current = true;
       return;
@@ -75,8 +83,8 @@ export default function ChatWidget() {
   };
 
   const closePanel = () => {
+    setIsOpen(false);
     chatRef.current?.setPanelOpen(false);
-    chatRef.current?.close();
   };
 
   const handleSend = async () => {
@@ -125,29 +133,24 @@ export default function ChatWidget() {
 
   if (!state) {
     return (
-      <div className="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg animate-pulse">
-        <span className="text-xl">💬</span>
-      </div>
-    );
-  }
-
-  if (!state.config && state.error) {
-    return (
       <div className="fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-2">
-        <div className="rounded-lg border border-destructive bg-card p-3 text-sm text-destructive-foreground shadow-lg max-w-xs">
-          {state.error.message}
-        </div>
         <button
-          onClick={() => chatRef.current?.open()}
-          className="rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+          onClick={() => {
+            setIsOpen(true);
+            openIntentRef.current = true;
+          }}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-110 focus:outline-hidden focus:ring-2 focus:ring-ring"
+          aria-label="Open chat"
         >
-          Retry
+          <span className="text-xl">💬</span>
         </button>
+        <div className="rounded-lg border bg-card px-3 py-2 text-sm text-card-foreground shadow-lg max-w-[200px]">
+          {chatWidgetCopy.teaser}
+        </div>
       </div>
     );
   }
 
-  const isOpen = state.isPanelOpen;
   const cfg = state.config || {};
   const liveCfg = cfg.liveChat || {};
   const attachmentsCfg = liveCfg.attachments || {};

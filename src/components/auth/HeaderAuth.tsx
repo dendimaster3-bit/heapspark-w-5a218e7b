@@ -29,36 +29,25 @@ export function HeaderAuth() {
 
   if (!user) {
     return (
-      <>
-        <Button
-          variant="ghost"
-          className="hidden md:inline-flex"
-          onClick={() => setAuthOpen(true)}
-        >
+      <div className="hidden md:flex items-center gap-3">
+        <Button variant="ghost" onClick={() => setAuthOpen(true)}>
           Sign in
         </Button>
-        <Button
-          className="hidden md:inline-flex"
-          onClick={() => setAuthOpen(true)}
-        >
-          Sign up
-        </Button>
+        <Button onClick={() => setAuthOpen(true)}>Sign up</Button>
         <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
-      </>
+      </div>
     );
   }
 
   const initials = (user.email ?? "U").charAt(0).toUpperCase();
 
   return (
-    <>
-      <div className="hidden md:block">
-        <NotificationBell />
-      </div>
+    <div className="hidden md:flex items-center gap-3">
+      <NotificationBell />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            className="hidden md:flex rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="flex rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label="Account menu"
           >
             <Avatar className="h-9 w-9 border border-border">
@@ -95,7 +84,7 @@ export function HeaderAuth() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </>
+    </div>
   );
 }
 

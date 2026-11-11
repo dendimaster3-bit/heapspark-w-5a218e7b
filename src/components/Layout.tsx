@@ -114,18 +114,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
-                    <Link to="/offer/smart-website">
-                      <NavigationMenuLink
-                        className={navigationMenuTriggerStyle()}
-                      >
-                        Smart Website
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-                  <NavigationMenuItem>
-                    <NavigationMenuTrigger>Services</NavigationMenuTrigger>
+                    <NavigationMenuTrigger>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
+                        <ListItem
+                          to="/offer/smart-website"
+                          title="Smart Website"
+                        >
+                          1-page and 5-page fast business websites.
+                        </ListItem>
                         <ListItem
                           to="/software/heapspark-ai"
                           title="Heapspark AI"
@@ -156,7 +153,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
               href="https://wa.me/23058957813"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus:outline-hidden focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
+              className="hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus:outline-hidden focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
               aria-label="Chat on WhatsApp"
             >
               <svg
@@ -237,16 +234,16 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       <TrendingUp className="w-4 h-4" />
                       Advertise With Us
                     </Link>
+                    <div className="px-3 py-1 mt-2 text-xs font-semibold text-muted-foreground uppercase">
+                      More
+                    </div>
                     <Link
                       to="/offer/smart-website"
                       onClick={() => setIsOpen(false)}
-                      className="px-3 py-2 rounded-md hover:bg-muted"
+                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
                       Smart Website
                     </Link>
-                    <div className="px-3 py-1 mt-2 text-xs font-semibold text-muted-foreground uppercase">
-                      Services
-                    </div>
                     <Link
                       to="/software/heapspark-ai"
                       onClick={() => setIsOpen(false)}
