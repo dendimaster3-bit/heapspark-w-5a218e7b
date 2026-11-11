@@ -7,10 +7,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   fetchActiveBusinesses,
+  fetchActiveBusinessCount,
   fetchBusinessBySlug,
   fetchCategories,
   fetchFeaturedBusinesses,
   fetchFoundingCount,
+  fetchPublishedReviewCount,
   fetchSettings,
   type BusinessRow,
   type CategoryRow,
@@ -50,6 +52,16 @@ export const getFoundingCount = createServerFn({ method: "GET" }).handler(
 export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
   fetchSettings(),
 );
+
+/** Count of active businesses (public — for homepage live stats). */
+export const getActiveBusinessCount = createServerFn({ method: "GET" }).handler(
+  async () => fetchActiveBusinessCount(),
+);
+
+/** Count of published reviews (public — for homepage live stats). */
+export const getPublishedReviewCount = createServerFn({
+  method: "GET",
+}).handler(async () => fetchPublishedReviewCount());
 
 /** Businesses owned by the signed-in user (any status — authed). */
 export const getMyBusinesses = createServerFn({ method: "GET" })

@@ -1562,6 +1562,8 @@ export type Database = {
           site_1page_setup_rs: number
           site_5page_rs: number
           site_5page_setup_rs: number
+          stats_business_threshold: number
+          stats_review_threshold: number
           updated_at: string
         }
         Insert: {
@@ -1587,6 +1589,8 @@ export type Database = {
           site_1page_setup_rs?: number
           site_5page_rs?: number
           site_5page_setup_rs?: number
+          stats_business_threshold?: number
+          stats_review_threshold?: number
           updated_at?: string
         }
         Update: {
@@ -1612,6 +1616,8 @@ export type Database = {
           site_1page_setup_rs?: number
           site_5page_rs?: number
           site_5page_setup_rs?: number
+          stats_business_threshold?: number
+          stats_review_threshold?: number
           updated_at?: string
         }
         Relationships: []

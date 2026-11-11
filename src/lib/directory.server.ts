@@ -73,6 +73,8 @@ export interface SettingsRow {
   };
   announcement: string | null;
   email_notifications_enabled: boolean;
+  stats_business_threshold: number;
+  stats_review_threshold: number;
 }
 
 const BUSINESS_SELECT =
@@ -228,13 +230,41 @@ export async function fetchFoundingCount(): Promise<number> {
   return count ?? 0;
 }
 
+/** Count active businesses (for homepage live stats). */
+export async function fetchActiveBusinessCount(): Promise<number> {
+  const supabase = makePublishableClient();
+  const { count, error } = await supabase
+    .from("businesses")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "active");
+  if (error) {
+    console.error("[directory] fetchActiveBusinessCount", error.message);
+    return 0;
+  }
+  return count ?? 0;
+}
+
+/** Count published reviews (for homepage live stats). */
+export async function fetchPublishedReviewCount(): Promise<number> {
+  const supabase = makePublishableClient();
+  const { count, error } = await supabase
+    .from("reviews")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "published");
+  if (error) {
+    console.error("[directory] fetchPublishedReviewCount", error.message);
+    return 0;
+  }
+  return count ?? 0;
+}
+
 /** Fetch the settings row (single row, id = 1). */
 export async function fetchSettings(): Promise<SettingsRow | null> {
   const supabase = makePublishableClient();
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "basic_monthly_rs, basic_annual_rs, pro_monthly_rs, pro_annual_rs, premium_monthly_rs, premium_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled",
+      "basic_monthly_rs, basic_annual_rs, pro_monthly_rs, pro_annual_rs, premium_monthly_rs, premium_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
     )
     .eq("id", 1)
     .maybeSingle();

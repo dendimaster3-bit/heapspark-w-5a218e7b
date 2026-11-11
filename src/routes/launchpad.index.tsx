@@ -19,6 +19,13 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/launchpad/")({
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["public-launches", "today"],
+      queryFn: () => getPublicLaunches({ data: { tab: "today" } }),
+      staleTime: 1000 * 60,
+    });
+  },
   head: () => ({
     meta: [
       { title: "Launchpad — Mauritius Product Launches | Heapspark" },

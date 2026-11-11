@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -21,17 +21,14 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/jobs/$jobSlug")({
-  head: () => ({
-    meta: [
-      { title: "Job | Heapspark" },
-      {
-        name: "description",
-        content: "View this job opening on Heapspark and apply online.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData({
+      queryKey: ["job", params.jobSlug],
+      queryFn: () => getJobBySlug({ data: { slug: params.jobSlug } }),
+      staleTime: 1000 * 60,
+    });
+    if (!data) throw notFound();
+  },
   component: JobDetailPage,
 });
 
@@ -123,6 +120,25 @@ function JobDetailPage() {
         title={`${jobRow.title} at ${jobRow.business_name} | Heapspark Jobs`}
         description={`Apply for ${jobRow.title} at ${jobRow.business_name} in ${jobRow.district_slug.replace(/-/g, " ")}. ${jobTypeLabel(jobRow.job_type)}.`}
         canonical={`/jobs/${jobRow.slug}`}
+        schemaJson={{
+          "@context": "https://schema.org",
+          "@type": "JobPosting",
+          title: jobRow.title,
+          description: jobRow.description,
+          hiringOrganization: {
+            "@type": "Organization",
+            name: jobRow.business_name,
+          },
+          jobLocation: {
+            "@type": "Place",
+            address: {
+              "@type": "PostalAddress",
+              addressRegion: jobRow.district_slug.replace(/-/g, " "),
+              addressCountry: "MU",
+            },
+          },
+          employmentType: jobRow.job_type,
+        }}
       />
       <Link
         to="/jobs"

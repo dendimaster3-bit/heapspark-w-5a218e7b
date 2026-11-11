@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -30,18 +30,14 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/launchpad/$launchSlug")({
-  head: () => ({
-    meta: [
-      { title: "Launch | Heapspark" },
-      {
-        name: "description",
-        content:
-          "View and upvote this product launch on the Heapspark Launchpad.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData({
+      queryKey: ["launch", params.launchSlug],
+      queryFn: () => getLaunchBySlug({ data: { slug: params.launchSlug } }),
+      staleTime: 1000 * 60,
+    });
+    if (!data) throw notFound();
+  },
   component: LaunchDetailPage,
 });
 

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -39,17 +39,17 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/business-for-sale/$saleSlug")({
-  head: () => ({
-    meta: [
-      { title: "Business for Sale | Heapspark" },
-      {
-        name: "description",
-        content: "View this business for sale on Heapspark and enquire.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData({
+      queryKey: ["sale", params.saleSlug],
+      queryFn: () =>
+        getSaleBySlug({
+          data: { slug: params.saleSlug, viewer_id: undefined },
+        }),
+      staleTime: 1000 * 60,
+    });
+    if (!data) throw notFound();
+  },
   component: SaleDetailPage,
 });
 

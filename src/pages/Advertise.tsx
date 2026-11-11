@@ -261,21 +261,20 @@ export default function Advertise() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Live Sidebar Preview (Sample Card)
               </p>
-              <div className="p-3.5 rounded-xl border bg-emerald-950/40 border-emerald-800/50 shadow-xs max-w-xs">
+              <div className="p-3.5 rounded-xl border bg-card shadow-xs max-w-xs">
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center">
-                    L
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
+                    A
                   </div>
                   <div className="flex-1">
                     <h4 className="text-xs font-bold text-foreground">
-                      Lekip Chennai Emplas
+                      Your Business Name
                     </h4>
                     <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">
-                      Authentic South Indian & Mauritian dishes in Nouvelle
-                      France
+                      Your tagline appears here to attract local customers
                     </p>
                     <span className="inline-block mt-1 text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded-sm bg-foreground/5 text-foreground/80 border border-foreground/10">
-                      Food & Grill
+                      Your Category
                     </span>
                   </div>
                 </div>

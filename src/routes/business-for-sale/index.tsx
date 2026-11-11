@@ -32,6 +32,18 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/business-for-sale/")({
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["sale-filter-options"],
+      queryFn: () => getSaleFilterOptions(),
+      staleTime: 1000 * 60 * 10,
+    });
+    await context.queryClient.ensureQueryData({
+      queryKey: ["public-sales", {}],
+      queryFn: () => getPublicSales({ data: {} }),
+      staleTime: 1000 * 60,
+    });
+  },
   head: () => ({
     meta: [
       { title: "Businesses for Sale in Mauritius | Heapspark" },

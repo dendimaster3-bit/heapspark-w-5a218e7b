@@ -351,6 +351,22 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                   Launchpad
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/directory#write-review"
+                  className="hover:text-white transition-colors"
+                >
+                  Write a review
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/for-businesses#how-reviews"
+                  className="hover:text-white transition-colors"
+                >
+                  How reviews work
+                </Link>
+              </li>
             </ul>
           </div>
           <div className="space-y-4">
@@ -366,6 +382,14 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
               </li>
               <li>
                 <Link
+                  to="/for-businesses#plans"
+                  className="hover:text-white transition-colors"
+                >
+                  Plans &amp; pricing
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/advertise"
                   className="text-primary hover:underline font-semibold transition-colors flex items-center gap-1"
                 >
@@ -374,10 +398,10 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
               </li>
               <li>
                 <Link
-                  to="/for-businesses#benefits"
+                  to="/for-businesses#showcase"
                   className="hover:text-white transition-colors"
                 >
-                  Membership
+                  Review showcase
                 </Link>
               </li>
               <li>

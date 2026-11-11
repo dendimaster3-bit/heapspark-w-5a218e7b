@@ -215,15 +215,19 @@ export default function BusinessProfile() {
               <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                 <MapPin className="w-4 h-4" /> {locName}, {district?.name}
               </p>
-              {business.rating != null && (
+              {business.rating != null && business.reviewCount ? (
                 <div className="flex items-center gap-1 mt-1 text-sm font-semibold">
                   <Star className="w-4 h-4 fill-primary text-primary" />{" "}
                   {business.rating}
-                  {business.reviewCount ? (
-                    <span className="text-muted-foreground font-normal">
-                      ({business.reviewCount} reviews)
-                    </span>
-                  ) : null}
+                  <span className="text-muted-foreground font-normal">
+                    ({business.reviewCount}{" "}
+                    {business.reviewCount === 1 ? "review" : "reviews"})
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 mt-1 text-sm text-muted-foreground">
+                  <Star className="w-4 h-4" /> New on Heapspark · be the first
+                  to review
                 </div>
               )}
               {businessLaunches && businessLaunches.length > 0 && (

@@ -24,6 +24,21 @@ import {
 import { timeAgo } from "@/lib/jobs.shared";
 
 export const Route = createFileRoute("/jobs/")({
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: ["job-filter-options"],
+      queryFn: () => getJobFilterOptions(),
+      staleTime: 1000 * 60 * 10,
+    });
+    await context.queryClient.ensureQueryData({
+      queryKey: ["public-jobs", {}],
+      queryFn: () =>
+        getPublicJobs({
+          data: {},
+        }),
+      staleTime: 1000 * 60,
+    });
+  },
   component: JobsPage,
 });
 
