@@ -299,6 +299,9 @@ export default function MembershipPlanPicker({
               <span className="text-[10px] text-muted-foreground mt-0.5">
                 Acrylic table/wall plate
               </span>
+              <span className="text-[10px] font-semibold text-primary mt-0.5">
+                49 available
+              </span>
               {hardware === "plate-orange" && (
                 <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
                   <Check className="w-3 h-3" /> Selected
@@ -333,6 +336,9 @@ export default function MembershipPlanPicker({
               <span className="text-[10px] text-muted-foreground mt-0.5">
                 Acrylic table/wall plate
               </span>
+              <span className="text-[10px] font-semibold text-primary mt-0.5">
+                44 available
+              </span>
               {hardware === "plate-black" && (
                 <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
                   <Check className="w-3 h-3" /> Selected
@@ -366,6 +372,9 @@ export default function MembershipPlanPicker({
               <span className="font-semibold text-xs">NFC Stand</span>
               <span className="text-[10px] text-muted-foreground mt-0.5">
                 NFC Tap + QR stand
+              </span>
+              <span className="text-[10px] font-semibold text-primary mt-0.5">
+                91 available
               </span>
               {hardware === "stand" && (
                 <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
