@@ -7,6 +7,7 @@ import {
   getFoundingCount,
   getSettings,
 } from "@/lib/directory.functions";
+import { getHomepageData } from "@/lib/homepage.functions";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
@@ -35,6 +36,11 @@ export const Route = createFileRoute("/")({
         queryKey: ["businesses", "active"],
         queryFn: () => getActiveBusinesses(),
         staleTime: 1000 * 60 * 5,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["homepage-data"],
+        queryFn: () => getHomepageData(),
+        staleTime: 1000 * 60 * 2,
       }),
     ]);
   },
