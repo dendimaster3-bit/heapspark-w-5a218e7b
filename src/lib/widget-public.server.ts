@@ -120,12 +120,11 @@ export async function fetchWidgetConfig(
   const publicRoadmap = await canUse(busRow.id, "public_roadmap");
 
   const ordered = ALL_TABS.filter((t) => (wsRow.tabs ?? []).includes(t));
-  const clampedTabs =
-    widgetTabsLimit > 0 ? ordered.slice(0, widgetTabsLimit) : [];
+  const tabsLim = widgetTabsLimit ?? 0;
+  const domLim = widgetDomainsLimit ?? 0;
+  const clampedTabs = tabsLim > 0 ? ordered.slice(0, tabsLim) : [];
   const clampedDomains =
-    widgetDomainsLimit > 0
-      ? (wsRow.allowed_domains ?? []).slice(0, widgetDomainsLimit)
-      : [];
+    domLim > 0 ? (wsRow.allowed_domains ?? []).slice(0, domLim) : [];
 
   return {
     business_id: busRow.id,

@@ -72,8 +72,8 @@ export interface ShowcaseItemRow {
 export interface ShowcaseLimits {
   plan: PlanName;
   currentCount: number;
-  countLimit: number;
-  picksLimit: number;
+  countLimit: number | null;
+  picksLimit: number | null;
   allowedLayouts: string[];
 }
 
@@ -155,7 +155,7 @@ export async function fetchShowcaseLimits(
     countLimit: feats.showcase_count,
     picksLimit: feats.showcase_max_picks,
     allowedLayouts: layoutName(feats.showcase_layouts),
-  };
+  } as ShowcaseLimits;
 }
 
 export async function createShowcase(
@@ -165,9 +165,10 @@ export async function createShowcase(
   const supabase = makePublishableClient();
   await assertOwnsBusiness(supabase, userId, input.business_id);
   const limits = await fetchShowcaseLimits(input.business_id);
-  if (limits.currentCount >= limits.countLimit) {
+  const countLimit = limits.countLimit ?? Infinity;
+  if (limits.currentCount >= countLimit) {
     throw new Error(
-      `Your ${limits.plan} plan allows ${limits.countLimit} showcase(s). Upgrade to create more.`,
+      `Your ${limits.plan} plan allows ${limits.countLimit === null ? "unlimited" : limits.countLimit} showcase(s). Upgrade to create more.`,
     );
   }
   if (!limits.allowedLayouts.includes(input.layout)) {
@@ -375,13 +376,14 @@ export async function addShowcaseItem(
   // Enforce picks limit for hand mode
   if (row.selection_mode === "hand") {
     const limits = await fetchShowcaseLimits(row.business_id);
+    const picksLimit = limits.picksLimit ?? Infinity;
     const { count } = await supabase
       .from("review_showcase_items")
       .select("id", { count: "exact", head: true })
       .eq("showcase_id", showcaseId);
-    if ((count ?? 0) >= limits.picksLimit) {
+    if ((count ?? 0) >= picksLimit) {
       throw new Error(
-        `Your ${limits.plan} plan allows ${limits.picksLimit} hand-picked reviews. Upgrade to add more.`,
+        `Your ${limits.plan} plan allows ${limits.picksLimit === null ? "unlimited" : limits.picksLimit} hand-picked reviews. Upgrade to add more.`,
       );
     }
   }

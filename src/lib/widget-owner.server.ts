@@ -127,12 +127,16 @@ export async function updateOwnerWidgetSettings(
   }
   if (patch.tabs !== undefined) {
     const ordered = ALL_TABS.filter((t) => patch.tabs!.includes(t));
-    update.tabs = widgetTabsLimit > 0 ? ordered.slice(0, widgetTabsLimit) : [];
+    update.tabs =
+      widgetTabsLimit !== null && widgetTabsLimit > 0
+        ? ordered.slice(0, widgetTabsLimit)
+        : [];
   }
   if (patch.show_branding !== undefined) {
     update.show_branding = brandingRemovable ? patch.show_branding : true;
   }
   if (patch.allowed_domains !== undefined) {
+    const domLim = widgetDomainsLimit ?? 0;
     const cleaned = patch.allowed_domains
       .map((d) =>
         d
@@ -141,7 +145,7 @@ export async function updateOwnerWidgetSettings(
           .toLowerCase(),
       )
       .filter(Boolean)
-      .slice(0, Math.max(widgetDomainsLimit, 0));
+      .slice(0, Math.max(domLim, 0));
     update.allowed_domains = cleaned;
   }
 

@@ -120,7 +120,7 @@ export const createAdBooking = createServerFn({ method: "POST" })
         data.product_slug === "premium_category_spot";
       if (appliesDiscount) {
         const pct = await limit(data.business_id, "ad_discount_pct");
-        if (pct > 0) {
+        if (pct !== null && pct > 0) {
           amountRs = Math.round(amountRs * (1 - pct / 100));
         }
       }

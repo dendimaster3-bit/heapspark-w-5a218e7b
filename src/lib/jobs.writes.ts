@@ -29,10 +29,10 @@ async function verifyOwnership(
 
 function featuredUntilFor(
   businessId: string,
-  featuredDays: number,
+  featuredDays: number | null,
 ): string | null {
   void businessId;
-  if (featuredDays <= 0) return null;
+  if (featuredDays === null || featuredDays <= 0) return null;
   return new Date(
     Date.now() + featuredDays * 24 * 60 * 60 * 1000,
   ).toISOString();

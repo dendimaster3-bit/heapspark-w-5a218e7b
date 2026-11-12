@@ -601,32 +601,31 @@ export function ShowcaseDashboard() {
                 </CardContent>
               </Card>
 
-              {limits &&
-                (limits.plan === "pro" || limits.plan === "premium") && (
-                  <Card>
-                    <CardContent className="p-5">
-                      <h2 className="font-semibold mb-3">Performance</h2>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="rounded-lg border p-4">
-                          <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
-                            <Eye className="w-4 h-4" /> Views
-                          </div>
-                          <p className="text-2xl font-bold">
-                            {stats?.views ?? 0}
-                          </p>
+              {limits && limits.plan === "blaze" && (
+                <Card>
+                  <CardContent className="p-5">
+                    <h2 className="font-semibold mb-3">Performance</h2>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="rounded-lg border p-4">
+                        <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                          <Eye className="w-4 h-4" /> Views
                         </div>
-                        <div className="rounded-lg border p-4">
-                          <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
-                            <MousePointerClick className="w-4 h-4" /> Clicks
-                          </div>
-                          <p className="text-2xl font-bold">
-                            {stats?.clicks ?? 0}
-                          </p>
-                        </div>
+                        <p className="text-2xl font-bold">
+                          {stats?.views ?? 0}
+                        </p>
                       </div>
-                    </CardContent>
-                  </Card>
-                )}
+                      <div className="rounded-lg border p-4">
+                        <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                          <MousePointerClick className="w-4 h-4" /> Clicks
+                        </div>
+                        <p className="text-2xl font-bold">
+                          {stats?.clicks ?? 0}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           )}
         </div>

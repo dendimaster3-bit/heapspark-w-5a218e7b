@@ -149,16 +149,14 @@ export default function ForBusinesses() {
         }
       }
 
-      // Map picker plan back to schema plan (free, basic, pro, premium)
+      // Map picker plan back to schema plan (free, spark, blaze)
       const { plan: pickedPlan, cycle: pickedCycle } = parsePlanValue(plan);
-      const mappedPlan: "free" | "basic" | "pro" | "premium" =
+      const mappedPlan: "free" | "spark" | "blaze" =
         pickedPlan === "free"
           ? "free"
-          : pickedPlan === "basic"
-            ? "basic"
-            : pickedPlan === "pro"
-              ? "pro"
-              : "premium";
+          : pickedPlan === "spark"
+            ? "spark"
+            : "blaze";
 
       const cycle: "monthly" | "yearly" = pickedCycle;
 
@@ -263,7 +261,11 @@ export default function ForBusinesses() {
           );
           // Set checkout product selection to the matching catalog price id
           const priceId =
-            mappedPlan !== "free" ? PLAN_PRICE_IDS[mappedPlan][cycle] : null;
+            mappedPlan !== "free"
+              ? ((PLAN_PRICE_IDS as Record<string, Record<string, string>>)[
+                  mappedPlan
+                ]?.[cycle] ?? null)
+              : null;
           if (priceId) {
             localStorage.setItem(
               "vibe.checkout.selection.v1",

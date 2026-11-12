@@ -41,7 +41,8 @@ export function parsePlanValue(value: string): {
   const cycle = value.split("-")[1] as CycleKey | undefined;
   let plan: PlanKey = "free";
   if (raw === "spark" || raw === "basic") plan = "spark";
-  else if (raw === "blaze" || raw === "pro" || raw === "premium") plan = "blaze";
+  else if (raw === "blaze" || raw === "pro" || raw === "premium")
+    plan = "blaze";
   return {
     plan,
     cycle: cycle === "yearly" ? "yearly" : "monthly",

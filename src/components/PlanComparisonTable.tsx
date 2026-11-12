@@ -144,7 +144,7 @@ export function PlanComparisonTable({
                   <td key={plan} className="text-center py-3 px-2">
                     <Button
                       size="sm"
-                      variant={plan === "premium" ? "default" : "outline"}
+                      variant={plan === "blaze" ? "default" : "outline"}
                       onClick={() => onChoose?.(plan)}
                     >
                       Choose {PLAN_LABEL[plan]}

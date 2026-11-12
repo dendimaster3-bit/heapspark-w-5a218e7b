@@ -140,7 +140,10 @@ export function FourPlanCards({
         { icon: Tag, text: "20% off ad spots · 50% off sale listings" },
         { icon: Globe, text: "Public roadmap & voting" },
         { icon: ShieldCheck, text: "Unlimited staff logins" },
-        { icon: InfinityIcon, text: "Unlimited photos, widgets, domains, showcases" },
+        {
+          icon: InfinityIcon,
+          text: "Unlimited photos, widgets, domains, showcases",
+        },
       ],
     };
   };
@@ -204,8 +207,8 @@ export function FourPlanCards({
         </div>
         {cycle === "yearly" && yearlySavingsVsMonthly > 0 && (
           <p className="text-xs text-primary font-medium">
-            Save up to Rs {(sparkMonthly * 12 - sparkAnnual).toLocaleString()} per
-            year vs monthly billing
+            Save up to Rs {(sparkMonthly * 12 - sparkAnnual).toLocaleString()}{" "}
+            per year vs monthly billing
           </p>
         )}
       </div>
@@ -376,8 +379,8 @@ export function FourPlanCards({
                 </p>
               ) : (
                 <p>
-                  All founding spots have been claimed. Blaze is the
-                  recommended next step.
+                  All founding spots have been claimed. Blaze is the recommended
+                  next step.
                 </p>
               )}
             </AccordionContent>
