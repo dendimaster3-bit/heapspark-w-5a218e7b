@@ -31,6 +31,7 @@ import {
 } from "@/components/roadmap/roadmap-shared";
 import { RoadmapCard } from "@/components/roadmap/RoadmapCard";
 import { AddFeatureDialog } from "@/components/roadmap/AddFeatureDialog";
+import { ReleaseNotesBanner } from "@/components/roadmap/ReleaseNotesBanner";
 
 function RoadmapPage() {
   const { businessSlug } = Route.useParams();
@@ -48,11 +49,12 @@ function RoadmapPage() {
   const [sortBy, setSortBy] = useState<"upvotes" | "newest">("upvotes");
   const [addFeatureOpen, setAddFeatureOpen] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["roadmap", businessSlug],
     queryFn: () => fetchRoadmap({ data: { business_id: businessSlug } }),
     enabled: !!businessSlug,
     staleTime: 1000 * 30,
+    retry: false,
   });
 
   const voteMutation = useMutation({
@@ -118,6 +120,11 @@ function RoadmapPage() {
   const items = data?.items || [];
   const isOwner = !!data?.is_owner;
 
+  const shippedItems = useMemo(
+    () => items.filter((i) => i.status === "done"),
+    [items],
+  );
+
   const counts = useMemo(() => {
     const res = { all: items.length, planned: 0, in_progress: 0, done: 0 };
     for (const item of items) {
@@ -158,7 +165,7 @@ function RoadmapPage() {
     );
   }
 
-  if (!data) {
+  if (!data || isError) {
     return (
       <div className="container py-24 text-center max-w-md mx-auto">
         <SEOHead
@@ -169,7 +176,8 @@ function RoadmapPage() {
         <Rocket className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
         <h1 className="text-2xl font-bold mb-2">Roadmap not available</h1>
         <p className="text-muted-foreground text-sm mb-6">
-          This business does not exist or has not enabled a public roadmap.
+          This business does not exist, is not yet active, or has not published
+          a roadmap yet.
         </p>
         <Button asChild variant="outline">
           <Link to={`/business/${businessSlug}`}>Back to profile</Link>
@@ -220,6 +228,12 @@ function RoadmapPage() {
       </div>
 
       <div className="container max-w-6xl py-8 md:py-12">
+        {/* Release notes banner for recently shipped features */}
+        <ReleaseNotesBanner
+          shippedItems={shippedItems}
+          businessName={data.business_name}
+        />
+
         {/* Header Hero Section matching Ideas Portal */}
         <div className="mb-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b">

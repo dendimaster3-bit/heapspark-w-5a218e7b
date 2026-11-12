@@ -33,16 +33,18 @@ async function adminClient() {
   return supabaseAdmin;
 }
 
-export async function fetchRoadmap(
-  businessIdentifier: string,
-  userId?: string,
-): Promise<{
+export interface RoadmapData {
   business_id: string;
   business_name: string;
   business_slug: string;
   is_owner: boolean;
   items: RoadmapItem[];
-}> {
+}
+
+export async function fetchRoadmap(
+  businessIdentifier: string,
+  userId?: string,
+): Promise<RoadmapData | null> {
   const supabase = makePublishableClient();
   const isUuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -60,7 +62,7 @@ export async function fetchRoadmap(
   }
 
   const { data: bus } = await busQuery.maybeSingle();
-  if (!bus) throw new Error("Business not found.");
+  if (!bus) return null;
   const b = bus as unknown as {
     id: string;
     name: string;
@@ -68,7 +70,7 @@ export async function fetchRoadmap(
     status: string;
     owner_id: string;
   };
-  if (b.status !== "active") throw new Error("Business not found.");
+  if (b.status !== "active") return null;
 
   const businessId = b.id;
   const is_owner = !!userId && userId === b.owner_id;
