@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Rocket, Check, Sparkles } from "lucide-react";
 import { useSettings, useFoundingCount } from "@/hooks/use-directory-data";
 
-export type PlanKey = "free" | "basic" | "pro" | "premium";
+export type PlanKey = "free" | "spark" | "blaze";
 export type CycleKey = "monthly" | "yearly";
 export type HardwareOption = "plate-orange" | "plate-black" | "stand";
 
@@ -18,21 +18,17 @@ export const PLAN_PRICE_IDS: Record<
   Exclude<PlanKey, "free">,
   Record<CycleKey, string>
 > = {
-  basic: {
+  spark: {
     monthly: "6af21bab8eb3868097d040e3",
     yearly: "6af21babe14828b1610deece",
   },
-  pro: {
-    monthly: "6af21babc28d7aed1ed728d3",
-    yearly: "6af21bab367ba1a94af1f5a3",
-  },
-  premium: {
+  blaze: {
     monthly: "6af21bab367ba1a94af1f5af",
     yearly: "6af21bab315d976d472062d0",
   },
 };
 
-/** Parse a picker value ("free" | "basic-monthly" | "pro-yearly" …). */
+/** Parse a picker value ("free" | "spark-monthly" | "blaze-yearly" …). */
 export function parsePlanValue(value: string): {
   plan: PlanKey;
   cycle: CycleKey;
@@ -40,17 +36,22 @@ export function parsePlanValue(value: string): {
   if (value === "free" || value.startsWith("free")) {
     return { plan: "free", cycle: "monthly" };
   }
-  const [plan, cycle] = value.split("-") as [PlanKey, CycleKey | undefined];
+  // Legacy: basic → spark, pro/premium → blaze
+  const raw = value.split("-")[0];
+  const cycle = value.split("-")[1] as CycleKey | undefined;
+  let plan: PlanKey = "free";
+  if (raw === "spark" || raw === "basic") plan = "spark";
+  else if (raw === "blaze" || raw === "pro" || raw === "premium") plan = "blaze";
   return {
-    plan: plan ?? "free",
+    plan,
     cycle: cycle === "yearly" ? "yearly" : "monthly",
   };
 }
 
 /**
- * Membership plan selector synced with the four plans (Free, Basic, Pro,
- * Premium). Prices come from settings; founding spots apply a locked price
- * to Basic. A monthly/yearly toggle controls the billing cycle.
+ * Membership plan selector synced with the three plans (Free, Spark, Blaze).
+ * Prices come from settings; founding spots apply a locked price to Spark.
+ * A monthly/yearly toggle controls the billing cycle.
  */
 export default function MembershipPlanPicker({
   value,
@@ -76,16 +77,14 @@ export default function MembershipPlanPicker({
 
   const { plan: selectedPlan, cycle } = parsePlanValue(value);
 
-  const basicMonthly = settings?.basic_monthly_rs ?? 250;
-  const basicAnnual = settings?.basic_annual_rs ?? 2500;
-  const proMonthly = settings?.pro_monthly_rs ?? 750;
-  const proAnnual = settings?.pro_annual_rs ?? 7500;
-  const premiumMonthly = settings?.premium_monthly_rs ?? 1500;
-  const premiumAnnual = settings?.premium_annual_rs ?? 15000;
+  const sparkMonthly = settings?.spark_monthly_rs ?? 250;
+  const sparkAnnual = settings?.spark_annual_rs ?? 2500;
+  const blazeMonthly = settings?.blaze_monthly_rs ?? 1500;
+  const blazeAnnual = settings?.blaze_annual_rs ?? 15000;
 
-  // Founding locks Basic at Rs 250/mo, Rs 2,500/yr for life.
-  const basicDisplayMonthly = foundingAvailable ? 250 : basicMonthly;
-  const basicDisplayAnnual = foundingAvailable ? 2500 : basicAnnual;
+  // Founding locks Spark at Rs 250/mo, Rs 2,500/yr for life.
+  const sparkDisplayMonthly = foundingAvailable ? 250 : sparkMonthly;
+  const sparkDisplayAnnual = foundingAvailable ? 2500 : sparkAnnual;
 
   const plans: {
     key: PlanKey;
@@ -105,10 +104,10 @@ export default function MembershipPlanPicker({
       note: "Basic listing, no payment",
     },
     {
-      key: "basic",
-      title: "Basic",
-      monthly: basicDisplayMonthly,
-      annual: basicDisplayAnnual,
+      key: "spark",
+      title: "Spark",
+      monthly: sparkDisplayMonthly,
+      annual: sparkDisplayAnnual,
       badge: foundingAvailable ? "Founding" : null,
       note: foundingAvailable
         ? "Locked price for life · Review Stand included"
@@ -116,20 +115,12 @@ export default function MembershipPlanPicker({
       highlight: true,
     },
     {
-      key: "pro",
-      title: "Pro",
-      monthly: proMonthly,
-      annual: proAnnual,
-      badge: null,
-      note: "Search boost · Review insights",
-    },
-    {
-      key: "premium",
-      title: "Premium",
-      monthly: premiumMonthly,
-      annual: premiumAnnual,
-      badge: "Best value",
-      note: "Featured included · Credits · Branches",
+      key: "blaze",
+      title: "Blaze",
+      monthly: blazeMonthly,
+      annual: blazeAnnual,
+      badge: "Everything, unlimited",
+      note: "Featured included · Credits · Unlimited staff",
     },
   ];
 
@@ -186,7 +177,7 @@ export default function MembershipPlanPicker({
       </div>
 
       {/* Plan cards */}
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid sm:grid-cols-3 gap-3">
         {plans.map((p) => {
           const planValue = p.key === "free" ? "free" : `${p.key}-${cycle}`;
           const isSelected = selectedPlan === p.key;
@@ -250,8 +241,8 @@ export default function MembershipPlanPicker({
         })}
       </div>
 
-      {/* When Basic (or any plan with Review hardware) is selected, let them choose their hardware */}
-      {selectedPlan === "basic" && (
+      {/* When Spark is selected, let them choose their hardware */}
+      {selectedPlan === "spark" && (
         <div className="rounded-xl border border-primary/40 bg-card p-4 sm:p-5 mt-4 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
@@ -262,7 +253,7 @@ export default function MembershipPlanPicker({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Included free with your Basic membership. Tap with phone or scan
+                Included free with your Spark membership. Tap with phone or scan
                 the QR code in store.
               </p>
             </div>

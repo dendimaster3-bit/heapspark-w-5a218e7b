@@ -243,7 +243,7 @@ export async function getBusinessBillingInfo(businessId: string) {
   };
 }
 
-/** Helper called during payment callback to apply founding status & Premium perks. */
+/** Helper called during payment callback to apply founding status & Blaze perks. */
 export async function processPaidMembershipPerks(
   businessId: string,
   plan: string,
@@ -252,7 +252,7 @@ export async function processPaidMembershipPerks(
 ) {
   const db = await adminClient();
 
-  // 1. Check founding eligibility
+  // 1. Check founding eligibility — first 100 paid Spark members.
   const { count: foundingCount } = await db
     .from("memberships")
     .select("id", { count: "exact", head: true })
@@ -268,10 +268,11 @@ export async function processPaidMembershipPerks(
   const foundingLimit = settings?.founding_spots ?? 100;
   let isFounding = false;
 
-  // First 100 paid Basic (or Pro/Premium if already founding)
+  // First 100 paid Spark (or Blaze if already founding) get founding status.
+  const normalizedPlan = plan.toLowerCase();
   if (
     (foundingCount ?? 0) < foundingLimit &&
-    (plan === "basic" || plan === "pro" || plan === "premium")
+    (normalizedPlan === "spark" || normalizedPlan === "basic")
   ) {
     isFounding = true;
     await db
@@ -295,8 +296,8 @@ export async function processPaidMembershipPerks(
       .eq("status", "active");
   }
 
-  // 2. Premium perks: auto-create Featured Business ad booking + grant 1 launch + 1 audit credit
-  if (plan === "premium") {
+  // 2. Blaze perks: auto-create Featured Business ad booking + grant 1 launch + 1 audit credit per year
+  if (normalizedPlan === "blaze" || normalizedPlan === "premium") {
     const expiresAt = new Date();
     if (billingCycle === "yearly") {
       expiresAt.setFullYear(expiresAt.getFullYear() + 1);
@@ -311,22 +312,22 @@ export async function processPaidMembershipPerks(
       status: "active",
       starts_at: new Date().toISOString(),
       expires_at: expiresAt.toISOString(),
-      creative: { badge: "Premium Included" },
+      creative: { badge: "Blaze Included" },
     });
 
-    // Grant 1 launch credit & 1 audit credit
+    // Grant 1 launch credit & 1 audit credit (per membership year)
     await db.from("credits").insert([
       {
         business_id: businessId,
         kind: "launch",
         amount: 1,
-        reason: "premium_included",
+        reason: "blaze_included",
       },
       {
         business_id: businessId,
         kind: "audit",
         amount: 1,
-        reason: "premium_included",
+        reason: "blaze_included",
       },
     ]);
   }

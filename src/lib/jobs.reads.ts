@@ -47,7 +47,7 @@ export async function activePaidBusinessIds(): Promise<Set<string>> {
     .from("memberships")
     .select("business_id, plan, expires_at, status")
     .eq("status", "active")
-    .in("plan", ["basic", "pro", "premium"]);
+    .in("plan", ["spark", "blaze", "basic", "pro", "premium"]);
   const now = Date.now();
   const ids = new Set<string>();
   for (const m of (data ?? []) as {

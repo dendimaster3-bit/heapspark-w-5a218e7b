@@ -306,7 +306,6 @@ export type Database = {
           logo: string | null
           name: string
           owner_id: string | null
-          parent_id: string | null
           phone: string | null
           products: string[] | null
           promo_offer: string | null
@@ -345,7 +344,6 @@ export type Database = {
           logo?: string | null
           name: string
           owner_id?: string | null
-          parent_id?: string | null
           phone?: string | null
           products?: string[] | null
           promo_offer?: string | null
@@ -384,7 +382,6 @@ export type Database = {
           logo?: string | null
           name?: string
           owner_id?: string | null
-          parent_id?: string | null
           phone?: string | null
           products?: string[] | null
           promo_offer?: string | null
@@ -399,15 +396,7 @@ export type Database = {
           website?: string | null
           whatsapp?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "businesses_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       categories: {
         Row: {
@@ -1577,6 +1566,8 @@ export type Database = {
           audit_rs: number
           basic_annual_rs: number
           basic_monthly_rs: number
+          blaze_annual_rs: number | null
+          blaze_monthly_rs: number | null
           category_spot_rs: number
           email_notifications_enabled: boolean
           email_notifications_token: string | null
@@ -1594,6 +1585,8 @@ export type Database = {
           site_1page_setup_rs: number
           site_5page_rs: number
           site_5page_setup_rs: number
+          spark_annual_rs: number | null
+          spark_monthly_rs: number | null
           stats_business_threshold: number
           stats_review_threshold: number
           updated_at: string
@@ -1604,6 +1597,8 @@ export type Database = {
           audit_rs?: number
           basic_annual_rs?: number
           basic_monthly_rs?: number
+          blaze_annual_rs?: number | null
+          blaze_monthly_rs?: number | null
           category_spot_rs?: number
           email_notifications_enabled?: boolean
           email_notifications_token?: string | null
@@ -1621,6 +1616,8 @@ export type Database = {
           site_1page_setup_rs?: number
           site_5page_rs?: number
           site_5page_setup_rs?: number
+          spark_annual_rs?: number | null
+          spark_monthly_rs?: number | null
           stats_business_threshold?: number
           stats_review_threshold?: number
           updated_at?: string
@@ -1631,6 +1628,8 @@ export type Database = {
           audit_rs?: number
           basic_annual_rs?: number
           basic_monthly_rs?: number
+          blaze_annual_rs?: number | null
+          blaze_monthly_rs?: number | null
           category_spot_rs?: number
           email_notifications_enabled?: boolean
           email_notifications_token?: string | null
@@ -1648,6 +1647,8 @@ export type Database = {
           site_1page_setup_rs?: number
           site_5page_rs?: number
           site_5page_setup_rs?: number
+          spark_annual_rs?: number | null
+          spark_monthly_rs?: number | null
           stats_business_threshold?: number
           stats_review_threshold?: number
           updated_at?: string

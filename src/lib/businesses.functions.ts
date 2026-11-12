@@ -13,7 +13,7 @@ import {
   verifyCallbackToken as verifyCallbackTokenServer,
 } from "./businesses-crypto.server";
 
-export type Plan = "free" | "basic" | "pro" | "premium";
+export type Plan = "free" | "spark" | "blaze";
 export type BillingCycle = "monthly" | "yearly";
 
 const createBusinessSchema = z.object({
@@ -44,7 +44,7 @@ const createBusinessSchema = z.object({
     .optional(),
   promo_offer: z.string().max(300).optional(),
   photos: z.array(z.string().url()).max(24).optional(),
-  plan: z.enum(["free", "basic", "pro", "premium"]),
+  plan: z.enum(["free", "spark", "blaze"]),
   billing_cycle: z.enum(["monthly", "yearly"]).optional(),
 });
 
@@ -65,20 +65,16 @@ function planPriceKey(
   cycle?: BillingCycle,
 ):
   | keyof {
-      basic_monthly_rs: number;
-      basic_annual_rs: number;
-      pro_monthly_rs: number;
-      pro_annual_rs: number;
-      premium_monthly_rs: number;
-      premium_annual_rs: number;
+      spark_monthly_rs: number;
+      spark_annual_rs: number;
+      blaze_monthly_rs: number;
+      blaze_annual_rs: number;
     }
   | null {
-  if (plan === "basic")
-    return cycle === "yearly" ? "basic_annual_rs" : "basic_monthly_rs";
-  if (plan === "pro")
-    return cycle === "yearly" ? "pro_annual_rs" : "pro_monthly_rs";
-  if (plan === "premium")
-    return cycle === "yearly" ? "premium_annual_rs" : "premium_monthly_rs";
+  if (plan === "spark")
+    return cycle === "yearly" ? "spark_annual_rs" : "spark_monthly_rs";
+  if (plan === "blaze")
+    return cycle === "yearly" ? "blaze_annual_rs" : "blaze_monthly_rs";
   return null;
 }
 
@@ -113,7 +109,7 @@ export const createBusiness = createServerFn({ method: "POST" })
     const { data: settings, error: sErr } = await supabase
       .from("settings")
       .select(
-        "basic_monthly_rs, basic_annual_rs, pro_monthly_rs, pro_annual_rs, premium_monthly_rs, premium_annual_rs",
+        "spark_monthly_rs, spark_annual_rs, blaze_monthly_rs, blaze_annual_rs",
       )
       .eq("id", 1)
       .maybeSingle();

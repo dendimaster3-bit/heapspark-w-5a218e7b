@@ -50,12 +50,10 @@ export interface CategoryRow {
 }
 
 export interface SettingsRow {
-  basic_monthly_rs: number;
-  basic_annual_rs: number;
-  pro_monthly_rs: number;
-  pro_annual_rs: number;
-  premium_monthly_rs: number;
-  premium_annual_rs: number;
+  spark_monthly_rs: number;
+  spark_annual_rs: number;
+  blaze_monthly_rs: number;
+  blaze_annual_rs: number;
   founding_spots: number;
   sale_listing_rs: number;
   launch_rs: number;
@@ -69,9 +67,8 @@ export interface SettingsRow {
   site_5page_setup_rs: number;
   plan_features: {
     free?: { photos: number };
-    basic?: { photos: number };
-    pro?: { photos: number };
-    premium?: { photos: number };
+    spark?: { photos: number };
+    blaze?: { photos: number };
   };
   announcement: string | null;
   email_notifications_enabled: boolean;
@@ -158,9 +155,8 @@ async function orderBusinesses(rows: BusinessRow[]): Promise<BusinessRow[]> {
 
   const tierRank = (plan: string | undefined): number => {
     const p = (plan ?? "free").toLowerCase();
-    if (p === "premium") return 3;
-    if (p === "pro") return 2;
-    if (p === "basic") return 1;
+    if (p === "blaze" || p === "premium" || p === "pro") return 2;
+    if (p === "spark" || p === "basic") return 1;
     return 0;
   };
 
@@ -289,7 +285,7 @@ export async function fetchSettings(): Promise<SettingsRow | null> {
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "basic_monthly_rs, basic_annual_rs, pro_monthly_rs, pro_annual_rs, premium_monthly_rs, premium_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
+      "spark_monthly_rs, spark_annual_rs, blaze_monthly_rs, blaze_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
     )
     .eq("id", 1)
     .maybeSingle();

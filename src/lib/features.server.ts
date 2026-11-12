@@ -7,15 +7,15 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-export type PlanName = "free" | "basic" | "pro" | "premium";
+export type PlanName = "free" | "spark" | "blaze";
 
 export interface PlanFeatures {
-  photo_limit: number;
+  photo_limit: number | null;
   can_reply: boolean;
   review_stand: boolean;
   widget_tabs: number;
   widget_branding_removable: boolean;
-  widget_domains: number;
+  widget_domains: number | null;
   public_roadmap: boolean;
   jobs: boolean;
   featured_jobs_days: number;
@@ -26,11 +26,10 @@ export interface PlanFeatures {
   launch_credits_per_year: number;
   audit_credits_per_year: number;
   sale_discount_pct: number;
-  max_branches: number;
-  staff_logins: number;
+  staff_logins: number | null;
   showcase_layouts: number;
   showcase_count: number;
-  showcase_max_picks: number;
+  showcase_max_picks: number | null;
 }
 
 export type FeatureKey = keyof PlanFeatures;
@@ -54,19 +53,18 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     launch_credits_per_year: 0,
     audit_credits_per_year: 0,
     sale_discount_pct: 0,
-    max_branches: 0,
     staff_logins: 0,
     showcase_layouts: 1,
     showcase_count: 3,
     showcase_max_picks: 3,
   },
-  basic: {
+  spark: {
     photo_limit: 6,
     can_reply: true,
     review_stand: true,
     widget_tabs: 2,
     widget_branding_removable: false,
-    widget_domains: 0,
+    widget_domains: 1,
     public_roadmap: false,
     jobs: true,
     featured_jobs_days: 0,
@@ -77,40 +75,16 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     launch_credits_per_year: 0,
     audit_credits_per_year: 0,
     sale_discount_pct: 0,
-    max_branches: 0,
-    staff_logins: 0,
-    showcase_layouts: 1,
+    staff_logins: 1,
+    showcase_layouts: 2,
     showcase_count: 6,
-    showcase_max_picks: 6,
+    showcase_max_picks: 10,
   },
-  pro: {
-    photo_limit: 12,
+  blaze: {
+    photo_limit: null,
     can_reply: true,
     review_stand: true,
     widget_tabs: 4,
-    widget_branding_removable: true,
-    widget_domains: 1,
-    public_roadmap: true,
-    jobs: true,
-    featured_jobs_days: 7,
-    review_insights: true,
-    search_boost: true,
-    ad_discount_pct: 20,
-    featured_business_included: false,
-    launch_credits_per_year: 0,
-    audit_credits_per_year: 0,
-    sale_discount_pct: 0,
-    max_branches: 1,
-    staff_logins: 1,
-    showcase_layouts: 3,
-    showcase_count: 12,
-    showcase_max_picks: 9,
-  },
-  premium: {
-    photo_limit: 24,
-    can_reply: true,
-    review_stand: true,
-    widget_tabs: 8,
     widget_branding_removable: true,
     widget_domains: 5,
     public_roadmap: true,
@@ -123,11 +97,10 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     launch_credits_per_year: 1,
     audit_credits_per_year: 1,
     sale_discount_pct: 50,
-    max_branches: 3,
-    staff_logins: 3,
+    staff_logins: null,
     showcase_layouts: 6,
-    showcase_count: 24,
-    showcase_max_picks: 12,
+    showcase_count: 5,
+    showcase_max_picks: null,
   },
 };
 
@@ -182,9 +155,12 @@ export async function getActivePlanForBusiness(
     if (expired) return "free";
   }
 
-  const p = (data.plan ?? "free").toLowerCase() as PlanName;
-  if (["free", "basic", "pro", "premium"].includes(p)) return p;
-  return "free";
+  // Legacy plans: basic → spark, pro/premium → blaze
+  const raw = (data.plan ?? "free").toLowerCase();
+  let p: PlanName = "free";
+  if (raw === "spark" || raw === "basic") p = "spark";
+  else if (raw === "blaze" || raw === "pro" || raw === "premium") p = "blaze";
+  return p;
 }
 
 /** Check if a business can use a boolean feature. */
@@ -197,17 +173,19 @@ export async function canUse(
   const val = matrix[plan]?.[feature];
   if (typeof val === "boolean") return val;
   if (typeof val === "number") return val > 0;
+  if (val === null) return true; // null = unlimited
   return false;
 }
 
-/** Return the numeric limit for a business feature. */
+/** Return the numeric limit for a business feature. null = unlimited (Infinity). */
 export async function limit(
   businessId: string,
   feature: FeatureKey,
-): Promise<number> {
+): Promise<number | null> {
   const matrix = await getPlanFeaturesMatrix();
   const plan = await getActivePlanForBusiness(businessId);
   const val = matrix[plan]?.[feature];
+  if (val === null) return null; // unlimited
   if (typeof val === "number") return val;
   if (typeof val === "boolean") return val ? 1 : 0;
   return 0;

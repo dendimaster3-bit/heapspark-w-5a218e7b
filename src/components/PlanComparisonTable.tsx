@@ -12,12 +12,11 @@ import { Badge } from "@/components/ui/badge";
 import { getSettings } from "@/lib/directory.functions";
 import { getPlanFeatures, type PlanFeatures } from "@/lib/features.functions";
 
-const PLAN_ORDER = ["free", "basic", "pro", "premium"] as const;
+const PLAN_ORDER = ["free", "spark", "blaze"] as const;
 const PLAN_LABEL: Record<string, string> = {
   free: "Free",
-  basic: "Basic",
-  pro: "Pro",
-  premium: "Premium",
+  spark: "Spark",
+  blaze: "Blaze",
 };
 
 const FEATURE_ROWS: {
@@ -49,7 +48,6 @@ const FEATURE_ROWS: {
   { key: "launch_credits_per_year", label: "Launch credits/yr", type: "num" },
   { key: "audit_credits_per_year", label: "Audit credits/yr", type: "num" },
   { key: "sale_discount_pct", label: "For sale discount %", type: "num" },
-  { key: "max_branches", label: "Max branches", type: "num" },
   { key: "staff_logins", label: "Staff logins", type: "num" },
   { key: "showcase_layouts", label: "Showcase layouts", type: "num" },
   { key: "showcase_count", label: "Showcase count", type: "num" },

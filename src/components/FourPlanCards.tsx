@@ -1,6 +1,6 @@
 /**
- * Four Plan Cards section for /for-businesses (replaces comparison table).
- * Styled like the image with dark card, border, top badge, big orange price,
+ * Three Plan Cards section for /for-businesses (Free, Spark, Blaze).
+ * Styled with dark card, border, top badge, big orange price,
  * bullet features with icons, and a primary CTA button.
  * Reads prices from settings; features from plan_features settings.
  */
@@ -18,6 +18,7 @@ import {
   MessageSquare,
   Globe,
   Tag,
+  Infinity as InfinityIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -38,7 +39,7 @@ interface FourPlanCardsProps {
   cycle?: "monthly" | "yearly";
 }
 
-type PlanKey = "free" | "basic" | "pro" | "premium";
+type PlanKey = "free" | "spark" | "blaze";
 
 export function FourPlanCards({
   onChoose,
@@ -49,8 +50,6 @@ export function FourPlanCards({
   const fetchFeatures = useServerFn(getPlanFeatures);
   const { data: foundingCount = 0 } = useFoundingCount();
 
-  // Internal billing-cycle state so users can preview annual savings before
-  // picking a plan. Initialised from the parent prop (driven by the form).
   const [cycle, setCycle] = useState<"monthly" | "yearly">(cycleProp);
 
   const { data: settings } = useQuery({
@@ -68,12 +67,10 @@ export function FourPlanCards({
   const slotsLeft = Math.max(0, foundingSpots - foundingCount);
   const foundingAvailable = slotsLeft > 0;
 
-  const basicMonthly = settings?.basic_monthly_rs ?? 250;
-  const basicAnnual = settings?.basic_annual_rs ?? 2500;
-  const proMonthly = settings?.pro_monthly_rs ?? 750;
-  const proAnnual = settings?.pro_annual_rs ?? 7500;
-  const premiumMonthly = settings?.premium_monthly_rs ?? 1500;
-  const premiumAnnual = settings?.premium_annual_rs ?? 15000;
+  const sparkMonthly = settings?.spark_monthly_rs ?? 250;
+  const sparkAnnual = settings?.spark_annual_rs ?? 2500;
+  const blazeMonthly = settings?.blaze_monthly_rs ?? 1500;
+  const blazeAnnual = settings?.blaze_annual_rs ?? 15000;
 
   const getPlanDetails = (key: PlanKey) => {
     const f: Partial<PlanFeatures> = features?.[key] ?? {};
@@ -98,17 +95,17 @@ export function FourPlanCards({
       };
     }
 
-    if (key === "basic") {
+    if (key === "spark") {
       return {
         badge: foundingAvailable ? "Founding Member" : null,
-        title: "Basic",
+        title: "Spark",
         subtitle: "Review Stand included",
-        priceMonthly: foundingAvailable ? 250 : basicMonthly,
-        priceAnnual: foundingAvailable ? 2500 : basicAnnual,
+        priceMonthly: foundingAvailable ? 250 : sparkMonthly,
+        priceAnnual: foundingAvailable ? 2500 : sparkAnnual,
         saveText: "save Rs 500",
         ctaText: foundingAvailable
           ? "Claim Founding Membership"
-          : "Choose Basic",
+          : "Choose Spark",
         highlight: true,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },
@@ -124,51 +121,31 @@ export function FourPlanCards({
       };
     }
 
-    if (key === "pro") {
-      return {
-        badge: "Most Popular",
-        title: "Pro Business",
-        subtitle: "Search boost & review insights",
-        priceMonthly: proMonthly,
-        priceAnnual: proAnnual,
-        saveText: "save Rs 1,500",
-        ctaText: "Choose Pro",
-        highlight: false,
-        // When founding is sold out, Pro is the recommended upgrade path.
-        recommended: !foundingAvailable,
-        bulletItems: [
-          { icon: CheckCircle2, text: "Everything in Basic" },
-          { icon: Search, text: "Search boost in directory & categories" },
-          { icon: Star, text: "Review insights & analytics" },
-          { icon: Sparkles, text: "7-day featured job placements" },
-          { icon: Globe, text: "Public roadmap page & voting" },
-          { icon: Tag, text: "20% off Main & Category ad spots" },
-        ],
-      };
-    }
-
-    // premium
+    // blaze
     return {
-      badge: "Best Value",
-      title: "Premium",
-      subtitle: "Full platform & multi-branch",
-      priceMonthly: premiumMonthly,
-      priceAnnual: premiumAnnual,
+      badge: "Everything, unlimited",
+      title: "Blaze",
+      subtitle: "Full platform · No limits",
+      priceMonthly: blazeMonthly,
+      priceAnnual: blazeAnnual,
       saveText: "save Rs 3,000",
-      ctaText: "Choose Premium",
+      ctaText: "Choose Blaze",
       highlight: false,
       bulletItems: [
-        { icon: CheckCircle2, text: "Everything in Pro" },
+        { icon: CheckCircle2, text: "Everything in Spark" },
         { icon: Sparkles, text: "Featured Business spot included" },
+        { icon: Search, text: "Search boost in directory & categories" },
+        { icon: Star, text: "Review insights & analytics" },
         { icon: Rocket, text: "1 Launch credit + 1 Audit credit / year" },
-        { icon: Tag, text: "50% off Business For Sale listing" },
-        { icon: Globe, text: "Up to 3 branch locations" },
-        { icon: ShieldCheck, text: "Up to 3 staff logins" },
+        { icon: Tag, text: "20% off ad spots · 50% off sale listings" },
+        { icon: Globe, text: "Public roadmap & voting" },
+        { icon: ShieldCheck, text: "Unlimited staff logins" },
+        { icon: InfinityIcon, text: "Unlimited photos, widgets, domains, showcases" },
       ],
     };
   };
 
-  const planKeys: PlanKey[] = ["free", "basic", "pro", "premium"];
+  const planKeys: PlanKey[] = ["free", "spark", "blaze"];
 
   const handleSelect = (key: PlanKey) => {
     if (onChoose) {
@@ -183,13 +160,9 @@ export function FourPlanCards({
     }
   };
 
-  // Yearly savings preview text for the toggle.
-  const yearlySavingsTotal = basicAnnual + proAnnual + premiumAnnual;
+  const yearlySavingsTotal = sparkAnnual + blazeAnnual;
   const yearlySavingsVsMonthly =
-    basicMonthly * 12 +
-    proMonthly * 12 +
-    premiumMonthly * 12 -
-    yearlySavingsTotal;
+    sparkMonthly * 12 + blazeMonthly * 12 - yearlySavingsTotal;
 
   return (
     <section className="mb-16">
@@ -198,8 +171,8 @@ export function FourPlanCards({
           Choose Your Membership Plan
         </h2>
         <p className="text-muted-foreground text-sm">
-          Simple, transparent pricing. Every paid plan includes full platform
-          features with no hidden fees.
+          Simple, transparent pricing. Blaze includes every feature with no
+          limits.
         </p>
       </div>
 
@@ -231,19 +204,18 @@ export function FourPlanCards({
         </div>
         {cycle === "yearly" && yearlySavingsVsMonthly > 0 && (
           <p className="text-xs text-primary font-medium">
-            Save up to Rs {(proMonthly * 12 - proAnnual).toLocaleString()} per
+            Save up to Rs {(sparkMonthly * 12 - sparkAnnual).toLocaleString()} per
             year vs monthly billing
           </p>
         )}
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch max-w-4xl mx-auto">
         {planKeys.map((key) => {
           const details = getPlanDetails(key);
           const isSelected = selectedPlan?.startsWith(key);
           const price =
             cycle === "yearly" ? details.priceAnnual : details.priceMonthly;
-          const isRecommended = !!details.recommended;
 
           return (
             <div key={key} className="flex">
@@ -251,9 +223,7 @@ export function FourPlanCards({
                 className={`relative flex flex-col justify-between w-full rounded-2xl bg-card transition-all ${
                   details.highlight || isSelected
                     ? "border-primary ring-2 ring-primary/40 shadow-xl"
-                    : isRecommended
-                      ? "border-primary/60 ring-1 ring-primary/25 shadow-lg shadow-primary/10"
-                      : "border-border/80 hover:border-primary/40"
+                    : "border-border/80 hover:border-primary/40"
                 }`}
               >
                 {/* Top Badge */}
@@ -262,9 +232,7 @@ export function FourPlanCards({
                     className={`absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm ${
                       details.highlight
                         ? "bg-primary text-primary-foreground"
-                        : isRecommended
-                          ? "bg-primary/10 text-primary border border-primary/30"
-                          : "bg-muted text-foreground border border-border"
+                        : "bg-primary/10 text-primary border border-primary/30"
                     }`}
                   >
                     {details.badge}
@@ -329,9 +297,7 @@ export function FourPlanCards({
                   <Button
                     onClick={() => handleSelect(key)}
                     variant={
-                      details.highlight || isSelected || isRecommended
-                        ? "default"
-                        : "outline"
+                      details.highlight || isSelected ? "default" : "outline"
                     }
                     className="w-full font-semibold rounded-lg"
                     size="lg"
@@ -359,19 +325,15 @@ export function FourPlanCards({
                 customer reviews — no payment required.
               </p>
               <p>
-                <strong className="text-foreground">Basic</strong> adds the
+                <strong className="text-foreground">Spark</strong> adds the
                 NFC/QR Review Stand, direct enquiries, replying to reviews and
                 unlimited job posts.
               </p>
               <p>
-                <strong className="text-foreground">Pro</strong> adds a search
-                boost, review insights, 7-day featured jobs, a public roadmap
-                page and 20% off ad spots.
-              </p>
-              <p>
-                <strong className="text-foreground">Premium</strong> adds an
-                included Featured Business spot, launch & audit credits, 50% off
-                Business For Sale listings, up to 3 branches and 3 staff logins.
+                <strong className="text-foreground">Blaze</strong> includes
+                everything with no limits: featured business spot, search boost,
+                review insights, launch & audit credits, 50% off sale listings,
+                unlimited staff, photos, widgets, domains and showcases.
               </p>
             </AccordionContent>
           </AccordionItem>
@@ -387,8 +349,8 @@ export function FourPlanCards({
               </p>
               <p>
                 Founding members keep the locked Rs 250/month price for life on
-                Basic. Upgrading to Pro or Premium charges the normal price for
-                that tier while keeping the Founding badge.
+                Spark. Upgrading to Blaze charges the normal price for that tier
+                while keeping the Founding badge.
               </p>
               <p>
                 Manage your plan anytime from{" "}
@@ -403,7 +365,7 @@ export function FourPlanCards({
             </AccordionTrigger>
             <AccordionContent className="text-xs text-muted-foreground space-y-2">
               <p>
-                The first {foundingSpots} businesses that pay for Basic become
+                The first {foundingSpots} businesses that pay for Spark become
                 Founding members: a locked price of Rs 250/month (Rs 2,500/year)
                 for life, plus the Founding badge.
               </p>
@@ -414,8 +376,8 @@ export function FourPlanCards({
                 </p>
               ) : (
                 <p>
-                  All founding spots have been claimed. Pro is the recommended
-                  next step.
+                  All founding spots have been claimed. Blaze is the
+                  recommended next step.
                 </p>
               )}
             </AccordionContent>
