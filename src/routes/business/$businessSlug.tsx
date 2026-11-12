@@ -3,15 +3,19 @@ import BusinessProfile from "@/pages/BusinessProfile";
 import { getBusinessBySlug } from "@/lib/directory.functions";
 
 export const Route = createFileRoute("/business/$businessSlug")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    review: search.review ? 1 : undefined,
-    src: typeof search.src === "string" ? search.src : undefined,
-    preview:
+  validateSearch: (search: Record<string, unknown>) => {
+    const isPrev =
       search.preview === "true" ||
       search.preview === true ||
-      search.preview === "1",
-  }),
-  loaderDeps: ({ search }) => ({ preview: search.preview }),
+      search.preview === "1" ||
+      search.preview === 1;
+    return {
+      review: search.review ? 1 : undefined,
+      src: typeof search.src === "string" ? search.src : undefined,
+      preview: isPrev ? (true as const) : undefined,
+    };
+  },
+  loaderDeps: ({ search }) => ({ preview: !!search.preview }),
   loader: async ({ context, params, deps }) => {
     const data = await context.queryClient.ensureQueryData({
       queryKey: ["business", params.businessSlug, deps.preview],

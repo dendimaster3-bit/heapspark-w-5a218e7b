@@ -187,6 +187,24 @@ export async function fetchBusinessBySlug(
   slug: string,
   allowPending: boolean = false,
 ): Promise<BusinessRow | null> {
+  // If preview/pending is allowed, use the admin client so pending/under-review businesses can be loaded
+  if (allowPending) {
+    try {
+      const { supabaseAdmin } =
+        await import("@/integrations/supabase/client.server");
+      const { data, error } = await supabaseAdmin
+        .from("businesses")
+        .select(BUSINESS_SELECT)
+        .eq("slug", slug)
+        .maybeSingle();
+      if (!error && data) {
+        return data as unknown as BusinessRow;
+      }
+    } catch (e) {
+      console.error("[directory] fetchBusinessBySlug admin preview error", e);
+    }
+  }
+
   const supabase = makePublishableClient();
   let query = supabase
     .from("businesses")
