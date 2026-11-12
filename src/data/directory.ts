@@ -98,6 +98,11 @@ export interface Business {
   foundingPartnerCategory?: string; // category slug claimed by a Founding Partner (one per category)
   rating?: number; // only if real data exists
   reviewCount?: number;
+  isFounding?: boolean;
+  isFeatured?: boolean;
+  claimed?: boolean;
+  createdAt?: string;
+  source?: "nfc" | "qr" | "organic";
 }
 
 /* ── Founding Membership Control ─────────────────────────── */
