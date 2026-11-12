@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import BusinessProfile from "@/pages/BusinessProfile";
 import { getBusinessBySlug } from "@/lib/directory.functions";
 
@@ -27,5 +27,14 @@ export const Route = createFileRoute("/business/$businessSlug")({
     });
     if (!data) throw notFound();
   },
-  component: BusinessProfile,
+  component: BusinessSlugLayout,
 });
+
+function BusinessSlugLayout() {
+  const match = Route.useMatch();
+  // If a child route like /roadmap is active, render Outlet
+  if (match.pathname.endsWith("/roadmap")) {
+    return <Outlet />;
+  }
+  return <BusinessProfile />;
+}

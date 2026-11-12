@@ -12,17 +12,21 @@ import {
   updateFeedbackStatus,
   addOwnerFeedbackComment,
   fetchMyFeedback,
-  fetchRoadmap,
-  toggleVote,
-  addRoadmapComment,
   fetchWidgetEmbedStatus,
   type WidgetSettingsRow,
   type FeedbackBoardItem,
   type MyFeedbackItem,
-  type RoadmapItem,
   type WidgetConfigUpdate,
   type WidgetEmbedStatus,
 } from "./widget-owner.server";
+import {
+  fetchRoadmap,
+  toggleVote,
+  addRoadmapComment,
+  createRoadmapFeature,
+  setRoadmapItemStatus,
+  type RoadmapItem,
+} from "./roadmap.server";
 import { submitFeedbackByBusinessId } from "./widget-public.server";
 
 export type {
@@ -120,7 +124,9 @@ export const getMyFeedback = createServerFn({ method: "GET" })
   .handler(async ({ context }) => fetchMyFeedback(context.userId));
 
 // ── Public roadmap ──────────────────────────────────────────────────────────
-const roadmapSchema = z.object({ business_id: z.string().uuid() });
+const roadmapSchema = z.object({
+  business_id: z.string().min(1).max(200),
+});
 
 export const getRoadmap = createServerFn({ method: "GET" })
   .validator((d) => roadmapSchema.parse(d))
@@ -156,6 +162,39 @@ export const postRoadmapComment = createServerFn({ method: "POST" })
       data.body,
       data.author_name,
     ),
+  );
+
+// ── Roadmap owner actions (add feature, set status) ─────────────────────────
+const addFeatureSchema = z.object({
+  business_id: z.string().min(1).max(200),
+  title: z.string().min(2).max(150),
+  body: z.string().max(2000).optional(),
+  status: z.enum(["planned", "in_progress", "done"]).default("planned"),
+});
+
+export const addRoadmapFeature = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => addFeatureSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    createRoadmapFeature(
+      context.userId,
+      data.business_id,
+      data.title,
+      data.body,
+      data.status,
+    ),
+  );
+
+const setStatusSchema = z.object({
+  feedback_id: z.string().uuid(),
+  status: z.enum(["planned", "in_progress", "done"]),
+});
+
+export const updateRoadmapItemStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => setStatusSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    setRoadmapItemStatus(context.userId, data.feedback_id, data.status),
   );
 
 // ── Public key lookup for inline widget on profile pages ─────────────────────
