@@ -198,6 +198,7 @@ const inlineFeedbackSchema = z.object({
   body: z.string().max(5000).optional(),
   page_url: z.string().max(500).optional(),
   email: z.string().email().optional(),
+  author_name: z.string().max(120).optional(),
 });
 
 export const submitInlineFeedback = createServerFn({ method: "POST" })

@@ -195,15 +195,40 @@ export function FeedbackBoardDashboard() {
                             {item.body}
                           </p>
                         )}
-                        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-border/40">
                           <span className="inline-flex items-center gap-0.5">
                             <ChevronUp className="w-3 h-3" /> {item.vote_count}
                           </span>
                           <span>·</span>
-                          <span>
-                            {item.author_name || item.email || "Guest"}
+                          <span className="font-medium text-foreground/90">
+                            {item.author_name ||
+                              (item.email ? item.email.split("@")[0] : "Guest")}
                           </span>
+                          {item.email && (
+                            <span className="text-muted-foreground text-[10px] truncate max-w-[150px]">
+                              ({item.email})
+                            </span>
+                          )}
                         </div>
+
+                        {/* Existing replies */}
+                        {item.comments && item.comments.length > 0 && (
+                          <div className="space-y-1.5 pt-2 border-t border-border/40">
+                            {item.comments.map((c) => (
+                              <div
+                                key={c.id}
+                                className="text-[11px] bg-muted/50 rounded-md p-2 space-y-0.5 border border-border/30"
+                              >
+                                <span className="font-semibold text-primary">
+                                  {c.author_name || "Owner"}:
+                                </span>{" "}
+                                <span className="text-foreground/90">
+                                  {c.body}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                         {item.comments.length > 0 && (
                           <div className="space-y-1.5 pt-1 border-t">
                             {item.comments.map((c) => (

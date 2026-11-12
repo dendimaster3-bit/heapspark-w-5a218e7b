@@ -224,6 +224,34 @@ export async function fetchOwnerFeedback(
     body: string;
     created_at: string;
   }[];
+
+  const userIds = Array.from(
+    new Set(
+      itemRows
+        .map((i) => i.user_id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0),
+    ),
+  );
+
+  const profMap = new Map<
+    string,
+    { full_name: string | null; phone: string | null }
+  >();
+  if (userIds.length > 0) {
+    const { data: profs } = await db
+      .from("profiles")
+      .select("id, full_name, phone")
+      .in("id", userIds);
+    for (const p of profs ?? []) {
+      const row = p as unknown as {
+        id: string;
+        full_name: string | null;
+        phone: string | null;
+      };
+      profMap.set(row.id, { full_name: row.full_name, phone: row.phone });
+    }
+  }
+
   const byItem = new Map<string, FeedbackBoardItem["comments"]>();
   for (const c of commentRows) {
     const arr = byItem.get(c.feedback_item_id) ?? [];
@@ -237,10 +265,20 @@ export async function fetchOwnerFeedback(
     byItem.set(c.feedback_item_id, arr);
   }
 
-  return itemRows.map((i) => ({
-    ...i,
-    comments: byItem.get(i.id) ?? [],
-  }));
+  return itemRows.map((i) => {
+    const prof = i.user_id ? profMap.get(i.user_id) : undefined;
+    const authorName =
+      prof?.full_name ||
+      i.author_name ||
+      (i.email ? i.email.split("@")[0] : null) ||
+      (i.user_id ? "Registered User" : "Guest");
+    return {
+      ...i,
+      author_name: authorName,
+      author_email: i.email || null,
+      comments: byItem.get(i.id) ?? [],
+    };
+  });
 }
 
 export async function updateFeedbackStatus(

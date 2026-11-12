@@ -69,7 +69,10 @@ export function BusinessFeedbackTabs({
         body: body.trim() || undefined,
         page_url:
           typeof window !== "undefined" ? window.location.href : undefined,
-        email: user ? undefined : email.trim() || undefined,
+        email: user ? (user.email ?? undefined) : email.trim() || undefined,
+        author_name:
+          (user?.user_metadata?.full_name as string | undefined) ||
+          (user?.email ? user.email.split("@")[0] : undefined),
       };
       if (user) {
         return submitAuthedFn({ data: payload });
