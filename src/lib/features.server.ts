@@ -13,7 +13,7 @@ export interface PlanFeatures {
   photo_limit: number | null;
   can_reply: boolean;
   review_stand: boolean;
-  widget_tabs: number;
+  widget_tabs: number | null;
   widget_branding_removable: boolean;
   widget_domains: number | null;
   public_roadmap: boolean;
@@ -40,9 +40,9 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     photo_limit: 3,
     can_reply: false,
     review_stand: false,
-    widget_tabs: 1,
+    widget_tabs: 4,
     widget_branding_removable: false,
-    widget_domains: 0,
+    widget_domains: 1,
     public_roadmap: false,
     jobs: false,
     featured_jobs_days: 0,
@@ -62,7 +62,7 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     photo_limit: 6,
     can_reply: true,
     review_stand: true,
-    widget_tabs: 2,
+    widget_tabs: 4,
     widget_branding_removable: false,
     widget_domains: 1,
     public_roadmap: false,
@@ -84,9 +84,9 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     photo_limit: null,
     can_reply: true,
     review_stand: true,
-    widget_tabs: 4,
+    widget_tabs: null,
     widget_branding_removable: true,
-    widget_domains: 5,
+    widget_domains: null,
     public_roadmap: true,
     jobs: true,
     featured_jobs_days: 14,

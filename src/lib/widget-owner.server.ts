@@ -127,16 +127,20 @@ export async function updateOwnerWidgetSettings(
   }
   if (patch.tabs !== undefined) {
     const ordered = ALL_TABS.filter((t) => patch.tabs!.includes(t));
+    // null = unlimited → keep all; 0 = none (shouldn't happen now); N = first N
     update.tabs =
-      widgetTabsLimit !== null && widgetTabsLimit > 0
-        ? ordered.slice(0, widgetTabsLimit)
-        : [];
+      widgetTabsLimit === null
+        ? ordered
+        : widgetTabsLimit > 0
+          ? ordered.slice(0, widgetTabsLimit)
+          : ordered;
   }
   if (patch.show_branding !== undefined) {
     update.show_branding = brandingRemovable ? patch.show_branding : true;
   }
   if (patch.allowed_domains !== undefined) {
-    const domLim = widgetDomainsLimit ?? 0;
+    // null = unlimited; N = first N
+    const domLim = widgetDomainsLimit ?? Infinity;
     const cleaned = patch.allowed_domains
       .map((d) =>
         d
@@ -144,9 +148,9 @@ export async function updateOwnerWidgetSettings(
           .replace(/\/$/, "")
           .toLowerCase(),
       )
-      .filter(Boolean)
-      .slice(0, Math.max(domLim, 0));
-    update.allowed_domains = cleaned;
+      .filter(Boolean);
+    update.allowed_domains =
+      domLim === Infinity ? cleaned : cleaned.slice(0, domLim);
   }
 
   const db = await adminClient();
