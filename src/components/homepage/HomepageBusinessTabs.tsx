@@ -92,7 +92,11 @@ export function HomepageBusinessTabs({
             {displayList.length > 0 ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {displayList.map((b) => (
-                  <BusinessCard key={b.slug} business={b} />
+                  <BusinessCard
+                    key={b.slug}
+                    business={b}
+                    badge={tab === "featured" ? "Featured" : "New"}
+                  />
                 ))}
               </div>
             ) : (

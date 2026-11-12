@@ -13,7 +13,13 @@ import {
   buildTelUrl,
 } from "@/data/directory";
 
-export function BusinessCard({ business }: { business: Business }) {
+export function BusinessCard({
+  business,
+  badge,
+}: {
+  business: Business;
+  badge?: string;
+}) {
   const category = getCategory(business.category);
   const district = getDistrict(business.district);
   const locName = localityName(business.district, business.locality);
@@ -23,13 +29,23 @@ export function BusinessCard({ business }: { business: Business }) {
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
       {business.cover && (
-        <div className="aspect-[16/9] bg-muted overflow-hidden">
+        <div className="aspect-[16/9] bg-muted overflow-hidden relative">
           <img
             src={business.cover}
             alt={`${business.name} cover`}
             className="w-full h-full object-cover"
             loading="lazy"
           />
+          {badge && (
+            <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-md shadow">
+              {badge}
+            </span>
+          )}
+        </div>
+      )}
+      {badge && !business.cover && (
+        <div className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1">
+          {badge}
         </div>
       )}
       <CardContent className="p-5 flex flex-col flex-1 gap-3">
