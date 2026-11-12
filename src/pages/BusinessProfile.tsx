@@ -397,14 +397,6 @@ export default function BusinessProfile() {
             reviewSource={reviewSource}
           />
 
-          {/* Feedback tabs: report issue, request feature, share feedback, leave review */}
-          <BusinessFeedbackTabs
-            businessId={row!.id}
-            businessName={business.name}
-            businessSlug={business.slug}
-            user={user}
-          />
-
           {business.promoOffer && (
             <section className="bg-primary/10 border border-primary/20 rounded-xl p-5">
               <h2 className="font-semibold mb-1">Special Offer</h2>
@@ -581,6 +573,14 @@ export default function BusinessProfile() {
               </CardContent>
             </Card>
           )}
+
+          {/* Feedback tabs: report issue, request feature, share feedback, leave review */}
+          <BusinessFeedbackTabs
+            businessId={row!.id}
+            businessName={business.name}
+            businessSlug={business.slug}
+            user={user}
+          />
 
           <div className="text-center text-sm text-muted-foreground py-2">
             <p className="font-medium text-foreground mb-1">
