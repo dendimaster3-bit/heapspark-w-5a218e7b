@@ -1738,8 +1738,10 @@ export type Database = {
           accent: string | null
           allowed_domains: string[]
           business_id: string
+          button_style: string
           created_at: string
           enabled: boolean
+          icon: string
           id: string
           label: string
           position: string
@@ -1752,8 +1754,10 @@ export type Database = {
           accent?: string | null
           allowed_domains?: string[]
           business_id: string
+          button_style?: string
           created_at?: string
           enabled?: boolean
+          icon?: string
           id?: string
           label?: string
           position?: string
@@ -1766,8 +1770,10 @@ export type Database = {
           accent?: string | null
           allowed_domains?: string[]
           business_id?: string
+          button_style?: string
           created_at?: string
           enabled?: boolean
+          icon?: string
           id?: string
           label?: string
           position?: string

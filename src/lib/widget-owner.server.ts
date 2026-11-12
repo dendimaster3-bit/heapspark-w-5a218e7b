@@ -30,6 +30,8 @@ export interface WidgetSettingsRow {
   position: string;
   accent: string | null;
   label: string;
+  button_style: string;
+  icon: string;
   tabs: WidgetTab[];
   show_branding: boolean;
   allowed_domains: string[];
@@ -38,7 +40,7 @@ export interface WidgetSettingsRow {
 }
 
 const SETTINGS_SELECT =
-  "id, business_id, public_key, enabled, position, accent, label, tabs, show_branding, allowed_domains, created_at, updated_at";
+  "id, business_id, public_key, enabled, position, accent, label, button_style, icon, tabs, show_branding, allowed_domains, created_at, updated_at";
 
 async function verifyOwnership(
   ownerId: string,
@@ -74,6 +76,8 @@ export interface WidgetConfigUpdate {
   position?: string;
   accent?: string | null;
   label?: string;
+  button_style?: string;
+  icon?: string;
   tabs?: WidgetTab[];
   show_branding?: boolean;
   allowed_domains?: string[];
@@ -99,6 +103,8 @@ export async function updateOwnerWidgetSettings(
     position?: string;
     accent?: string | null;
     label?: string;
+    button_style?: string;
+    icon?: string;
     tabs?: WidgetTab[];
     show_branding?: boolean;
     allowed_domains?: string[];
@@ -109,6 +115,16 @@ export async function updateOwnerWidgetSettings(
   if (patch.position !== undefined) update.position = patch.position;
   if (patch.accent !== undefined) update.accent = patch.accent || null;
   if (patch.label !== undefined) update.label = patch.label.slice(0, 40);
+  if (patch.button_style !== undefined) {
+    update.button_style = ["pill", "round"].includes(patch.button_style)
+      ? patch.button_style
+      : "pill";
+  }
+  if (patch.icon !== undefined) {
+    update.icon = ["chat", "message", "star", "feedback"].includes(patch.icon)
+      ? patch.icon
+      : "chat";
+  }
   if (patch.tabs !== undefined) {
     const ordered = ALL_TABS.filter((t) => patch.tabs!.includes(t));
     update.tabs = widgetTabsLimit > 0 ? ordered.slice(0, widgetTabsLimit) : [];

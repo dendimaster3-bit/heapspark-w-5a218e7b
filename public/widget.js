@@ -68,6 +68,21 @@
     return config && config.accent ? config.accent : "#fc6602";
   }
 
+  function iconSvg() {
+    var ic = config ? config.icon : "chat";
+    var icons = {
+      chat:
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      message:
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="M8 9h8M8 12h5"/></svg>',
+      star:
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      feedback:
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M14 9V5a3 3 0 0 0-6 0v4"/><rect x="2" y="9" width="20" height="12" rx="2"/><path d="M9 13l2 2 4-4"/></svg>',
+    };
+    return icons[ic] || icons.chat;
+  }
+
   function positionStyles() {
     var pos = config ? config.position : "bottom-right";
     var s = {};
@@ -95,19 +110,24 @@
   function renderButton() {
     if (!config || btn) return;
     btn = el("div", "hs-widget-btn");
+    var style = config.button_style || "pill";
     var labelText = (config && config.label) ? config.label : "Feedback";
+    var isRound = style === "round";
     btn.innerHTML =
-      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
-      '<span style="font-family:system-ui,-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;font-weight:600;font-size:14px;letter-spacing:-0.01em;line-height:1;white-space:nowrap;">' +
-      labelText +
-      '</span>';
+      iconSvg() +
+      (isRound
+        ? ""
+        : '<span style="font-family:system-ui,-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;font-weight:600;font-size:14px;letter-spacing:-0.01em;line-height:1;white-space:nowrap;">' +
+          labelText +
+          '</span>');
     var pos = positionStyles();
     cssText(btn, {
       position: "fixed",
       zIndex: "99998",
-      height: "44px",
-      padding: "0 20px",
-      borderRadius: "9999px",
+      height: isRound ? "52px" : "44px",
+      width: isRound ? "52px" : "auto",
+      padding: isRound ? "0" : "0 20px",
+      borderRadius: isRound ? "50%" : "9999px",
       backgroundColor: accentColor(),
       color: "#fff",
       display: "flex",
@@ -115,7 +135,9 @@
       justifyContent: "center",
       gap: "8px",
       cursor: "pointer",
-      boxShadow: "0 4px 16px rgba(0,0,0,0.22), 0 1px 3px rgba(0,0,0,0.12)",
+      boxShadow: isRound
+        ? "0 4px 14px rgba(0,0,0,0.25)"
+        : "0 4px 16px rgba(0,0,0,0.22), 0 1px 3px rgba(0,0,0,0.12)",
       border: "none",
       bottom: pos.bottom || "",
       top: pos.top || "",
@@ -126,12 +148,18 @@
       webkitUserSelect: "none",
     });
     btn.onmouseenter = function () {
-      btn.style.transform = "translateY(-2px) scale(1.02)";
-      btn.style.boxShadow = "0 8px 22px rgba(0,0,0,0.28)";
+      btn.style.transform = isRound
+        ? "scale(1.08)"
+        : "translateY(-2px) scale(1.02)";
+      btn.style.boxShadow = isRound
+        ? "0 8px 22px rgba(0,0,0,0.3)"
+        : "0 8px 22px rgba(0,0,0,0.28)";
     };
     btn.onmouseleave = function () {
-      btn.style.transform = "translateY(0) scale(1)";
-      btn.style.boxShadow = "0 4px 16px rgba(0,0,0,0.22), 0 1px 3px rgba(0,0,0,0.12)";
+      btn.style.transform = isRound ? "scale(1)" : "translateY(0) scale(1)";
+      btn.style.boxShadow = isRound
+        ? "0 4px 14px rgba(0,0,0,0.25)"
+        : "0 4px 16px rgba(0,0,0,0.22), 0 1px 3px rgba(0,0,0,0.12)";
     };
     btn.onclick = togglePanel;
     document.body.appendChild(btn);

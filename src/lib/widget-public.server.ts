@@ -41,6 +41,8 @@ export interface WidgetConfigPublic {
   position: string;
   accent: string | null;
   label: string;
+  button_style: string;
+  icon: string;
   tabs: WidgetTab[];
   show_branding: boolean;
   allowed_domains: string[];
@@ -73,7 +75,7 @@ export async function fetchWidgetConfig(
   const { data: ws } = await supabase
     .from("widget_settings")
     .select(
-      "id, business_id, public_key, enabled, position, accent, label, tabs, show_branding, allowed_domains",
+      "id, business_id, public_key, enabled, position, accent, label, button_style, icon, tabs, show_branding, allowed_domains",
     )
     .eq("public_key", publicKey)
     .maybeSingle();
@@ -86,6 +88,8 @@ export async function fetchWidgetConfig(
     position: string;
     accent: string | null;
     label: string;
+    button_style: string;
+    icon: string;
     tabs: WidgetTab[];
     show_branding: boolean;
     allowed_domains: string[];
@@ -132,6 +136,8 @@ export async function fetchWidgetConfig(
     position: wsRow.position,
     accent: wsRow.accent,
     label: wsRow.label,
+    button_style: wsRow.button_style || "pill",
+    icon: wsRow.icon || "chat",
     tabs: clampedTabs,
     show_branding: brandingRemovable ? wsRow.show_branding : true,
     allowed_domains: clampedDomains,

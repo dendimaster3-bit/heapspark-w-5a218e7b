@@ -48,6 +48,8 @@ const updateWidgetSchema = z.object({
     .optional(),
   accent: z.string().nullable().optional(),
   label: z.string().max(40).optional(),
+  button_style: z.enum(["pill", "round"]).optional(),
+  icon: z.enum(["chat", "message", "star", "feedback"]).optional(),
   tabs: z
     .array(
       z.enum([
