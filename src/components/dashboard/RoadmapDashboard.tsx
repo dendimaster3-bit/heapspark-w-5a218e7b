@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getMyBusinesses } from "@/lib/businesses.functions";
+import { getMyBusinesses } from "@/lib/directory.functions";
 import {
   getRoadmap,
   addRoadmapFeature,
@@ -454,10 +454,10 @@ export function RoadmapDashboard() {
         open={isAddOpen}
         onOpenChange={(open) => setIsAddOpen(open)}
         businessName={activeBusiness?.name || "Business"}
-        onSubmit={async (values) => {
-          await addMutation.mutateAsync(values);
+        isPending={addMutation.isPending}
+        onSubmit={(values) => {
+          addMutation.mutate(values);
         }}
-        isSubmitting={addMutation.isPending}
       />
     </div>
   );
