@@ -194,9 +194,8 @@ export function WidgetDashboard() {
                 </Label>
                 <Input
                   id="label"
-                  value={settings.label}
+                  defaultValue={settings.label || "Feedback"}
                   maxLength={40}
-                  onChange={(e) => {}}
                   className="mt-1"
                   placeholder="Feedback"
                 />
@@ -343,21 +342,23 @@ export function WidgetDashboard() {
                     <p>Your website content…</p>
                   </div>
                   <div
-                    className="absolute bottom-4 right-4 w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg"
+                    className="absolute bottom-4 right-4 h-11 px-5 rounded-full flex items-center justify-center gap-2 text-white shadow-lg font-semibold text-sm select-none"
                     style={{ backgroundColor: settings.accent || "#fc6602" }}
                   >
                     <svg
-                      width="20"
-                      height="20"
+                      width="18"
+                      height="18"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2"
+                      strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      className="shrink-0"
                     >
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
+                    <span>{settings.label || "Feedback"}</span>
                   </div>
                 </div>
                 <Button
