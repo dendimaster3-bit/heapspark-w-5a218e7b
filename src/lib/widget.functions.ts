@@ -105,9 +105,8 @@ export const postOwnerFeedbackComment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => commentSchema.parse(d))
   .handler(async ({ context, data }) => {
-    const { addOwnerFeedbackCommentAndNotify } = await import(
-      "./feedback-reply-notify.server"
-    );
+    const { addOwnerFeedbackCommentAndNotify } =
+      await import("./feedback-reply-notify.server");
     return addOwnerFeedbackCommentAndNotify(
       context.userId,
       data.feedback_id,

@@ -8,9 +8,8 @@ export async function addOwnerFeedbackCommentAndNotify(
   feedbackId: string,
   body: string,
 ): Promise<{ ok: boolean }> {
-  const { supabaseAdmin } = await import(
-    "@/integrations/supabase/client.server"
-  );
+  const { supabaseAdmin } =
+    await import("@/integrations/supabase/client.server");
   // Get feedback item details for notification
   const { data: item } = await supabaseAdmin
     .from("feedback_items")
@@ -33,7 +32,8 @@ export async function addOwnerFeedbackCommentAndNotify(
       .select("name")
       .eq("id", it.business_id)
       .maybeSingle();
-    const busName = (bus as unknown as { name: string } | null)?.name ?? "The business";
+    const busName =
+      (bus as unknown as { name: string } | null)?.name ?? "The business";
 
     void notifyFeedbackAuthorOnReply({
       userId: it.user_id,
@@ -70,9 +70,8 @@ export async function notifyFeedbackAuthorOnReply(opts: {
   // 2. If guest user with email, send via CRM tag hs-feedback-reply
   if (opts.email) {
     try {
-      const { supabaseAdmin } = await import(
-        "@/integrations/supabase/client.server"
-      );
+      const { supabaseAdmin } =
+        await import("@/integrations/supabase/client.server");
       const { data: settings } = await supabaseAdmin
         .from("settings")
         .select("email_notifications_enabled")
@@ -133,4 +132,3 @@ export async function notifyFeedbackAuthorOnReply(opts: {
     }
   }
 }
-

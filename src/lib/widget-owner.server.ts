@@ -178,6 +178,7 @@ export interface FeedbackBoardItem {
   user_id: string | null;
   email: string | null;
   author_name: string | null;
+  author_email?: string | null;
   status: string;
   vote_count: number;
   created_at: string;

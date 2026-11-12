@@ -221,7 +221,7 @@ export function FeedbackBoardDashboard() {
                         setCommentText("");
                       }}
                     >
-                      <CardContent className="p-3 space-y-2">
+                      <CardContent className="p-3.5 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <Badge variant="outline" className="text-[10px]">
                             {TYPE_LABELS[item.type] || item.type}
@@ -241,21 +241,21 @@ export function FeedbackBoardDashboard() {
                             <ChevronUp className="w-3 h-3" /> {item.vote_count}
                           </span>
                           <span>·</span>
-                          <span className="font-medium text-foreground/90">
+                          <span className="font-medium text-foreground">
                             {item.author_name ||
                               (item.email ? item.email.split("@")[0] : "Guest")}
                           </span>
                         </div>
 
-                        {/* Summary of reply count or click hint */}
+                        {/* Customer Email & Reply CTA button */}
                         <div className="flex items-center justify-between pt-1 border-t border-border/30 text-[11px]">
-                          <span className="text-muted-foreground">
-                            {item.comments && item.comments.length > 0
-                              ? `${item.comments.length} ${item.comments.length === 1 ? "reply" : "replies"}`
-                              : "No replies yet"}
+                          <span className="text-muted-foreground truncate max-w-[140px]">
+                            {item.email || "Guest"}
                           </span>
-                          <span className="text-primary font-medium hover:underline">
-                            View details & reply →
+                          <span className="text-primary font-medium hover:underline inline-flex items-center gap-1">
+                            {item.comments && item.comments.length > 0
+                              ? `${item.comments.length} replies · View`
+                              : "Reply →"}
                           </span>
                         </div>
                       </CardContent>
@@ -293,12 +293,12 @@ export function FeedbackBoardDashboard() {
                     </span>
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        COLUMNS.find((c) => c.key === activeItem.status)?.color ||
-                        ""
+                        COLUMNS.find((c) => c.key === activeItem.status)
+                          ?.color || ""
                       }`}
                     >
-                      {COLUMNS.find((c) => c.key === activeItem.status)?.label ||
-                        activeItem.status}
+                      {COLUMNS.find((c) => c.key === activeItem.status)
+                        ?.label || activeItem.status}
                     </span>
                   </div>
                 </div>
@@ -394,12 +394,15 @@ export function FeedbackBoardDashboard() {
                             {c.author_name || "Business"}
                           </span>
                           <span className="text-muted-foreground">
-                            {new Date(c.created_at).toLocaleDateString("en-GB", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {new Date(c.created_at).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              },
+                            )}
                           </span>
                         </div>
                         <p className="text-foreground whitespace-pre-line text-sm">
@@ -410,7 +413,8 @@ export function FeedbackBoardDashboard() {
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground italic">
-                    No replies sent yet. Use the form below to message the customer.
+                    No replies sent yet. Use the form below to message the
+                    customer.
                   </p>
                 )}
 
@@ -425,12 +429,15 @@ export function FeedbackBoardDashboard() {
                   />
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] text-muted-foreground">
-                      Replies trigger in-app & email notification to the customer.
+                      Replies trigger in-app & email notification to the
+                      customer.
                     </span>
                     <Button
                       size="sm"
                       className="gap-1.5"
-                      disabled={commentMutation.isPending || !commentText.trim()}
+                      disabled={
+                        commentMutation.isPending || !commentText.trim()
+                      }
                       onClick={() =>
                         commentMutation.mutate({
                           id: activeItem.id,
