@@ -78,7 +78,9 @@ export async function fetchRoadmap(
 
   const { data: items } = await supabase
     .from("feedback_items")
-    .select("id, title, body, type, status, vote_count, target_date, created_at")
+    .select(
+      "id, title, body, type, status, vote_count, target_date, created_at",
+    )
     .eq("business_id", businessId)
     .eq("type", "roadmap_feature")
     .in("status", ["planned", "in_progress", "done"])
@@ -307,7 +309,11 @@ export async function setRoadmapItemStatus(
     );
   }
 
-  const patch: Record<string, unknown> = {
+  const patch: {
+    status: string;
+    updated_at: string;
+    target_date?: string | null;
+  } = {
     status,
     updated_at: new Date().toISOString(),
   };
@@ -315,10 +321,7 @@ export async function setRoadmapItemStatus(
     patch.target_date = targetDate ? targetDate.trim() : null;
   }
 
-  await db
-    .from("feedback_items")
-    .update(patch)
-    .eq("id", feedbackId);
+  await db.from("feedback_items").update(patch).eq("id", feedbackId);
 
   return { ok: true };
 }
