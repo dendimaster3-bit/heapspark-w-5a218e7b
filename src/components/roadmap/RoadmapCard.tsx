@@ -102,6 +102,12 @@ export function RoadmapCard({
                 {meta.badgeText}
               </span>
 
+              {item.target_date && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  Target: {item.target_date}
+                </span>
+              )}
+
               <span className="text-[11px] text-muted-foreground">
                 Added{" "}
                 {new Date(item.created_at).toLocaleDateString("en-US", {

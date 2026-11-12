@@ -171,6 +171,7 @@ const addFeatureSchema = z.object({
   title: z.string().min(2).max(150),
   body: z.string().max(2000).optional(),
   status: z.enum(["planned", "in_progress", "done"]).default("planned"),
+  target_date: z.string().max(60).optional(),
 });
 
 export const addRoadmapFeature = createServerFn({ method: "POST" })
@@ -183,19 +184,26 @@ export const addRoadmapFeature = createServerFn({ method: "POST" })
       data.title,
       data.body,
       data.status,
+      data.target_date,
     ),
   );
 
 const setStatusSchema = z.object({
   feedback_id: z.string().uuid(),
   status: z.enum(["planned", "in_progress", "done"]),
+  target_date: z.string().max(60).optional().nullable(),
 });
 
 export const updateRoadmapItemStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => setStatusSchema.parse(d))
   .handler(async ({ context, data }) =>
-    setRoadmapItemStatus(context.userId, data.feedback_id, data.status),
+    setRoadmapItemStatus(
+      context.userId,
+      data.feedback_id,
+      data.status,
+      data.target_date,
+    ),
   );
 
 const deleteFeatureSchema = z.object({

@@ -80,6 +80,7 @@ export function RoadmapDashboard() {
       title: string;
       body?: string;
       status: "planned" | "in_progress" | "done";
+      target_date?: string;
     }) => {
       if (!currentBusinessId) throw new Error("No business selected");
       return addFeatureFn({
@@ -88,6 +89,7 @@ export function RoadmapDashboard() {
           title: values.title,
           body: values.body,
           status: values.status,
+          target_date: values.target_date,
         },
       });
     },
@@ -364,6 +366,11 @@ export function RoadmapDashboard() {
                           />
                           {meta.badgeText}
                         </span>
+                        {item.target_date && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                            Target: {item.target_date}
+                          </span>
+                        )}
                         <span className="text-[11px] text-muted-foreground">
                           Added{" "}
                           {new Date(item.created_at).toLocaleDateString(

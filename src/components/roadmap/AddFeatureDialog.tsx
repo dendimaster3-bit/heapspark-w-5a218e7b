@@ -28,6 +28,7 @@ export interface AddFeatureDialogProps {
     title: string;
     body?: string;
     status: "planned" | "in_progress" | "done";
+    target_date?: string;
   }) => void;
 }
 
@@ -43,6 +44,7 @@ export function AddFeatureDialog({
   const [status, setStatus] = useState<"planned" | "in_progress" | "done">(
     "planned",
   );
+  const [targetDate, setTargetDate] = useState("");
 
   const handleSubmit = () => {
     if (!title.trim()) return;
@@ -50,10 +52,12 @@ export function AddFeatureDialog({
       title: title.trim(),
       body: body.trim() || undefined,
       status,
+      target_date: targetDate.trim() || undefined,
     });
     setTitle("");
     setBody("");
     setStatus("planned");
+    setTargetDate("");
   };
 
   return (
@@ -93,6 +97,21 @@ export function AddFeatureDialog({
               onChange={(e) => setBody(e.target.value)}
               className="text-sm"
             />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold mb-1 block">
+              Target Release / Quarter (optional)
+            </label>
+            <Input
+              placeholder="e.g. Q1 2027, Q2 2027, April 2027"
+              value={targetDate}
+              onChange={(e) => setTargetDate(e.target.value)}
+              className="text-sm"
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Give your users an expected timeframe or quarter.
+            </p>
           </div>
 
           <div>

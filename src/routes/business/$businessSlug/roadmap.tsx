@@ -85,6 +85,7 @@ function RoadmapPage() {
       title: string;
       body?: string;
       status: "planned" | "in_progress" | "done";
+      target_date?: string;
     }) =>
       addFeatureFn({
         data: {
@@ -92,6 +93,7 @@ function RoadmapPage() {
           title: payload.title,
           body: payload.body,
           status: payload.status,
+          target_date: payload.target_date,
         },
       }),
     onSuccess: () => {

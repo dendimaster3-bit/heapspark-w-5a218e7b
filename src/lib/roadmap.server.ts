@@ -8,6 +8,7 @@ export interface RoadmapItem {
   type: string;
   status: "planned" | "in_progress" | "done" | string;
   vote_count: number;
+  target_date?: string | null;
   created_at: string;
   comments: {
     id: string;
@@ -77,7 +78,7 @@ export async function fetchRoadmap(
 
   const { data: items } = await supabase
     .from("feedback_items")
-    .select("id, title, body, type, status, vote_count, created_at")
+    .select("id, title, body, type, status, vote_count, target_date, created_at")
     .eq("business_id", businessId)
     .eq("type", "roadmap_feature")
     .in("status", ["planned", "in_progress", "done"])
@@ -232,6 +233,7 @@ export async function createRoadmapFeature(
   title: string,
   body?: string,
   status: "planned" | "in_progress" | "done" = "planned",
+  targetDate?: string,
 ): Promise<{ ok: boolean; id: string }> {
   const supabase = makePublishableClient();
   const isUuid =
@@ -264,6 +266,7 @@ export async function createRoadmapFeature(
       title: title.trim(),
       body: body?.trim() || null,
       status: status,
+      target_date: targetDate?.trim() || null,
       vote_count: 0,
     })
     .select("id")
@@ -280,6 +283,7 @@ export async function setRoadmapItemStatus(
   userId: string,
   feedbackId: string,
   status: "planned" | "in_progress" | "done",
+  targetDate?: string | null,
 ): Promise<{ ok: boolean }> {
   const db = await adminClient();
   const { data: item } = await db
@@ -303,9 +307,17 @@ export async function setRoadmapItemStatus(
     );
   }
 
+  const patch: Record<string, unknown> = {
+    status,
+    updated_at: new Date().toISOString(),
+  };
+  if (targetDate !== undefined) {
+    patch.target_date = targetDate ? targetDate.trim() : null;
+  }
+
   await db
     .from("feedback_items")
-    .update({ status, updated_at: new Date().toISOString() })
+    .update(patch)
     .eq("id", feedbackId);
 
   return { ok: true };

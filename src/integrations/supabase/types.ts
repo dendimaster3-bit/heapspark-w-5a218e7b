@@ -573,6 +573,7 @@ export type Database = {
           screenshot_url: string | null
           status: string
           submitter_ip: unknown
+          target_date: string | null
           title: string
           type: string
           updated_at: string
@@ -590,6 +591,7 @@ export type Database = {
           screenshot_url?: string | null
           status?: string
           submitter_ip?: unknown
+          target_date?: string | null
           title: string
           type: string
           updated_at?: string
@@ -607,6 +609,7 @@ export type Database = {
           screenshot_url?: string | null
           status?: string
           submitter_ip?: unknown
+          target_date?: string | null
           title?: string
           type?: string
           updated_at?: string
