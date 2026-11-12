@@ -242,8 +242,8 @@ export default function MembershipPlanPicker({
         })}
       </div>
 
-      {/* When Spark is selected, let them choose their hardware */}
-      {selectedPlan === "spark" && (
+      {/* When Spark or Blaze is selected, let them choose their hardware */}
+      {(selectedPlan === "spark" || selectedPlan === "blaze") && (
         <div className="rounded-xl border border-primary/40 bg-card p-4 sm:p-5 mt-4 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
