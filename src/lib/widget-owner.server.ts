@@ -205,6 +205,7 @@ export async function fetchOwnerFeedback(
     .from("feedback_items")
     .select(ITEM_SELECT)
     .eq("business_id", businessId)
+    .neq("type", "roadmap_feature")
     .order("created_at", { ascending: false });
   if (error || !items) return [];
 

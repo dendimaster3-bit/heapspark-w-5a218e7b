@@ -24,6 +24,7 @@ export interface RoadmapCardProps {
     id: string,
     status: "planned" | "in_progress" | "done",
   ) => void;
+  onDeleteFeature?: (id: string) => void;
   onAddComment: (id: string, body: string) => void;
   isCommenting: boolean;
 }
@@ -36,6 +37,7 @@ export function RoadmapCard({
   onVote,
   isVoting,
   onUpdateStatus,
+  onDeleteFeature,
   onAddComment,
   isCommenting,
 }: RoadmapCardProps) {

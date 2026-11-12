@@ -79,6 +79,7 @@ export async function fetchRoadmap(
     .from("feedback_items")
     .select("id, title, body, type, status, vote_count, created_at")
     .eq("business_id", businessId)
+    .eq("type", "roadmap_feature")
     .in("status", ["planned", "in_progress", "done"])
     .order("vote_count", { ascending: false });
 
@@ -259,7 +260,7 @@ export async function createRoadmapFeature(
     .insert({
       business_id: b.id,
       user_id: userId,
-      type: "request_feature",
+      type: "roadmap_feature",
       title: title.trim(),
       body: body?.trim() || null,
       status: status,
@@ -306,6 +307,38 @@ export async function setRoadmapItemStatus(
     .from("feedback_items")
     .update({ status, updated_at: new Date().toISOString() })
     .eq("id", feedbackId);
+
+  return { ok: true };
+}
+
+export async function deleteRoadmapFeature(
+  userId: string,
+  feedbackId: string,
+): Promise<{ ok: boolean }> {
+  const db = await adminClient();
+  const { data: item } = await db
+    .from("feedback_items")
+    .select("id, business_id")
+    .eq("id", feedbackId)
+    .maybeSingle();
+
+  if (!item) throw new Error("Feature not found.");
+  const f = item as unknown as { id: string; business_id: string };
+
+  const { data: bus } = await db
+    .from("businesses")
+    .select("owner_id")
+    .eq("id", f.business_id)
+    .maybeSingle();
+
+  if (!bus || (bus as unknown as { owner_id: string }).owner_id !== userId) {
+    throw new Error("Only the business owner can delete this feature.");
+  }
+
+  // Delete comments & votes first, then the item
+  await db.from("feedback_comments").delete().eq("feedback_item_id", feedbackId);
+  await db.from("feedback_votes").delete().eq("feedback_item_id", feedbackId);
+  await db.from("feedback_items").delete().eq("id", feedbackId);
 
   return { ok: true };
 }

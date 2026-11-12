@@ -18,6 +18,7 @@ import {
   Shield,
   ScrollText,
   Layers,
+  Map,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +53,7 @@ export const BUSINESS_NAV: NavItem[] = [
     to: "/dashboard/feedback-board",
     icon: MessageSquare,
   },
+  { label: "Roadmap", to: "/dashboard/roadmap", icon: Map },
   { label: "Review showcase", to: "/dashboard/review-showcase", icon: Award },
   { label: "Jobs", to: "/dashboard/jobs", icon: Briefcase },
   { label: "For sale listing", to: "/dashboard/for-sale", icon: ShoppingBag },

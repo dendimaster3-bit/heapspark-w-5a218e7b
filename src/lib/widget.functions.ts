@@ -25,6 +25,7 @@ import {
   addRoadmapComment,
   createRoadmapFeature,
   setRoadmapItemStatus,
+  deleteRoadmapFeature,
   type RoadmapItem,
 } from "./roadmap.server";
 import { submitFeedbackByBusinessId } from "./widget-public.server";
@@ -195,6 +196,17 @@ export const updateRoadmapItemStatus = createServerFn({ method: "POST" })
   .validator((d) => setStatusSchema.parse(d))
   .handler(async ({ context, data }) =>
     setRoadmapItemStatus(context.userId, data.feedback_id, data.status),
+  );
+
+const deleteFeatureSchema = z.object({
+  feedback_id: z.string().uuid(),
+});
+
+export const removeRoadmapFeature = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => deleteFeatureSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    deleteRoadmapFeature(context.userId, data.feedback_id),
   );
 
 // ── Public key lookup for inline widget on profile pages ─────────────────────
