@@ -1,4 +1,9 @@
-import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  notFound,
+  Outlet,
+  useRouterState,
+} from "@tanstack/react-router";
 import BusinessProfile from "@/pages/BusinessProfile";
 import { getBusinessBySlug } from "@/lib/directory.functions";
 
@@ -31,9 +36,12 @@ export const Route = createFileRoute("/business/$businessSlug")({
 });
 
 function BusinessSlugLayout() {
-  const match = Route.useMatch();
-  // If a child route like /roadmap is active, render Outlet
-  if (match.pathname.endsWith("/roadmap")) {
+  // Use the actual browser location pathname — Route.useMatch().pathname
+  // returns the parent route's own resolved path (e.g. /business/my-slug),
+  // NOT the full URL, so it never ends with "/roadmap" and the child never
+  // rendered. useRouterState gives us the real current URL.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (pathname.endsWith("/roadmap")) {
     return <Outlet />;
   }
   return <BusinessProfile />;
