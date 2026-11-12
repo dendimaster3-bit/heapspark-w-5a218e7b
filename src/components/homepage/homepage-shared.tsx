@@ -42,7 +42,7 @@ export const HOMEPAGE_FAQS = [
   {
     question: "How much does it cost to list my business?",
     answer:
-      "There's a free listing, plus Basic (Rs 250/mo), Pro (Rs 750/mo) and Premium (Rs 1,500/mo). The first 100 Basic members lock Rs 250/mo for life as Founding members.",
+      "There's a free listing, plus Spark (Rs 250/mo) and Blaze (Rs 1,500/mo). Spark includes the NFC/QR Review Stand; Blaze includes every feature with no limits.",
   },
   {
     question: "Can owners delete bad reviews?",
@@ -57,6 +57,6 @@ export const HOMEPAGE_FAQS = [
   {
     question: "Can I upgrade or downgrade my plan later?",
     answer:
-      "Yes. Upgrades take effect immediately (prorated). Downgrades apply at your next renewal. Founding members keep the locked price for life.",
+      "Yes. Upgrades take effect immediately (prorated). Downgrades apply at your next renewal.",
   },
 ];

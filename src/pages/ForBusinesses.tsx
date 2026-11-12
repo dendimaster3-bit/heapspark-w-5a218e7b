@@ -25,11 +25,7 @@ import MembershipPlanPicker, {
 import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
 import { DISTRICTS, localityName, getDistrict } from "@/data/directory";
-import {
-  useCategories,
-  useSettings,
-  useFoundingCount,
-} from "@/hooks/use-directory-data";
+import { useCategories, useSettings } from "@/hooks/use-directory-data";
 import {
   PricingSection,
   BenefitsSection,
@@ -65,7 +61,7 @@ export default function ForBusinesses() {
   const [locality, setLocality] = useState("");
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
-  const [plan, setPlan] = useState("basic-monthly");
+  const [plan, setPlan] = useState("spark-monthly");
   const [hardwareChoice, setHardwareChoice] = useState<
     "plate-orange" | "plate-black" | "stand"
   >("plate-orange");
@@ -75,12 +71,8 @@ export default function ForBusinesses() {
 
   const { data: categoriesData } = useCategories();
   const { data: settings } = useSettings();
-  const { data: foundingCount = 0 } = useFoundingCount();
 
   const CATEGORIES = categoriesData ?? [];
-  const foundingSpots = settings?.founding_spots ?? 100;
-  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
-  const foundingAvailable = slotsLeft > 0;
   const activeDistrict = DISTRICTS.find((d) => d.slug === district);
 
   const createFn = useServerFn(createBusiness);

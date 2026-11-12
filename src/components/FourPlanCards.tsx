@@ -3,6 +3,8 @@
  * Styled with dark card, border, top badge, big orange price,
  * bullet features with icons, and a primary CTA button.
  * Reads prices from settings; features from plan_features settings.
+ * When a signed-in user already owns a Free-listed business, Free shows
+ * "Current plan" and the paid cards show "Upgrade".
  */
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -29,9 +31,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { getSettings } from "@/lib/directory.functions";
+import { getSettings, getMyBusinesses } from "@/lib/directory.functions";
 import { getPlanFeatures, type PlanFeatures } from "@/lib/features.functions";
-import { useFoundingCount } from "@/hooks/use-directory-data";
+import { useAuthSession } from "@/hooks/use-auth-session";
 
 interface FourPlanCardsProps {
   onChoose?: (plan: string) => void;
@@ -48,7 +50,8 @@ export function FourPlanCards({
 }: FourPlanCardsProps) {
   const fetchSettings = useServerFn(getSettings);
   const fetchFeatures = useServerFn(getPlanFeatures);
-  const { data: foundingCount = 0 } = useFoundingCount();
+  const fetchBusinesses = useServerFn(getMyBusinesses);
+  const { user } = useAuthSession();
 
   const [cycle, setCycle] = useState<"monthly" | "yearly">(cycleProp);
 
@@ -62,10 +65,15 @@ export function FourPlanCards({
     queryFn: () => fetchFeatures(),
     staleTime: 1000 * 60 * 10,
   });
+  const { data: myBusinesses } = useQuery({
+    queryKey: ["my-businesses"],
+    queryFn: () => fetchBusinesses(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
 
-  const foundingSpots = settings?.founding_spots ?? 100;
-  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
-  const foundingAvailable = slotsLeft > 0;
+  // Signed-in user with at least one business is on Free (the default).
+  const isFreeActive = !!user && (myBusinesses?.length ?? 0) > 0;
 
   const sparkMonthly = settings?.spark_monthly_rs ?? 250;
   const sparkAnnual = settings?.spark_annual_rs ?? 2500;
@@ -77,14 +85,15 @@ export function FourPlanCards({
 
     if (key === "free") {
       return {
-        badge: "Free Listing",
+        badge: isFreeActive ? "Current plan" : "Free Listing",
         title: "Free",
         subtitle: "Basic presence on Heapspark",
         priceMonthly: 0,
         priceAnnual: 0,
         saveText: null,
-        ctaText: "Choose Free",
+        ctaText: isFreeActive ? "Current plan" : "Choose Free",
         highlight: false,
+        disabled: isFreeActive,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },
           { icon: CheckCircle2, text: `Up to ${f.photo_limit ?? 3} photos` },
@@ -97,16 +106,15 @@ export function FourPlanCards({
 
     if (key === "spark") {
       return {
-        badge: foundingAvailable ? "Founding Member" : null,
+        badge: "Most popular",
         title: "Spark",
         subtitle: "Review Stand included",
-        priceMonthly: foundingAvailable ? 250 : sparkMonthly,
-        priceAnnual: foundingAvailable ? 2500 : sparkAnnual,
+        priceMonthly: sparkMonthly,
+        priceAnnual: sparkAnnual,
         saveText: "save Rs 500",
-        ctaText: foundingAvailable
-          ? "Claim Founding Membership"
-          : "Choose Spark",
+        ctaText: isFreeActive ? "Upgrade to Spark" : "Choose Spark",
         highlight: true,
+        disabled: false,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },
           {
@@ -129,8 +137,9 @@ export function FourPlanCards({
       priceMonthly: blazeMonthly,
       priceAnnual: blazeAnnual,
       saveText: "save Rs 3,000",
-      ctaText: "Choose Blaze",
+      ctaText: isFreeActive ? "Upgrade to Blaze" : "Choose Blaze",
       highlight: false,
+      disabled: false,
       bulletItems: [
         { icon: CheckCircle2, text: "Everything in Spark" },
         { icon: Sparkles, text: "Featured Business spot included" },
@@ -150,7 +159,8 @@ export function FourPlanCards({
 
   const planKeys: PlanKey[] = ["free", "spark", "blaze"];
 
-  const handleSelect = (key: PlanKey) => {
+  const handleSelect = (key: PlanKey, disabled: boolean) => {
+    if (disabled) return;
     if (onChoose) {
       onChoose(key);
     }
@@ -163,9 +173,8 @@ export function FourPlanCards({
     }
   };
 
-  const yearlySavingsTotal = sparkAnnual + blazeAnnual;
   const yearlySavingsVsMonthly =
-    sparkMonthly * 12 + blazeMonthly * 12 - yearlySavingsTotal;
+    sparkMonthly * 12 + blazeMonthly * 12 - (sparkAnnual + blazeAnnual);
 
   return (
     <section className="mb-16">
@@ -224,18 +233,22 @@ export function FourPlanCards({
             <div key={key} className="flex">
               <Card
                 className={`relative flex flex-col justify-between w-full rounded-2xl bg-card transition-all ${
-                  details.highlight || isSelected
+                  details.highlight || (isSelected && !details.disabled)
                     ? "border-primary ring-2 ring-primary/40 shadow-xl"
-                    : "border-border/80 hover:border-primary/40"
+                    : details.disabled
+                      ? "border-border/60 opacity-70"
+                      : "border-border/80 hover:border-primary/40"
                 }`}
               >
                 {/* Top Badge */}
                 {details.badge && (
                   <span
                     className={`absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm ${
-                      details.highlight
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-primary/10 text-primary border border-primary/30"
+                      details.disabled
+                        ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                        : details.highlight
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-primary/10 text-primary border border-primary/30"
                     }`}
                   >
                     {details.badge}
@@ -298,9 +311,14 @@ export function FourPlanCards({
 
                   {/* Action button */}
                   <Button
-                    onClick={() => handleSelect(key)}
+                    onClick={() => handleSelect(key, details.disabled)}
+                    disabled={details.disabled}
                     variant={
-                      details.highlight || isSelected ? "default" : "outline"
+                      details.disabled
+                        ? "outline"
+                        : details.highlight || isSelected
+                          ? "default"
+                          : "outline"
                     }
                     className="w-full font-semibold rounded-lg"
                     size="lg"
@@ -351,38 +369,10 @@ export function FourPlanCards({
                 so you keep the higher-tier features until then.
               </p>
               <p>
-                Founding members keep the locked Rs 250/month price for life on
-                Spark. Upgrading to Blaze charges the normal price for that tier
-                while keeping the Founding badge.
-              </p>
-              <p>
                 Manage your plan anytime from{" "}
                 <strong className="text-foreground">Dashboard → Billing</strong>
                 .
               </p>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="founding">
-            <AccordionTrigger className="text-sm font-semibold">
-              What is the Founding membership?
-            </AccordionTrigger>
-            <AccordionContent className="text-xs text-muted-foreground space-y-2">
-              <p>
-                The first {foundingSpots} businesses that pay for Spark become
-                Founding members: a locked price of Rs 250/month (Rs 2,500/year)
-                for life, plus the Founding badge.
-              </p>
-              {foundingAvailable ? (
-                <p className="text-primary font-medium">
-                  {slotsLeft} founding spot{slotsLeft === 1 ? "" : "s"} left —
-                  claim yours now.
-                </p>
-              ) : (
-                <p>
-                  All founding spots have been claimed. Blaze is the recommended
-                  next step.
-                </p>
-              )}
             </AccordionContent>
           </AccordionItem>
         </Accordion>

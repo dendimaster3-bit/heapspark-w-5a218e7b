@@ -7,7 +7,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@/lib/router-compat";
-import { CreditCard, Rocket, ShieldCheck, Sparkles, Check } from "lucide-react";
+import { CreditCard, Rocket, ShieldCheck, Check } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,12 +20,11 @@ import { useState } from "react";
 
 const PLAN_LABEL: Record<string, string> = {
   free: "Free",
-  basic: "Basic",
-  pro: "Pro",
-  premium: "Premium",
+  spark: "Spark",
+  blaze: "Blaze",
 };
 
-const PLAN_ORDER = ["free", "basic", "pro", "premium"];
+const PLAN_ORDER = ["free", "spark", "blaze"];
 
 export function BillingPage() {
   const fetchBusinesses = useServerFn(getMyBusinesses);
@@ -114,11 +113,6 @@ export function BillingPage() {
                     {PLAN_LABEL[billing.membership.plan] ??
                       billing.membership.plan}
                   </Badge>
-                  {billing.membership.is_founding && (
-                    <Badge className="bg-primary text-primary-foreground">
-                      <Sparkles className="w-3 h-3 mr-1" /> Founding
-                    </Badge>
-                  )}
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4 text-sm">

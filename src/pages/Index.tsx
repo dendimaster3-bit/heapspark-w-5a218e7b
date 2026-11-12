@@ -3,7 +3,6 @@ import { SEOHead } from "@/components/SEOHead";
 import {
   useCategories,
   useFeaturedBusinesses,
-  useFoundingCount,
   useSettings,
   useActiveBusinesses,
 } from "@/hooks/use-directory-data";
@@ -26,7 +25,6 @@ const Index = () => {
   const { data: categoriesData } = useCategories();
   const { data: featuredRows } = useFeaturedBusinesses();
   const { data: activeRows } = useActiveBusinesses();
-  const { data: foundingCount = 0 } = useFoundingCount();
   const { data: settings } = useSettings();
 
   const { data: homepage } = useQuery({
@@ -44,9 +42,6 @@ const Index = () => {
     () => (activeRows ?? []).map(mapBusinessRow),
     [activeRows],
   );
-
-  const foundingSpots = settings?.founding_spots ?? 100;
-  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
 
   return (
     <div className="flex flex-col">
@@ -88,11 +83,8 @@ const Index = () => {
         businesses={allBusinesses}
       />
 
-      {/* 8. For business owners band: benefits, stand photo, live founding counter, 4 plans with monthly/yearly */}
-      <HomepageForBusinesses
-        foundingSpots={foundingSpots}
-        slotsLeft={slotsLeft}
-      />
+      {/* 8. For business owners band: benefits, stand photo, 3 plans with monthly/yearly */}
+      <HomepageForBusinesses />
 
       {/* 9. FAQ accordion (6 questions, single collapsible) + FAQPage JSON-LD */}
       <HomepageFAQ />

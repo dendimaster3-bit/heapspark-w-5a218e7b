@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { Rocket, Check, Sparkles } from "lucide-react";
-import { useSettings, useFoundingCount } from "@/hooks/use-directory-data";
+import { useSettings } from "@/hooks/use-directory-data";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getMyBusinesses } from "@/lib/directory.functions";
 
 export type PlanKey = "free" | "spark" | "blaze";
 export type CycleKey = "monthly" | "yearly";
@@ -36,7 +40,6 @@ export function parsePlanValue(value: string): {
   if (value === "free" || value.startsWith("free")) {
     return { plan: "free", cycle: "monthly" };
   }
-  // Legacy: basic → spark, pro/premium → blaze
   const raw = value.split("-")[0];
   const cycle = value.split("-")[1] as CycleKey | undefined;
   let plan: PlanKey = "free";
@@ -51,8 +54,9 @@ export function parsePlanValue(value: string): {
 
 /**
  * Membership plan selector synced with the three plans (Free, Spark, Blaze).
- * Prices come from settings; founding spots apply a locked price to Spark.
- * A monthly/yearly toggle controls the billing cycle.
+ * Prices come from settings. A monthly/yearly toggle controls the billing
+ * cycle. When the user already owns a business on the Free plan, the Free
+ * card shows "Active" and the paid cards show "Upgrade".
  */
 export default function MembershipPlanPicker({
   value,
@@ -70,22 +74,26 @@ export default function MembershipPlanPicker({
   };
 
   const { data: settings } = useSettings();
-  const { data: foundingCount = 0 } = useFoundingCount();
+  const { user } = useAuthSession();
 
-  const foundingSpots = settings?.founding_spots ?? 100;
-  const slotsLeft = Math.max(0, foundingSpots - foundingCount);
-  const foundingAvailable = slotsLeft > 0;
+  const fetchBusinesses = useServerFn(getMyBusinesses);
+  const { data: myBusinesses } = useQuery({
+    queryKey: ["my-businesses"],
+    queryFn: () => fetchBusinesses(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
 
-  const { plan: selectedPlan, cycle } = parsePlanValue(value);
+  // If the signed-in user has any business (all start on Free), Free is
+  // the "current plan" and the other two are upgrades.
+  const isFreeActive = !!user && (myBusinesses?.length ?? 0) > 0;
 
   const sparkMonthly = settings?.spark_monthly_rs ?? 250;
   const sparkAnnual = settings?.spark_annual_rs ?? 2500;
   const blazeMonthly = settings?.blaze_monthly_rs ?? 1500;
   const blazeAnnual = settings?.blaze_annual_rs ?? 15000;
 
-  // Founding locks Spark at Rs 250/mo, Rs 2,500/yr for life.
-  const sparkDisplayMonthly = foundingAvailable ? 250 : sparkMonthly;
-  const sparkDisplayAnnual = foundingAvailable ? 2500 : sparkAnnual;
+  const { plan: selectedPlan, cycle } = parsePlanValue(value);
 
   const plans: {
     key: PlanKey;
@@ -101,18 +109,16 @@ export default function MembershipPlanPicker({
       title: "Free",
       monthly: 0,
       annual: 0,
-      badge: null,
+      badge: isFreeActive ? "Active" : null,
       note: "Basic listing, no payment",
     },
     {
       key: "spark",
       title: "Spark",
-      monthly: sparkDisplayMonthly,
-      annual: sparkDisplayAnnual,
-      badge: foundingAvailable ? "Founding" : null,
-      note: foundingAvailable
-        ? "Locked price for life · Review Stand included"
-        : "Review Stand included",
+      monthly: sparkMonthly,
+      annual: sparkAnnual,
+      badge: "Most popular",
+      note: "Review Stand included",
       highlight: true,
     },
     {
@@ -182,6 +188,8 @@ export default function MembershipPlanPicker({
         {plans.map((p) => {
           const planValue = p.key === "free" ? "free" : `${p.key}-${cycle}`;
           const isSelected = selectedPlan === p.key;
+          const isActiveFree = p.key === "free" && isFreeActive;
+          const isUpgrade = isFreeActive && p.key !== "free";
           return (
             <label
               key={p.key}
@@ -197,6 +205,7 @@ export default function MembershipPlanPicker({
                 value={planValue}
                 checked={isSelected}
                 onChange={(e) => onChange(e.target.value)}
+                disabled={isActiveFree}
                 className="sr-only"
               />
               <div className="flex items-center justify-between mb-1">
@@ -204,13 +213,13 @@ export default function MembershipPlanPicker({
                 {p.badge && (
                   <span
                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      p.badge === "Founding"
-                        ? "bg-primary text-primary-foreground"
+                      p.badge === "Active"
+                        ? "bg-emerald-500/15 text-emerald-400"
                         : "bg-primary/10 text-primary"
                     }`}
                   >
-                    {p.badge === "Founding" && (
-                      <Rocket className="w-3 h-3 mr-0.5" />
+                    {p.badge === "Most popular" && (
+                      <Sparkles className="w-3 h-3 mr-0.5" />
                     )}
                     {p.badge}
                   </span>
@@ -232,9 +241,19 @@ export default function MembershipPlanPicker({
                   </p>
                 )}
               <p className="text-xs text-muted-foreground mt-1">{p.note}</p>
-              {isSelected && (
+              {isSelected && !isActiveFree && (
                 <div className="mt-2 flex items-center gap-1 text-xs text-primary font-medium">
                   <Check className="w-3.5 h-3.5" /> Selected
+                </div>
+              )}
+              {isActiveFree && (
+                <div className="mt-2 flex items-center gap-1 text-xs text-emerald-400 font-medium">
+                  <Check className="w-3.5 h-3.5" /> Current plan
+                </div>
+              )}
+              {isUpgrade && !isSelected && (
+                <div className="mt-2 flex items-center gap-1 text-xs text-primary font-medium">
+                  <Rocket className="w-3.5 h-3.5" /> Upgrade
                 </div>
               )}
             </label>
@@ -254,8 +273,8 @@ export default function MembershipPlanPicker({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Included free with your Spark membership. Tap with phone or scan
-                the QR code in store.
+                Included free with your membership. Tap with phone or scan the
+                QR code in store.
               </p>
             </div>
             <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
@@ -338,7 +357,7 @@ export default function MembershipPlanPicker({
               )}
             </label>
 
-            {/* NFC Review Stand */}
+            {/* NFC ReviewStand */}
             <label
               className={`cursor-pointer rounded-lg border-2 p-3 transition-all flex flex-col items-center text-center ${
                 hardware === "stand"
@@ -357,7 +376,7 @@ export default function MembershipPlanPicker({
               <div className="w-20 h-24 rounded-md overflow-hidden bg-black/60 mb-2 p-1 flex items-center justify-center">
                 <img
                   src="https://vibe.filesafe.space/1794246272879492560/attachments/23ea5150-2a3e-4d5a-b303-9a2ee1802ea7.png"
-                  alt="NFC Review Stand"
+                  alt="NFC ReviewStand"
                   className="w-full h-full object-contain"
                 />
               </div>

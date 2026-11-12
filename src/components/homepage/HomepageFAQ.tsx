@@ -21,11 +21,11 @@ const FAQS = [
   },
   {
     q: "What is a Founding Partner?",
-    a: "The first 100 businesses on a paid Basic plan lock Rs 250/month for life and get the Founding badge. The price never increases, even on renewal.",
+    a: "Founding Partners are early businesses who joined Heapspark to help grow the local directory. They get a Founding badge on their profile.",
   },
   {
     q: "Can I post jobs?",
-    a: "Any paid plan (Basic, Pro, or Premium) can post unlimited jobs at no extra fee. Pro and Premium jobs are featured for their first 7 days.",
+    a: "Any paid plan (Spark or Blaze) can post unlimited jobs at no extra fee. Blaze jobs are featured for their first 7 days.",
   },
   {
     q: "Do you take a cut of sales?",

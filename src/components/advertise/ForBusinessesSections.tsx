@@ -13,23 +13,15 @@ import {
   Rocket,
 } from "lucide-react";
 
-interface PricingSectionProps {
-  foundingAvailable: boolean;
-  slotsLeft: number;
-}
-
-export function PricingSection({
-  foundingAvailable,
-  slotsLeft,
-}: PricingSectionProps) {
+export function PricingSection() {
   return (
     <div className="max-w-md mx-auto mb-16">
       <Card className="border-primary/40 shadow-lg relative">
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-          {foundingAvailable ? "Founding Member" : "Business Membership"}
+          Business Membership
         </span>
         <CardContent className="p-8 text-center">
-          <h2 className="font-bold text-xl mb-1">Basic</h2>
+          <h2 className="font-bold text-xl mb-1">Spark</h2>
           <p className="text-xs text-muted-foreground mb-4">
             Membership for your business
           </p>
@@ -58,17 +50,8 @@ export function PricingSection({
             </li>
           </ul>
           <Button className="w-full" asChild>
-            <a href="#signup">
-              {foundingAvailable
-                ? "Claim Founding Membership"
-                : "List My Business"}
-            </a>
+            <a href="#list-your-business">List My Business</a>
           </Button>
-          {!foundingAvailable && (
-            <p className="text-xs text-muted-foreground mt-3">
-              The first 100 founding memberships have been activated.
-            </p>
-          )}
         </CardContent>
       </Card>
     </div>
