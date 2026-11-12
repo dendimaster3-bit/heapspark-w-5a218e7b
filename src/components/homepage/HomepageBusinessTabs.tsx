@@ -1,10 +1,9 @@
 /**
- * Businesses on Heapspark: tabs for Featured / Top rated / Newest, with fill
+ * Businesses on Heapspark: tabs for Featured / Newest, with fill
  * logic so the homepage never shows an empty state (if a tab has fewer than 4,
- * it is filled from the other tabs).
+ * it is filled from the other tab).
  *
  * - Featured: Premium, then Pro, then is_featured businesses.
- * - Top rated: rating_avg (minimum 3 reviews), else most reviewed.
  * - Newest: by createdAt descending.
  */
 import { useState, useMemo } from "react";
@@ -15,7 +14,7 @@ import {
 } from "@/components/directory/BusinessCard";
 import type { Business } from "@/data/directory";
 
-type BizTab = "featured" | "top" | "new";
+type BizTab = "featured" | "new";
 
 export function HomepageBusinessTabs({
   featured,
@@ -38,17 +37,6 @@ export function HomepageBusinessTabs({
     return [...featured, ...extra].slice(0, 6);
   }, [featured, allBusinesses]);
 
-  const topRatedList = useMemo(() => {
-    const withReviews = allBusinesses
-      .filter((b) => (b.reviewCount ?? 0) >= 3)
-      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    if (withReviews.length >= 4) return withReviews.slice(0, 6);
-    // fallback: most reviewed
-    return [...allBusinesses]
-      .sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0))
-      .slice(0, 6);
-  }, [allBusinesses]);
-
   const newestList = useMemo(
     () =>
       [...allBusinesses]
@@ -63,15 +51,15 @@ export function HomepageBusinessTabs({
 
   const lists: Record<BizTab, Business[]> = {
     featured: featuredList,
-    top: topRatedList,
     new: newestList,
   };
 
-  // Fill from other tabs when the active tab has fewer than 4.
+  // Fill from the other tab when the active tab has fewer than 4.
   const displayList = useMemo(() => {
     const current = lists[tab];
     if (current.length >= 4) return current.slice(0, 6);
-    const others = [...lists.featured, ...lists.top, ...lists.new].filter(
+    const otherKey: BizTab = tab === "featured" ? "new" : "featured";
+    const others = lists[otherKey].filter(
       (b) => !current.some((x) => x.slug === b.slug),
     );
     return [...current, ...others].slice(0, 6);
@@ -97,7 +85,6 @@ export function HomepageBusinessTabs({
           <div className="flex justify-center mb-8">
             <TabsList>
               <TabsTrigger value="featured">Featured</TabsTrigger>
-              <TabsTrigger value="top">Top rated</TabsTrigger>
               <TabsTrigger value="new">Newest</TabsTrigger>
             </TabsList>
           </div>
