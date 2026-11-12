@@ -37,6 +37,7 @@ export interface BusinessRow {
   rating: number | null;
   review_count: number | null;
   gallery: string[] | null;
+  created_at: string;
 }
 
 export interface CategoryRow {
@@ -78,7 +79,7 @@ export interface SettingsRow {
 }
 
 const BUSINESS_SELECT =
-  "id, slug, name, logo, cover, category_slug, description, district_slug, locality_slug, address, phone, whatsapp, email, website, google_maps_url, google_review_link, services, products, social, hours, promo_offer, is_featured, is_founding_member, founding_partner_category, is_claimed, status, rating, review_count, gallery";
+  "id, slug, name, logo, cover, category_slug, description, district_slug, locality_slug, address, phone, whatsapp, email, website, google_maps_url, google_review_link, services, products, social, hours, promo_offer, is_featured, is_founding_member, founding_partner_category, is_claimed, status, rating, review_count, gallery, created_at";
 
 /**
  * Create a publishable server client for public read-only Data API calls.

@@ -2,6 +2,10 @@
  * Businesses on Heapspark: tabs for Featured / Top rated / Newest, with fill
  * logic so the homepage never shows an empty state (if a tab has fewer than 4,
  * it is filled from the other tabs).
+ *
+ * - Featured: Premium, then Pro, then is_featured businesses.
+ * - Top rated: rating_avg (minimum 3 reviews), else most reviewed.
+ * - Newest: by createdAt descending.
  */
 import { useState, useMemo } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -22,11 +26,21 @@ export function HomepageBusinessTabs({
 }) {
   const [tab, setTab] = useState<BizTab>("featured");
 
-  const featuredList = useMemo(() => featured.slice(0, 6), [featured]);
+  const featuredList = useMemo(() => {
+    // Spec: Featured = Premium, then Pro, then is_featured.
+    // The `featured` prop already comes ordered (paid ad placements first,
+    // then Pro/Premium, then Basic/Free). Use it directly, then top up with
+    // any is_featured businesses not already present.
+    const seen = new Set(featured.map((b) => b.slug));
+    const extra = allBusinesses.filter(
+      (b) => b.isFeatured && !seen.has(b.slug),
+    );
+    return [...featured, ...extra].slice(0, 6);
+  }, [featured, allBusinesses]);
 
   const topRatedList = useMemo(() => {
     const withReviews = allBusinesses
-      .filter((b) => b.reviewCount && b.reviewCount >= 3)
+      .filter((b) => (b.reviewCount ?? 0) >= 3)
       .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     if (withReviews.length >= 4) return withReviews.slice(0, 6);
     // fallback: most reviewed
@@ -38,7 +52,11 @@ export function HomepageBusinessTabs({
   const newestList = useMemo(
     () =>
       [...allBusinesses]
-        .sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0))
+        .sort((a, b) => {
+          const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return tb - ta;
+        })
         .slice(0, 6),
     [allBusinesses],
   );

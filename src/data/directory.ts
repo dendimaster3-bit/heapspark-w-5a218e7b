@@ -45,6 +45,7 @@ export const mapBusinessRow = (b: BusinessRow): Business => ({
   foundingPartnerCategory: b.founding_partner_category ?? undefined,
   rating: b.rating != null ? Number(b.rating) : undefined,
   reviewCount: b.review_count ?? undefined,
+  createdAt: b.created_at,
 });
 
 export interface BusinessReviewReply {
