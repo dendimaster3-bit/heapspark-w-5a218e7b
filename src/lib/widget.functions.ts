@@ -104,9 +104,16 @@ const commentSchema = z.object({
 export const postOwnerFeedbackComment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => commentSchema.parse(d))
-  .handler(async ({ context, data }) =>
-    addOwnerFeedbackComment(context.userId, data.feedback_id, data.body),
-  );
+  .handler(async ({ context, data }) => {
+    const { addOwnerFeedbackCommentAndNotify } = await import(
+      "./feedback-reply-notify.server"
+    );
+    return addOwnerFeedbackCommentAndNotify(
+      context.userId,
+      data.feedback_id,
+      data.body,
+    );
+  });
 
 // ── My feedback (customer) ──────────────────────────────────────────────────
 export const getMyFeedback = createServerFn({ method: "GET" })

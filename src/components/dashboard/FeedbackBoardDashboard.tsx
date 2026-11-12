@@ -1,12 +1,27 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageSquare, Send, ChevronUp, GripVertical } from "lucide-react";
+import {
+  MessageSquare,
+  Send,
+  ChevronUp,
+  GripVertical,
+  ExternalLink,
+  Mail,
+  User as UserIcon,
+  Calendar,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
 import { getMyBusinesses } from "@/lib/directory.functions";
 import {
@@ -78,18 +93,37 @@ export function FeedbackBoardDashboard() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const [commentingId, setCommentingId] = useState<string | null>(null);
+  const [activeItem, setActiveItem] = useState<FeedbackBoardItem | null>(null);
   const [commentText, setCommentText] = useState("");
   const commentMutation = useMutation({
     mutationFn: ({ id, body }: { id: string; body: string }) =>
       commentFn({ data: { feedback_id: id, body } }),
     onSuccess: () => {
-      toast.success("Reply posted.");
-      setCommentingId(null);
+      toast.success("Reply sent to customer via dashboard & email.");
       setCommentText("");
       queryClient.invalidateQueries({
         queryKey: ["owner-feedback", businessId],
       });
+      // Update activeItem modal replies
+      if (activeItem) {
+        setActiveItem((prev) =>
+          prev
+            ? {
+                ...prev,
+                comments: [
+                  ...prev.comments,
+                  {
+                    id: String(Date.now()),
+                    user_id: null,
+                    author_name: "You (Business)",
+                    body: commentText.trim(),
+                    created_at: new Date().toISOString(),
+                  },
+                ],
+              }
+            : null,
+        );
+      }
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -175,10 +209,17 @@ export function FeedbackBoardDashboard() {
                   {colItems.map((item) => (
                     <Card
                       key={item.id}
-                      className="border shadow-none cursor-grab active:cursor-grabbing"
+                      className="border shadow-none cursor-pointer hover:border-primary/50 transition-colors"
                       draggable
-                      onDragStart={() => setDragId(item.id)}
+                      onDragStart={(e) => {
+                        e.stopPropagation();
+                        setDragId(item.id);
+                      }}
                       onDragEnd={() => setDragId(null)}
+                      onClick={() => {
+                        setActiveItem(item);
+                        setCommentText("");
+                      }}
                     >
                       <CardContent className="p-3 space-y-2">
                         <div className="flex items-start justify-between gap-2">
@@ -187,11 +228,11 @@ export function FeedbackBoardDashboard() {
                           </Badge>
                           <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
                         </div>
-                        <p className="text-sm font-medium leading-snug">
+                        <p className="text-sm font-medium leading-snug hover:text-primary transition-colors">
                           {item.title}
                         </p>
                         {item.body && (
-                          <p className="text-xs text-muted-foreground line-clamp-3">
+                          <p className="text-xs text-muted-foreground line-clamp-2">
                             {item.body}
                           </p>
                         )}
@@ -204,95 +245,19 @@ export function FeedbackBoardDashboard() {
                             {item.author_name ||
                               (item.email ? item.email.split("@")[0] : "Guest")}
                           </span>
-                          {item.email && (
-                            <span className="text-muted-foreground text-[10px] truncate max-w-[150px]">
-                              ({item.email})
-                            </span>
-                          )}
                         </div>
 
-                        {/* Existing replies */}
-                        {item.comments && item.comments.length > 0 && (
-                          <div className="space-y-1.5 pt-2 border-t border-border/40">
-                            {item.comments.map((c) => (
-                              <div
-                                key={c.id}
-                                className="text-[11px] bg-muted/50 rounded-md p-2 space-y-0.5 border border-border/30"
-                              >
-                                <span className="font-semibold text-primary">
-                                  {c.author_name || "Owner"}:
-                                </span>{" "}
-                                <span className="text-foreground/90">
-                                  {c.body}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {item.comments.length > 0 && (
-                          <div className="space-y-1.5 pt-1 border-t">
-                            {item.comments.map((c) => (
-                              <div key={c.id} className="text-xs">
-                                <span className="font-medium text-foreground">
-                                  {c.author_name || "User"}:{" "}
-                                </span>
-                                <span className="text-muted-foreground">
-                                  {c.body}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {commentingId === item.id ? (
-                          <div className="space-y-2 pt-1">
-                            <Textarea
-                              rows={2}
-                              placeholder="Reply to this customer…"
-                              value={commentText}
-                              onChange={(e) => setCommentText(e.target.value)}
-                              className="text-xs"
-                            />
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                className="text-xs h-7"
-                                disabled={
-                                  commentMutation.isPending ||
-                                  !commentText.trim()
-                                }
-                                onClick={() =>
-                                  commentMutation.mutate({
-                                    id: item.id,
-                                    body: commentText.trim(),
-                                  })
-                                }
-                              >
-                                <Send className="w-3 h-3" /> Send
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="text-xs h-7"
-                                onClick={() => {
-                                  setCommentingId(null);
-                                  setCommentText("");
-                                }}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          <button
-                            className="text-[11px] text-primary hover:underline"
-                            onClick={() => {
-                              setCommentingId(item.id);
-                              setCommentText("");
-                            }}
-                          >
-                            Reply
-                          </button>
-                        )}
+                        {/* Summary of reply count or click hint */}
+                        <div className="flex items-center justify-between pt-1 border-t border-border/30 text-[11px]">
+                          <span className="text-muted-foreground">
+                            {item.comments && item.comments.length > 0
+                              ? `${item.comments.length} ${item.comments.length === 1 ? "reply" : "replies"}`
+                              : "No replies yet"}
+                          </span>
+                          <span className="text-primary font-medium hover:underline">
+                            View details & reply →
+                          </span>
+                        </div>
                       </CardContent>
                     </Card>
                   ))}
@@ -302,6 +267,187 @@ export function FeedbackBoardDashboard() {
           })}
         </div>
       )}
+
+      {/* Detail & Reply Pop-up Dialog */}
+      <Dialog
+        open={!!activeItem}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActiveItem(null);
+            setCommentText("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+          {activeItem && (
+            <div className="space-y-5">
+              <DialogHeader className="text-left space-y-1.5 border-b pb-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <Badge variant="outline" className="text-xs">
+                    {TYPE_LABELS[activeItem.type] || activeItem.type}
+                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      <ChevronUp className="w-3.5 h-3.5 text-primary" />
+                      {activeItem.vote_count} votes
+                    </span>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                        COLUMNS.find((c) => c.key === activeItem.status)?.color ||
+                        ""
+                      }`}
+                    >
+                      {COLUMNS.find((c) => c.key === activeItem.status)?.label ||
+                        activeItem.status}
+                    </span>
+                  </div>
+                </div>
+                <DialogTitle className="text-lg font-bold leading-snug">
+                  {activeItem.title}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  Submitted on{" "}
+                  {new Date(activeItem.created_at).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+
+              {/* Customer / Submitter info banner */}
+              <div className="rounded-lg bg-muted/60 p-3.5 border text-xs space-y-2">
+                <div className="font-semibold text-foreground flex items-center gap-1.5 text-xs">
+                  <UserIcon className="w-3.5 h-3.5 text-primary" />
+                  Customer Details
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-muted-foreground">
+                  <div>
+                    <span className="text-foreground/70">Name: </span>
+                    <span className="font-medium text-foreground">
+                      {activeItem.author_name || "Guest"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-foreground/70">Email: </span>
+                    {activeItem.email ? (
+                      <a
+                        href={`mailto:${activeItem.email}`}
+                        className="text-primary hover:underline font-medium inline-flex items-center gap-1"
+                      >
+                        <Mail className="w-3 h-3" />
+                        {activeItem.email}
+                      </a>
+                    ) : (
+                      <span className="italic">Not provided</span>
+                    )}
+                  </div>
+                  {activeItem.page_url && (
+                    <div className="sm:col-span-2 truncate">
+                      <span className="text-foreground/70">Page URL: </span>
+                      <a
+                        href={activeItem.page_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary hover:underline inline-flex items-center gap-1 truncate max-w-full"
+                      >
+                        {activeItem.page_url}
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Description body */}
+              <div className="space-y-1.5">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Description
+                </h4>
+                <div className="rounded-lg border bg-card p-3.5 text-sm whitespace-pre-line leading-relaxed">
+                  {activeItem.body || (
+                    <span className="text-muted-foreground italic">
+                      No additional details provided.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Conversation thread */}
+              <div className="space-y-3 pt-2 border-t">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-primary" />
+                  Conversation ({activeItem.comments?.length || 0})
+                </h4>
+
+                {activeItem.comments && activeItem.comments.length > 0 ? (
+                  <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                    {activeItem.comments.map((c) => (
+                      <div
+                        key={c.id}
+                        className="rounded-lg p-3 text-xs bg-muted/50 border space-y-1"
+                      >
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-primary">
+                            {c.author_name || "Business"}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {new Date(c.created_at).toLocaleDateString("en-GB", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        </div>
+                        <p className="text-foreground whitespace-pre-line text-sm">
+                          {c.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">
+                    No replies sent yet. Use the form below to message the customer.
+                  </p>
+                )}
+
+                {/* Reply box */}
+                <div className="space-y-2 pt-2">
+                  <Textarea
+                    rows={3}
+                    placeholder={`Reply to ${activeItem.author_name || "the customer"}… (they will see this in their dashboard and receive an email notification)`}
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    className="text-sm"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-muted-foreground">
+                      Replies trigger in-app & email notification to the customer.
+                    </span>
+                    <Button
+                      size="sm"
+                      className="gap-1.5"
+                      disabled={commentMutation.isPending || !commentText.trim()}
+                      onClick={() =>
+                        commentMutation.mutate({
+                          id: activeItem.id,
+                          body: commentText.trim(),
+                        })
+                      }
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      {commentMutation.isPending ? "Sending…" : "Send Reply"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
