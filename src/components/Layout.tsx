@@ -17,7 +17,6 @@ import { SidebarAdRails, MobileAdTicker } from "@/components/SidebarAdRails";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { MobileAuthSheet } from "@/components/auth/MobileAuthSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
-import { SiteFeedbackWidget } from "@/components/SiteFeedbackWidget";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -481,7 +480,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         </div>
       </footer>
       <MobileTabBar />
-      <SiteFeedbackWidget />
     </div>
   );
 };

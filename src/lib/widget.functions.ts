@@ -23,6 +23,7 @@ import {
   type WidgetConfigUpdate,
   type WidgetEmbedStatus,
 } from "./widget-owner.server";
+import { submitFeedbackByBusinessId } from "./widget-public.server";
 
 export type {
   WidgetSettingsRow,
@@ -188,3 +189,29 @@ export const getWidgetEmbedStatus = createServerFn({ method: "GET" })
   .handler(async ({ context, data }) =>
     fetchWidgetEmbedStatus(context.userId, data.business_id),
   );
+
+// ── Inline feedback on business profile (4 tabs) ──────────────────────────────
+const inlineFeedbackSchema = z.object({
+  business_id: z.string().uuid(),
+  type: z.enum(["report_issue", "request_feature", "share_feedback"]),
+  title: z.string().min(2).max(200),
+  body: z.string().max(5000).optional(),
+  page_url: z.string().max(500).optional(),
+  email: z.string().email().optional(),
+});
+
+export const submitInlineFeedback = createServerFn({ method: "POST" })
+  .validator((d) => inlineFeedbackSchema.parse(d))
+  .handler(async ({ data }) => {
+    return submitFeedbackByBusinessId(data);
+  });
+
+export const submitInlineFeedbackAuthed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => inlineFeedbackSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    return submitFeedbackByBusinessId({
+      ...data,
+      user_id: context.userId,
+    });
+  });

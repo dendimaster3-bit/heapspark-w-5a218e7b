@@ -256,6 +256,36 @@ export async function submitFeedback(
   return { ok: true, id: (data as unknown as { id: string }).id };
 }
 
+export async function submitFeedbackByBusinessId(input: {
+  business_id: string;
+  type: "report_issue" | "request_feature" | "share_feedback";
+  title: string;
+  body?: string;
+  page_url?: string;
+  email?: string;
+  author_name?: string;
+  user_id?: string | null;
+}): Promise<{ ok: boolean; id: string }> {
+  const db = await adminClient();
+  const { data, error } = await db
+    .from("feedback_items")
+    .insert({
+      business_id: input.business_id,
+      type: input.type,
+      title: input.title.trim().slice(0, 200),
+      body: input.body?.trim().slice(0, 5000) || null,
+      page_url: input.page_url?.slice(0, 500) || null,
+      email: input.email?.trim() || null,
+      author_name: input.author_name?.trim() || null,
+      user_id: input.user_id ?? null,
+      status: "new",
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to submit feedback: ${error.message}`);
+  return { ok: true, id: (data as unknown as { id: string }).id };
+}
+
 export async function submitWidgetReview(input: {
   public_key: string;
   user_id: string;

@@ -31,9 +31,8 @@ import {
 import { PREMIUM_CATEGORY_SPOTS } from "@/data/advertising";
 import { BusinessGallery } from "@/components/directory/BusinessGallery";
 import { BusinessReviews } from "@/components/directory/BusinessReviews";
-import { InlineWidget } from "@/components/directory/InlineWidget";
+import { BusinessFeedbackTabs } from "@/components/directory/BusinessFeedbackTabs";
 import { submitClaim } from "@/lib/phase2c.functions";
-import { getWidgetPublicKey } from "@/lib/widget.functions";
 import { getBusinessLaunches } from "@/lib/launch.functions";
 import { adminSetBusinessStatus } from "@/lib/admin.functions";
 import { getMyProfile } from "@/lib/profiles.functions";
@@ -58,18 +57,10 @@ export default function BusinessProfile() {
   ) as "profile" | "widget" | "nfc";
   const fetchBusiness = useServerFn(getBusinessBySlug);
   const submitClaimFn = useServerFn(submitClaim);
-  const fetchWidgetKey = useServerFn(getWidgetPublicKey);
   const fetchProfile = useServerFn(getMyProfile);
   const approveFn = useServerFn(adminSetBusinessStatus);
   const queryClient = useQueryClient();
-  const { session } = useAuthSession();
-
-  const { data: widgetKey } = useQuery({
-    queryKey: ["widget-key", businessSlug],
-    queryFn: () => fetchWidgetKey({ data: { slug: businessSlug! } }),
-    enabled: !!businessSlug,
-    staleTime: 1000 * 60 * 5,
-  });
+  const { session, user } = useAuthSession();
 
   const isPreview =
     searchParams.get("preview") === "1" ||
@@ -406,10 +397,13 @@ export default function BusinessProfile() {
             reviewSource={reviewSource}
           />
 
-          {/* Inline feedback widget */}
-          {widgetKey?.public_key && (
-            <InlineWidget publicKey={widgetKey.public_key} />
-          )}
+          {/* Feedback tabs: report issue, request feature, share feedback, leave review */}
+          <BusinessFeedbackTabs
+            businessId={row!.id}
+            businessName={business.name}
+            businessSlug={business.slug}
+            user={user}
+          />
 
           {business.promoOffer && (
             <section className="bg-primary/10 border border-primary/20 rounded-xl p-5">
