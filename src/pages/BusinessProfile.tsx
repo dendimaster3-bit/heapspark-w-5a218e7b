@@ -582,6 +582,28 @@ export default function BusinessProfile() {
             user={user}
           />
 
+          {/* Public roadmap & voting */}
+          <Card>
+            <CardContent className="p-5">
+              <div className="flex items-start gap-3 justify-between">
+                <div>
+                  <h2 className="font-semibold flex items-center gap-2">
+                    <Rocket className="w-4 h-4 text-primary" /> Public Roadmap
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    See what {business.name} is planning next and vote on the
+                    features you want.
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" asChild>
+                  <Link to={`/business/${business.slug}/roadmap`}>
+                    View Roadmap
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="text-center text-sm text-muted-foreground py-2">
             <p className="font-medium text-foreground mb-1">
               Support Local Business

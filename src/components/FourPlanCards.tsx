@@ -13,13 +13,11 @@ import {
   PackageCheck,
   Sparkles,
   Rocket,
-  ShieldCheck,
   Search,
   Briefcase,
   Star,
   MessageSquare,
   Globe,
-  Tag,
   Infinity as InfinityIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -146,12 +144,10 @@ export function FourPlanCards({
         { icon: Search, text: "Search boost in directory & categories" },
         { icon: Star, text: "Review insights & analytics" },
         { icon: Rocket, text: "1 Launch credit + 1 Audit credit / year" },
-        { icon: Tag, text: "20% off ad spots · 50% off sale listings" },
         { icon: Globe, text: "Public roadmap & voting" },
-        { icon: ShieldCheck, text: "Unlimited staff logins" },
         {
           icon: InfinityIcon,
-          text: "Unlimited photos, widgets, domains, showcases",
+          text: "Unlimited photos",
         },
       ],
     };
