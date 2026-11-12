@@ -31,12 +31,15 @@ export const getActiveBusinesses = createServerFn({ method: "GET" }).handler(
   async () => fetchActiveBusinesses(),
 );
 
-const slugSchema = z.object({ slug: z.string().min(1).max(200) });
+const slugSchema = z.object({
+  slug: z.string().min(1).max(200),
+  preview: z.boolean().optional(),
+});
 
-/** A single active business by slug (public). */
+/** A single business by slug (public active, or preview for pending). */
 export const getBusinessBySlug = createServerFn({ method: "GET" })
   .validator((d) => slugSchema.parse(d))
-  .handler(async ({ data }) => fetchBusinessBySlug(data.slug));
+  .handler(async ({ data }) => fetchBusinessBySlug(data.slug, !!data.preview));
 
 /** Featured active businesses (public). */
 export const getFeaturedBusinesses = createServerFn({ method: "GET" }).handler(

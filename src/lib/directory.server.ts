@@ -182,17 +182,22 @@ async function orderBusinesses(rows: BusinessRow[]): Promise<BusinessRow[]> {
   });
 }
 
-/** Fetch a single business by slug (must be active for public reads). */
+/** Fetch a single business by slug (active by default, or any status if allowPending is true for preview). */
 export async function fetchBusinessBySlug(
   slug: string,
+  allowPending: boolean = false,
 ): Promise<BusinessRow | null> {
   const supabase = makePublishableClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("businesses")
     .select(BUSINESS_SELECT)
-    .eq("slug", slug)
-    .eq("status", "active")
-    .maybeSingle();
+    .eq("slug", slug);
+
+  if (!allowPending) {
+    query = query.eq("status", "active");
+  }
+
+  const { data, error } = await query.maybeSingle();
   if (error) {
     console.error("[directory] fetchBusinessBySlug", error.message);
     return null;

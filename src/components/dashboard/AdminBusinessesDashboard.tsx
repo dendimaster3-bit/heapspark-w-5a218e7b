@@ -71,8 +71,17 @@ export function AdminBusinessesDashboard() {
   const statusMutation = useMutation({
     mutationFn: (p: { business_id: string; status: string }) =>
       statusFn({ data: p }),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
+      toast.success(
+        variables.status === "active"
+          ? "Business approved and live in the directory!"
+          : `Business status set to ${variables.status}.`,
+      );
       queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["active-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["active-business-count"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["homepage-data"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -168,7 +177,7 @@ export function AdminBusinessesDashboard() {
                     </p>
                   </div>
                   <Button asChild variant="ghost" size="sm">
-                    <Link to={`/business/${b.slug}`} target="_blank">
+                    <Link to={`/business/${b.slug}?preview=1`} target="_blank">
                       <ExternalLink className="w-3.5 h-3.5" /> View
                     </Link>
                   </Button>

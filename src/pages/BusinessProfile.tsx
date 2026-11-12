@@ -66,11 +66,16 @@ export default function BusinessProfile() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const isPreview =
+    searchParams.get("preview") === "1" ||
+    searchParams.get("preview") === "true";
+
   const { data: row, isLoading } = useQuery({
-    queryKey: ["business", businessSlug],
-    queryFn: () => fetchBusiness({ data: { slug: businessSlug! } }),
+    queryKey: ["business", businessSlug, isPreview],
+    queryFn: () =>
+      fetchBusiness({ data: { slug: businessSlug!, preview: isPreview } }),
     enabled: !!businessSlug,
-    staleTime: 1000 * 60 * 5,
+    staleTime: isPreview ? 0 : 1000 * 60 * 5,
   });
 
   const fetchLaunches = useServerFn(getBusinessLaunches);
