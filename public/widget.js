@@ -10,7 +10,12 @@
 (function () {
   "use strict";
 
-  var script = document.currentScript;
+  var script =
+    document.currentScript ||
+    (function () {
+      var scripts = document.querySelectorAll("script[data-key]");
+      return scripts[scripts.length - 1];
+    })();
   if (!script) return;
   var key = script.getAttribute("data-key");
   if (!key) return;
@@ -21,7 +26,7 @@
   if (src.indexOf("://") > -1) {
     base = src.replace(/\/widget\.js.*$/, "");
   } else {
-    base = "";
+    base = window.location.origin;
   }
   var API = base + "/api/widget";
 
@@ -300,16 +305,19 @@
   }
 
   function selectTab(tabName, tabEl, tabBar) {
-    if (tabBar) {
-      var tabs = tabBar.querySelectorAll("[data-tab]");
+    if (!tabName) return;
+    var bar = tabBar || (panel ? panel.querySelector("[data-tab]")?.parentElement : null);
+    if (bar) {
+      var tabs = bar.querySelectorAll("[data-tab]");
       tabs.forEach(function (t) {
+        var isCurrent = t.dataset.tab === tabName;
         cssText(t, {
-          borderBottom: t.dataset.tab === tabName ? "2px solid " + accentColor() : "2px solid transparent",
-          color: t.dataset.tab === tabName ? "#fff" : "#888",
+          borderBottom: isCurrent ? "2px solid " + accentColor() : "2px solid transparent",
+          color: isCurrent ? "#fff" : "#888",
         });
       });
     }
-    var body = panel.querySelector(".hs-widget-body");
+    var body = panel ? panel.querySelector(".hs-widget-body") : null;
     if (!body) return;
     body.innerHTML = "";
     if (tabName === "leave_review") {
