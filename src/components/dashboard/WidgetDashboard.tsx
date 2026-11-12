@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Code2, Copy, Check, ExternalLink } from "lucide-react";
+import {
+  Code2,
+  Copy,
+  Check,
+  ExternalLink,
+  Play,
+  X,
+  ListChecks,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,6 +27,7 @@ import { getMyBusinesses } from "@/lib/directory.functions";
 import {
   getOwnerWidgetSettings,
   saveOwnerWidgetSettings,
+  getWidgetEmbedStatus,
   type WidgetSettingsRow,
 } from "@/lib/widget.functions";
 import { toast } from "sonner";
@@ -37,10 +46,18 @@ const ALL_TABS = [
   "leave_review",
 ];
 
+const PRESET_ACCENTS = [
+  { name: "Orange", value: "#fc6602" },
+  { name: "Blue", value: "#2563eb" },
+  { name: "Green", value: "#16a34a" },
+  { name: "Purple", value: "#7c3aed" },
+];
+
 export function WidgetDashboard() {
   const fetchBusinesses = useServerFn(getMyBusinesses);
   const fetchSettings = useServerFn(getOwnerWidgetSettings);
   const saveSettings = useServerFn(saveOwnerWidgetSettings);
+  const fetchEmbedStatus = useServerFn(getWidgetEmbedStatus);
   const queryClient = useQueryClient();
 
   const { data: businesses = [] } = useQuery({
@@ -53,10 +70,18 @@ export function WidgetDashboard() {
   const businessId =
     selectedId || (businesses[0] as { id: string } | undefined)?.id || "";
   const [copied, setCopied] = useState(false);
+  const [previewActive, setPreviewActive] = useState(false);
 
   const { data: settings, isLoading } = useQuery({
     queryKey: ["widget-settings", businessId],
     queryFn: () => fetchSettings({ data: { business_id: businessId } }),
+    enabled: !!businessId,
+    staleTime: 1000 * 30,
+  });
+
+  const { data: embedStatus } = useQuery({
+    queryKey: ["widget-embed-status", businessId],
+    queryFn: () => fetchEmbedStatus({ data: { business_id: businessId } }),
     enabled: !!businessId,
     staleTime: 1000 * 30,
   });
@@ -73,6 +98,37 @@ export function WidgetDashboard() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  function startPreview() {
+    if (!settings?.public_key) return;
+    // Remove any previous preview instance
+    document
+      .querySelectorAll(".hs-widget-btn, .hs-widget-panel")
+      .forEach((n) => n.remove());
+    const old = document.getElementById("hs-widget-preview-script");
+    if (old) old.remove();
+
+    const s = document.createElement("script");
+    s.id = "hs-widget-preview-script";
+    s.src = "/widget.js";
+    s.setAttribute("data-key", settings.public_key);
+    s.async = true;
+    document.body.appendChild(s);
+    setPreviewActive(true);
+    toast.success(
+      "Widget loaded — use the floating button on this page to test submissions.",
+    );
+  }
+
+  function stopPreview() {
+    document
+      .querySelectorAll(".hs-widget-btn, .hs-widget-panel")
+      .forEach((n) => n.remove());
+    const old = document.getElementById("hs-widget-preview-script");
+    if (old) old.remove();
+    setPreviewActive(false);
+    toast.info("Preview closed.");
+  }
+
   if (businesses.length === 0) {
     return (
       <DashboardEmptyState
@@ -87,6 +143,26 @@ export function WidgetDashboard() {
   const snippet = settings
     ? `<script src="https://heapspark.com/widget.js" data-key="${settings.public_key}" async></script>`
     : "";
+
+  const checklist = [
+    {
+      label: "Snippet ready to install",
+      done: !!embedStatus?.snippet_ready,
+      hint: "Widget is enabled and has a public key.",
+    },
+    {
+      label: "Config endpoint reachable",
+      done: !!embedStatus?.config_reachable,
+      hint: "heapspark.com/widget.js can load your widget's configuration.",
+    },
+    {
+      label: "Receiving submissions",
+      done: !!embedStatus?.has_submissions,
+      hint: embedStatus?.has_submissions
+        ? `${embedStatus.submissions_count} submission${embedStatus.submissions_count === 1 ? "" : "s"} received.`
+        : "No submissions yet — install the snippet on your site or use Preview widget.",
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -216,8 +292,38 @@ export function WidgetDashboard() {
               </div>
 
               <div>
+                <Label className="text-xs">Preset accent colours</Label>
+                <div className="flex items-center gap-2 mt-2">
+                  {PRESET_ACCENTS.map((c) => {
+                    const active =
+                      (settings.accent || "#fc6602").toLowerCase() ===
+                      c.value.toLowerCase();
+                    return (
+                      <button
+                        key={c.value}
+                        type="button"
+                        title={c.name}
+                        aria-label={`${c.name} accent`}
+                        onClick={() => saveMutation.mutate({ accent: c.value })}
+                        className={
+                          "h-8 w-8 rounded-full border-2 transition-transform " +
+                          (active
+                            ? "border-foreground scale-110"
+                            : "border-transparent hover:scale-105")
+                        }
+                        style={{ backgroundColor: c.value }}
+                      />
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Click a swatch to apply it instantly.
+                </p>
+              </div>
+
+              <div>
                 <Label className="text-xs" htmlFor="accent">
-                  Accent colour (hex, optional)
+                  Custom accent colour (hex, optional)
                 </Label>
                 <div className="flex items-center gap-2 mt-1">
                   <Input
@@ -334,7 +440,7 @@ export function WidgetDashboard() {
             </CardContent>
           </Card>
 
-          {/* Snippet + preview */}
+          {/* Snippet + preview + checklist */}
           <div className="space-y-6">
             <Card className="border shadow-none">
               <CardContent className="p-5 space-y-3">
@@ -363,6 +469,54 @@ export function WidgetDashboard() {
                     )}
                   </Button>
                 </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border shadow-none">
+              <CardContent className="p-5 space-y-3">
+                <h2 className="font-semibold flex items-center gap-2">
+                  <ListChecks className="w-4 h-4 text-primary" /> Embed on my
+                  website
+                </h2>
+                <ul className="space-y-2">
+                  {checklist.map((item) => (
+                    <li
+                      key={item.label}
+                      className="flex items-start gap-2 text-sm"
+                    >
+                      <span
+                        className={
+                          "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold " +
+                          (item.done
+                            ? "bg-primary text-primary-foreground"
+                            : "border border-muted-foreground/40 text-muted-foreground")
+                        }
+                      >
+                        {item.done ? "✓" : ""}
+                      </span>
+                      <span>
+                        <span
+                          className={
+                            item.done
+                              ? "text-foreground"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {item.label}
+                        </span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {item.hint}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {embedStatus?.last_submission_at && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Last submission:{" "}
+                    {new Date(embedStatus.last_submission_at).toLocaleString()}
+                  </p>
+                )}
               </CardContent>
             </Card>
 
@@ -453,21 +607,48 @@ export function WidgetDashboard() {
                     )}
                   </div>
                 </div>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-xs"
-                >
-                  <a
-                    href={`/business/${(businesses.find((b) => b.id === businessId) as { slug?: string } | undefined)?.slug || ""}/roadmap`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                <div className="flex gap-2">
+                  {previewActive ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 text-xs"
+                      onClick={stopPreview}
+                    >
+                      <X className="w-3.5 h-3.5 mr-1.5" /> Close preview
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      className="flex-1 text-xs"
+                      onClick={startPreview}
+                      disabled={!settings.enabled}
+                    >
+                      <Play className="w-3.5 h-3.5 mr-1.5" /> Preview widget
+                    </Button>
+                  )}
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 text-xs"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> View public
-                    roadmap
-                  </a>
-                </Button>
+                    <a
+                      href={`/business/${(businesses.find((b) => b.id === businessId) as { slug?: string } | undefined)?.slug || ""}/roadmap`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> View
+                      roadmap
+                    </a>
+                  </Button>
+                </div>
+                {previewActive && (
+                  <p className="text-[11px] text-muted-foreground">
+                    The real widget is now floating on this page — click it to
+                    open the panel and submit a test entry.
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>

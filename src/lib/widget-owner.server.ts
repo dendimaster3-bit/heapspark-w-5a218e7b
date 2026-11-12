@@ -582,3 +582,70 @@ export async function addRoadmapComment(
   if (error) throw new Error(`Failed to add comment: ${error.message}`);
   return { ok: true };
 }
+
+// ── Embed status (owner) ─────────────────────────────────────────────────────
+
+export interface WidgetEmbedStatus {
+  snippet_ready: boolean;
+  config_reachable: boolean;
+  has_submissions: boolean;
+  submissions_count: number;
+  last_submission_at: string | null;
+}
+
+export async function fetchWidgetEmbedStatus(
+  ownerId: string,
+  businessId: string,
+): Promise<WidgetEmbedStatus> {
+  await verifyOwnership(ownerId, businessId);
+  const db = await adminClient();
+  const { data: ws } = await db
+    .from("widget_settings")
+    .select("public_key, enabled")
+    .eq("business_id", businessId)
+    .maybeSingle();
+  const row = ws as unknown as {
+    public_key: string;
+    enabled: boolean;
+  } | null;
+
+  const snippet_ready = !!(row && row.public_key && row.enabled);
+  let config_reachable = false;
+  if (row && row.public_key) {
+    // Verify the public config endpoint returns a valid config for this key.
+    const { fetchWidgetConfig } = await import("./widget-public.server");
+    try {
+      const cfg = await fetchWidgetConfig(row.public_key);
+      config_reachable = !!cfg;
+    } catch {
+      config_reachable = false;
+    }
+  }
+
+  const { count } = await db
+    .from("widget_submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("public_key", row?.public_key ?? "");
+  const submissions_count = count ?? 0;
+
+  let last_submission_at: string | null = null;
+  if (submissions_count > 0 && row?.public_key) {
+    const { data: last } = await db
+      .from("widget_submissions")
+      .select("created_at")
+      .eq("public_key", row.public_key)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    last_submission_at =
+      (last as unknown as { created_at: string } | null)?.created_at ?? null;
+  }
+
+  return {
+    snippet_ready,
+    config_reachable,
+    has_submissions: submissions_count > 0,
+    submissions_count,
+    last_submission_at,
+  };
+}

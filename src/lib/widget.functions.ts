@@ -15,11 +15,13 @@ import {
   fetchRoadmap,
   toggleVote,
   addRoadmapComment,
+  fetchWidgetEmbedStatus,
   type WidgetSettingsRow,
   type FeedbackBoardItem,
   type MyFeedbackItem,
   type RoadmapItem,
   type WidgetConfigUpdate,
+  type WidgetEmbedStatus,
 } from "./widget-owner.server";
 
 export type {
@@ -28,6 +30,7 @@ export type {
   MyFeedbackItem,
   RoadmapItem,
   WidgetConfigUpdate,
+  WidgetEmbedStatus,
 };
 
 // ── Owner widget config ─────────────────────────────────────────────────────
@@ -177,3 +180,11 @@ export const getWidgetPublicKey = createServerFn({ method: "GET" })
     if (!row || !row.enabled) return { public_key: null };
     return { public_key: row.public_key };
   });
+
+// ── Embed status (owner) ─────────────────────────────────────────────────────
+export const getWidgetEmbedStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => businessIdSchema.parse(d))
+  .handler(async ({ context, data }) =>
+    fetchWidgetEmbedStatus(context.userId, data.business_id),
+  );
