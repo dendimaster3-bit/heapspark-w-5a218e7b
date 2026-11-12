@@ -95,7 +95,7 @@ export function DashboardHome() {
                         : "bg-red-500/10 text-red-600"
                   }`}
                 >
-                  {b.status}
+                  {b.status === "pending" ? "Under Review" : b.status}
                 </span>
               </div>
 

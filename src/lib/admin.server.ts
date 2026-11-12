@@ -349,6 +349,34 @@ export async function setBusinessStatus(
 ): Promise<void> {
   const db = await adminClient();
   await db.from("businesses").update({ status }).eq("id", businessId);
+
+  // Notify the owner when their pending listing is approved.
+  if (status === "active") {
+    const { data: business } = await db
+      .from("businesses")
+      .select("owner_id, name, slug")
+      .eq("id", businessId)
+      .maybeSingle();
+    const b = business as {
+      owner_id?: string | null;
+      name?: string;
+      slug?: string;
+    } | null;
+    if (b?.owner_id) {
+      try {
+        const { notify } = await import("./notifications.server");
+        await notify({
+          userId: b.owner_id,
+          event: "listing-approved",
+          title: "Your business is now live on Heapspark!",
+          body: `${b.name ?? "Your business"} has been approved and is now visible in the directory.`,
+          link: `/business/${b.slug ?? ""}`,
+        });
+      } catch {
+        /* best effort — never block approval */
+      }
+    }
+  }
 }
 
 export async function setBusinessFeatured(

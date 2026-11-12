@@ -13,6 +13,7 @@ import {
   Zap,
   Flag,
   Rocket,
+  CheckCircle2,
 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/directory/BusinessCard";
@@ -34,6 +35,8 @@ import { InlineWidget } from "@/components/directory/InlineWidget";
 import { submitClaim } from "@/lib/phase2c.functions";
 import { getWidgetPublicKey } from "@/lib/widget.functions";
 import { getBusinessLaunches } from "@/lib/launch.functions";
+import { adminSetBusinessStatus } from "@/lib/admin.functions";
+import { getMyProfile } from "@/lib/profiles.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { toast } from "sonner";
 
@@ -56,6 +59,8 @@ export default function BusinessProfile() {
   const fetchBusiness = useServerFn(getBusinessBySlug);
   const submitClaimFn = useServerFn(submitClaim);
   const fetchWidgetKey = useServerFn(getWidgetPublicKey);
+  const fetchProfile = useServerFn(getMyProfile);
+  const approveFn = useServerFn(adminSetBusinessStatus);
   const queryClient = useQueryClient();
   const { session } = useAuthSession();
 
@@ -92,6 +97,35 @@ export default function BusinessProfile() {
     onSuccess: () => {
       toast.success("Claim submitted! An admin will review your request.");
       queryClient.invalidateQueries({ queryKey: ["business", businessSlug] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const { data: myProfile } = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => fetchProfile(),
+    enabled: !!session,
+    staleTime: 1000 * 60 * 2,
+  });
+  const isSuperadminUser = myProfile?.role === "superadmin";
+
+  const approveMutation = useMutation({
+    mutationFn: (newStatus: string) =>
+      approveFn({ data: { business_id: row!.id, status: newStatus } }),
+    onSuccess: (_, newStatus) => {
+      toast.success(
+        newStatus === "active"
+          ? "Business approved and now live in the directory!"
+          : "Business rejected.",
+      );
+      queryClient.invalidateQueries({
+        queryKey: ["business", businessSlug, isPreview],
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["active-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["active-business-count"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["homepage-data"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -186,6 +220,44 @@ export default function BusinessProfile() {
           { label: business.name },
         ]}
       />
+
+      {isPreview && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+          <div className="flex items-center gap-2">
+            <Clock className="w-5 h-5 text-amber-500 shrink-0" />
+            <div>
+              <p className="font-semibold">Preview mode</p>
+              <p className="text-sm text-muted-foreground">
+                Status:{" "}
+                <span className="capitalize font-medium">
+                  {row?.status ?? "unknown"}
+                </span>{" "}
+                — this is how the listing will appear once approved.
+              </p>
+            </div>
+          </div>
+          {isSuperadminUser && row?.status === "pending" && (
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                disabled={approveMutation.isPending}
+                onClick={() => approveMutation.mutate("active")}
+              >
+                <CheckCircle2 className="w-4 h-4 mr-1.5" /> Approve
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-destructive"
+                disabled={approveMutation.isPending}
+                onClick={() => approveMutation.mutate("rejected")}
+              >
+                Reject
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Cover */}
       {business.cover && (
