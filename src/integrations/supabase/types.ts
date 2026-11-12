@@ -315,6 +315,7 @@ export type Database = {
           services: string[] | null
           slug: string
           social: Json | null
+          stand_code: string | null
           status: string
           updated_at: string
           website: string | null
@@ -353,6 +354,7 @@ export type Database = {
           services?: string[] | null
           slug: string
           social?: Json | null
+          stand_code?: string | null
           status?: string
           updated_at?: string
           website?: string | null
@@ -391,6 +393,7 @@ export type Database = {
           services?: string[] | null
           slug?: string
           social?: Json | null
+          stand_code?: string | null
           status?: string
           updated_at?: string
           website?: string | null

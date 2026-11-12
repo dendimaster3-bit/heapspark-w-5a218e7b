@@ -45,6 +45,7 @@ export const mapBusinessRow = (b: BusinessRow): Business => ({
   foundingPartnerCategory: b.founding_partner_category ?? undefined,
   rating: b.rating != null ? Number(b.rating) : undefined,
   reviewCount: b.review_count ?? undefined,
+  standCode: b.stand_code ?? undefined,
   createdAt: b.created_at,
 });
 
@@ -99,6 +100,7 @@ export interface Business {
   foundingPartnerCategory?: string; // category slug claimed by a Founding Partner (one per category)
   rating?: number; // only if real data exists
   reviewCount?: number;
+  standCode?: string; // 5-character admin-set stand code
   isFounding?: boolean;
   isFeatured?: boolean;
   claimed?: boolean;

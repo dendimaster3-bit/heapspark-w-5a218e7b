@@ -284,6 +284,7 @@ export interface AdminBusinessRow {
   is_founding_member: boolean;
   is_claimed: boolean;
   owner_email: string | null;
+  stand_code: string | null;
   created_at: string;
 }
 
@@ -292,7 +293,7 @@ export async function fetchAllBusinesses(): Promise<AdminBusinessRow[]> {
   const { data, error } = await db
     .from("businesses")
     .select(
-      "id, slug, name, logo, category_slug, district_slug, locality_slug, status, is_featured, is_founding_member, is_claimed, owner_id, created_at",
+      "id, slug, name, logo, category_slug, district_slug, locality_slug, status, is_featured, is_founding_member, is_claimed, owner_id, stand_code, created_at",
     )
     .order("created_at", { ascending: false });
   if (error) return [];
@@ -319,6 +320,7 @@ export async function fetchAllBusinesses(): Promise<AdminBusinessRow[]> {
     is_featured: r.is_featured,
     is_founding_member: r.is_founding_member,
     is_claimed: r.is_claimed,
+    stand_code: r.stand_code ?? null,
     created_at: r.created_at,
     owner_email: r.owner_id ? (emailMap.get(r.owner_id) ?? null) : null,
   }));
@@ -388,6 +390,18 @@ export async function setBusinessFeatured(
     .from("businesses")
     .update({ is_featured: isFeatured })
     .eq("id", businessId);
+}
+
+export async function setBusinessStandCode(
+  businessId: string,
+  standCode: string | null,
+): Promise<void> {
+  const db = await adminClient();
+  const code = standCode ? standCode.trim().toUpperCase() : null;
+  if (code && code.length !== 5) {
+    throw new Error("Stand code must be exactly 5 characters.");
+  }
+  await db.from("businesses").update({ stand_code: code }).eq("id", businessId);
 }
 
 export async function extendMembership(

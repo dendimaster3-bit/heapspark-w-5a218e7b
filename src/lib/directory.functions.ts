@@ -73,7 +73,7 @@ export const getMyBusinesses = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("businesses")
       .select(
-        "id, slug, name, logo, cover, category_slug, description, district_slug, locality_slug, address, phone, whatsapp, email, website, google_maps_url, google_review_link, services, products, social, hours, promo_offer, is_featured, is_founding_member, founding_partner_category, status, rating, review_count, created_at, updated_at",
+        "id, slug, name, logo, cover, category_slug, description, district_slug, locality_slug, address, phone, whatsapp, email, website, google_maps_url, google_review_link, services, products, social, hours, promo_offer, is_featured, is_founding_member, founding_partner_category, status, rating, review_count, stand_code, created_at, updated_at",
       )
       .eq("owner_id", context.userId)
       .order("created_at", { ascending: false });

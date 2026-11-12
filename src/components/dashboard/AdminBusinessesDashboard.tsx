@@ -19,6 +19,7 @@ import {
   adminGetBusinesses,
   adminSetBusinessStatus,
   adminSetBusinessFeatured,
+  adminSetBusinessStandCode,
   adminExtendMembership,
 } from "@/lib/admin.functions";
 import { toast } from "sonner";
@@ -34,10 +35,14 @@ export function AdminBusinessesDashboard() {
   const fetchBusinesses = useServerFn(adminGetBusinesses);
   const statusFn = useServerFn(adminSetBusinessStatus);
   const featureFn = useServerFn(adminSetBusinessFeatured);
+  const standCodeFn = useServerFn(adminSetBusinessStandCode);
   const extendFn = useServerFn(adminExtendMembership);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const [standCodeDraft, setStandCodeDraft] = useState<Record<string, string>>(
+    {},
+  );
 
   const { data: businesses = [], isLoading } = useQuery({
     queryKey: ["admin-businesses"],
@@ -90,6 +95,16 @@ export function AdminBusinessesDashboard() {
     mutationFn: (p: { business_id: string; is_featured: boolean }) =>
       featureFn({ data: p }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const standCodeMutation = useMutation({
+    mutationFn: (p: { business_id: string; stand_code: string | null }) =>
+      standCodeFn({ data: p }),
+    onSuccess: () => {
+      toast.success("Stand code updated.");
       queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -241,6 +256,47 @@ export function AdminBusinessesDashboard() {
                   >
                     <Clock className="w-3.5 h-3.5" /> +30 days
                   </Button>
+                </div>
+
+                {/* Stand code editor */}
+                <div className="flex items-center gap-2 flex-wrap border-t pt-3">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Stand code:
+                  </span>
+                  <Input
+                    value={standCodeDraft[b.id] ?? b.stand_code ?? ""}
+                    onChange={(e) =>
+                      setStandCodeDraft((d) => ({
+                        ...d,
+                        [b.id]: e.target.value.toUpperCase().slice(0, 5),
+                      }))
+                    }
+                    placeholder="5 chars"
+                    maxLength={5}
+                    className="h-8 w-28 font-mono tracking-widest text-sm"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={standCodeMutation.isPending}
+                    onClick={() => {
+                      const val = standCodeDraft[b.id] ?? b.stand_code ?? "";
+                      standCodeMutation.mutate({
+                        business_id: b.id,
+                        stand_code: val.trim() ? val.trim() : null,
+                      });
+                    }}
+                  >
+                    Save code
+                  </Button>
+                  {b.stand_code && (
+                    <span className="text-xs text-muted-foreground">
+                      Current:{" "}
+                      <span className="font-mono font-semibold text-foreground">
+                        {b.stand_code}
+                      </span>
+                    </span>
+                  )}
                 </div>
               </CardContent>
             </Card>

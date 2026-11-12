@@ -37,6 +37,7 @@ export interface BusinessRow {
   rating: number | null;
   review_count: number | null;
   gallery: string[] | null;
+  stand_code: string | null;
   created_at: string;
 }
 

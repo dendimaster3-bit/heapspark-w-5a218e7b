@@ -19,6 +19,7 @@ import {
   markPaymentPaid,
   requireSuperadmin,
   setBusinessFeatured,
+  setBusinessStandCode,
   setBusinessStatus,
   setFoundingStatus,
   setUserBanned,
@@ -148,6 +149,27 @@ export const adminSetBusinessFeatured = createServerFn({ method: "POST" })
       data.is_featured ? "feature_business" : "unfeature_business",
       "business",
       data.business_id,
+    );
+    return { ok: true };
+  });
+
+const standCodeSchema = z.object({
+  business_id: z.string().uuid(),
+  stand_code: z.string().max(5).nullable().optional(),
+});
+
+export const adminSetBusinessStandCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => standCodeSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    await requireSuperadmin(context.userId);
+    await setBusinessStandCode(data.business_id, data.stand_code ?? null);
+    await writeAudit(
+      context.userId,
+      "set_stand_code",
+      "business",
+      data.business_id,
+      { stand_code: data.stand_code ?? null },
     );
     return { ok: true };
   });
