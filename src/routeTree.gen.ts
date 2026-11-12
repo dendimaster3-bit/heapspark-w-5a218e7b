@@ -67,6 +67,7 @@ import { Route as AuthenticatedDashboardPlansRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardPricingSettingsRouteImport } from './routes/_authenticated/dashboard/pricing-settings'
 import { Route as AuthenticatedDashboardReviewShowcaseRouteImport } from './routes/_authenticated/dashboard/review-showcase'
 import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_authenticated/dashboard/reviews'
+import { Route as AuthenticatedDashboardRoadmapRouteImport } from './routes/_authenticated/dashboard/roadmap'
 import { Route as AuthenticatedDashboardSavedRouteImport } from './routes/_authenticated/dashboard/saved'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardUsersRouteImport } from './routes/_authenticated/dashboard/users'
@@ -396,6 +397,12 @@ const AuthenticatedDashboardReviewsRoute =
     path: '/reviews',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardRoadmapRoute =
+  AuthenticatedDashboardRoadmapRouteImport.update({
+    id: '/roadmap',
+    path: '/roadmap',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardSavedRoute =
   AuthenticatedDashboardSavedRouteImport.update({
     id: '/saved',
@@ -520,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
   '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
+  '/dashboard/roadmap': typeof AuthenticatedDashboardRoadmapRoute
   '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
@@ -589,6 +597,7 @@ export interface FileRoutesByTo {
   '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
   '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
+  '/dashboard/roadmap': typeof AuthenticatedDashboardRoadmapRoute
   '/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/users': typeof AuthenticatedDashboardUsersRoute
@@ -662,6 +671,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
   '/_authenticated/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/_authenticated/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
+  '/_authenticated/dashboard/roadmap': typeof AuthenticatedDashboardRoadmapRoute
   '/_authenticated/dashboard/saved': typeof AuthenticatedDashboardSavedRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/users': typeof AuthenticatedDashboardUsersRoute
@@ -735,6 +745,7 @@ export interface FileRouteTypes {
     | '/dashboard/pricing-settings'
     | '/dashboard/review-showcase'
     | '/dashboard/reviews'
+    | '/dashboard/roadmap'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/dashboard/users'
@@ -804,6 +815,7 @@ export interface FileRouteTypes {
     | '/dashboard/pricing-settings'
     | '/dashboard/review-showcase'
     | '/dashboard/reviews'
+    | '/dashboard/roadmap'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/dashboard/users'
@@ -876,6 +888,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/pricing-settings'
     | '/_authenticated/dashboard/review-showcase'
     | '/_authenticated/dashboard/reviews'
+    | '/_authenticated/dashboard/roadmap'
     | '/_authenticated/dashboard/saved'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/users'
@@ -1338,6 +1351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardReviewsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/roadmap': {
+      id: '/_authenticated/dashboard/roadmap'
+      path: '/roadmap'
+      fullPath: '/dashboard/roadmap'
+      preLoaderRoute: typeof AuthenticatedDashboardRoadmapRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/saved': {
       id: '/_authenticated/dashboard/saved'
       path: '/saved'
@@ -1450,6 +1470,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardPricingSettingsRoute: typeof AuthenticatedDashboardPricingSettingsRoute
   AuthenticatedDashboardReviewShowcaseRoute: typeof AuthenticatedDashboardReviewShowcaseRoute
   AuthenticatedDashboardReviewsRoute: typeof AuthenticatedDashboardReviewsRoute
+  AuthenticatedDashboardRoadmapRoute: typeof AuthenticatedDashboardRoadmapRoute
   AuthenticatedDashboardSavedRoute: typeof AuthenticatedDashboardSavedRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardUsersRoute: typeof AuthenticatedDashboardUsersRoute
@@ -1494,6 +1515,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardReviewShowcaseRoute:
       AuthenticatedDashboardReviewShowcaseRoute,
     AuthenticatedDashboardReviewsRoute: AuthenticatedDashboardReviewsRoute,
+    AuthenticatedDashboardRoadmapRoute: AuthenticatedDashboardRoadmapRoute,
     AuthenticatedDashboardSavedRoute: AuthenticatedDashboardSavedRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
     AuthenticatedDashboardUsersRoute: AuthenticatedDashboardUsersRoute,

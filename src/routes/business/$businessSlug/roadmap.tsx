@@ -239,16 +239,16 @@ function RoadmapPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b">
             <div>
               <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
-                <Rocket className="w-3.5 h-3.5" /> Public Ideas & Feature
-                Roadmap
+                <Rocket className="w-3.5 h-3.5" />
+                <span>Feature Roadmap</span>
               </div>
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
                 {data.business_name} Roadmap
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-                See what the team is working on next. Vote on the features you
-                care about most, leave feedback, and follow releases as they go
-                live.
+                See what the team is working on next. Vote on upcoming features
+                you're excited about, leave comments, and follow releases as
+                they go live.
               </p>
             </div>
 

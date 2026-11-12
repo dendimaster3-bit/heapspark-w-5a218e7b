@@ -336,7 +336,10 @@ export async function deleteRoadmapFeature(
   }
 
   // Delete comments & votes first, then the item
-  await db.from("feedback_comments").delete().eq("feedback_item_id", feedbackId);
+  await db
+    .from("feedback_comments")
+    .delete()
+    .eq("feedback_item_id", feedbackId);
   await db.from("feedback_votes").delete().eq("feedback_item_id", feedbackId);
   await db.from("feedback_items").delete().eq("id", feedbackId);
 
