@@ -160,6 +160,54 @@ export function BillingPage() {
             </Card>
           </div>
 
+          {/* Credit history ledger */}
+          {billing.ledger && billing.ledger.length > 0 && (
+            <Card>
+              <CardContent className="p-5">
+                <h2 className="font-semibold mb-3">Credit history</h2>
+                <div className="space-y-2">
+                  {billing.ledger.map((row) => (
+                    <div
+                      key={row.id}
+                      className="flex items-center justify-between text-sm border-b last:border-0 pb-2 last:pb-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
+                            row.kind === "launch"
+                              ? "bg-primary/10 text-primary"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {row.kind === "launch" ? (
+                            <Rocket className="w-3 h-3" />
+                          ) : (
+                            <ShieldCheck className="w-3 h-3" />
+                          )}
+                          {row.kind}
+                        </span>
+                        <span className="text-muted-foreground text-xs">
+                          {row.reason?.replace(/_/g, " ") ?? "—"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-muted-foreground text-xs">
+                          {new Date(row.created_at).toLocaleDateString()}
+                        </span>
+                        <span
+                          className={`font-medium ${row.amount < 0 ? "text-destructive" : "text-emerald-600"}`}
+                        >
+                          {row.amount > 0 ? "+" : ""}
+                          {row.amount}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Plan comparison */}
           <Card>
             <CardContent className="p-5">

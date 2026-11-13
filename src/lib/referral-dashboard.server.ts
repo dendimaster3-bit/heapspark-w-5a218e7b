@@ -394,9 +394,13 @@ export async function requestPayout(
   return { ok: true, payoutId };
 }
 
-export async function convertToCredit(
-  userId: string,
-): Promise<{ ok: boolean; reason?: string; amount?: number }> {
+export async function convertToCredit(userId: string): Promise<{
+  ok: boolean;
+  reason?: string;
+  amount?: number;
+  receiptId?: string;
+  receiptDate?: string;
+}> {
   const db = await adminClient();
   const { data: available } = await db
     .from("referral_earnings")
@@ -407,16 +411,21 @@ export async function convertToCredit(
   const total = earnings.reduce((s, e) => s + Number(e.amount_rs), 0);
   if (total <= 0) return { ok: false, reason: "Nothing available" };
 
-  await db
-    .from("account_credits")
-    .insert({ user_id: userId, amount_rs: total, source: "referral_credit" });
+  const receiptId = `HS-CR-${Date.now().toString(36).toUpperCase()}`;
+  const receiptDate = new Date().toISOString();
+
+  await db.from("account_credits").insert({
+    user_id: userId,
+    amount_rs: total,
+    source: "referral_credit",
+  });
   for (const e of earnings) {
     await db
       .from("referral_earnings")
       .update({ status: "credited" })
       .eq("id", e.id);
   }
-  return { ok: true, amount: total };
+  return { ok: true, amount: total, receiptId, receiptDate };
 }
 
 // ── Admin reads ───────────────────────────────────────────────

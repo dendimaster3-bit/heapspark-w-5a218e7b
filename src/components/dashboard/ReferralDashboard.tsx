@@ -36,6 +36,55 @@ const BANKS = [
   "Other",
 ];
 
+function downloadReceipt(details: {
+  receiptId: string;
+  date: string;
+  amount: number;
+  code: string;
+  name: string | null;
+}) {
+  if (typeof window === "undefined") return;
+  const dateStr = new Date(details.date).toLocaleString();
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Receipt ${details.receiptId}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:600px;margin:40px auto;padding:20px;color:#1a1a1a}
+  .head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #fc6602;padding-bottom:16px;margin-bottom:24px}
+  .logo{font-size:24px;font-weight:800;color:#fc6602}
+  .receipt-id{font-size:13px;color:#666}
+  .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+  .row span:first-child{color:#666}
+  .total{font-size:28px;font-weight:800;color:#1a1a1a;text-align:right;margin-top:24px}
+  .note{margin-top:32px;padding:16px;background:#f8f9fa;border-radius:8px;font-size:13px;color:#666;line-height:1.5}
+  .th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:8px}
+</style></head>
+<body>
+  <div class="head">
+    <div class="logo">Heapspark</div>
+    <div class="receipt-id">Receipt ${details.receiptId}</div>
+  </div>
+  <div class="th">Credit Conversion Receipt</div>
+  <div class="row"><span>Date</span><span>${dateStr}</span></div>
+  <div class="row"><span>Account</span><span>${details.name ?? "Member"} (${details.code})</span></div>
+  <div class="row"><span>Type</span><span>Referral earnings &rarr; Heapspark credit</span></div>
+  <div class="row"><span>Status</span><span>Completed</span></div>
+  <div class="total">+Rs ${details.amount.toFixed(2)}</div>
+  <div class="note">This receipt confirms that Rs ${details.amount.toFixed(2)} of referral earnings has been converted to Heapspark account credit. Credit is applied automatically at your next checkout. For questions, contact support@heapspark.com.</div>
+  <script>window.onload=function(){window.print()}</script>
+</body></html>`;
+  const blob = new Blob([html], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, "_blank");
+  if (!w) {
+    // Fallback: trigger download
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `heapspark-receipt-${details.receiptId}.html`;
+    a.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 function StatCard({
   icon: Icon,
   label,
@@ -158,6 +207,16 @@ export function ReferralDashboard({
       const res = await convertCredit();
       if (res.ok) {
         toast.success(`Rs ${res.amount} moved to Heapspark credit`);
+        // Auto-download receipt
+        if (res.receiptId && res.receiptDate && data.code) {
+          downloadReceipt({
+            receiptId: res.receiptId,
+            date: res.receiptDate,
+            amount: res.amount!,
+            code: data.code.code,
+            name: data.code.full_name,
+          });
+        }
         const fresh = await fetchReferralDashboard();
         setData(fresh);
       } else {

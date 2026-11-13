@@ -199,6 +199,28 @@ export async function getStaffMembers(
   return data as unknown as StaffMemberRow[];
 }
 
+export interface CreditLedgerRow {
+  id: string;
+  kind: string;
+  amount: number;
+  reason: string | null;
+  created_at: string;
+}
+
+/** Get the full credit ledger for a business (grants and usages). */
+export async function getCreditLedger(
+  businessId: string,
+): Promise<CreditLedgerRow[]> {
+  const db = await adminClient();
+  const { data, error } = await db
+    .from("credits")
+    .select("id, kind, amount, reason, created_at")
+    .eq("business_id", businessId)
+    .order("created_at", { ascending: false });
+  if (error || !data) return [];
+  return data as unknown as CreditLedgerRow[];
+}
+
 /** Get current active membership info for a business (including founding status & renewal). */
 export async function getBusinessBillingInfo(businessId: string) {
   const db = await adminClient();
@@ -228,6 +250,7 @@ export async function getBusinessBillingInfo(businessId: string) {
     .order("created_at", { ascending: false });
 
   const credits = await getCreditBalances(businessId);
+  const ledger = await getCreditLedger(businessId);
 
   return {
     business: bus,
@@ -240,6 +263,7 @@ export async function getBusinessBillingInfo(businessId: string) {
     },
     payments: payments ?? [],
     credits,
+    ledger,
   };
 }
 
