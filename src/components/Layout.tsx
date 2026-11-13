@@ -10,15 +10,14 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, TrendingUp } from "lucide-react";
+import { Menu, TrendingUp, Bell } from "lucide-react";
+import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 import { SidebarAdRails, MobileAdTicker } from "@/components/SidebarAdRails";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { MobileAuthSheet } from "@/components/auth/MobileAuthSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { openWhatsAppChannelModal } from "@/components/WhatsAppChannelModal";
-import { MoreDropdownMenu } from "@/components/MoreDropdownMenu";
-import { SiteFooter } from "@/components/SiteFooter";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -119,7 +118,40 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                   <NavigationMenuItem>
                     <NavigationMenuTrigger>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <MoreDropdownMenu />
+                      <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
+                        <ListItem to="/categories" title="Categories">
+                          Browse all 17 local business categories across
+                          Mauritius.
+                        </ListItem>
+                        <ListItem to="/locations" title="Locations">
+                          Explore businesses across all 9 districts and 150+
+                          localities.
+                        </ListItem>
+                        <ListItem to="/advertise" title="Advertise">
+                          Main ad spots, featured placements and category spots.
+                        </ListItem>
+                        <ListItem
+                          to="/offer/smart-website"
+                          title="Smart Website"
+                        >
+                          1-page and 5-page fast business websites.
+                        </ListItem>
+                        <ListItem
+                          to="/software/heapspark-ai"
+                          title="Heapspark AI"
+                        >
+                          AI solutions to automate and scale.
+                        </ListItem>
+                        <ListItem to="/partner" title="Partner Network">
+                          Become a Heapspark partner.
+                        </ListItem>
+                        <ListItem
+                          to="/referral-program"
+                          title="Referral Program"
+                        >
+                          Earn discounts for referrals.
+                        </ListItem>
+                      </ul>
                     </NavigationMenuContent>
                   </NavigationMenuItem>
                 </NavigationMenuList>
@@ -285,10 +317,230 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         {children ?? <Outlet />}
       </main>
       <MobileAdTicker position="bottom" />
-      <SiteFooter />
+      <footer className="border-t bg-black text-white py-16">
+        <div className="container grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="space-y-4 md:col-span-1">
+            <h3 className="font-bold text-lg">Heapspark</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              Mauritius' local business directory & growth platform. Discover
+              local. Grow local.
+            </p>
+          </div>
+          <div className="space-y-4">
+            <h3 className="font-bold text-lg">Discover</h3>
+            <ul className="space-y-2 text-sm text-zinc-400">
+              <li>
+                <Link
+                  to="/directory"
+                  className="hover:text-white transition-colors"
+                >
+                  Directory
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/categories"
+                  className="hover:text-white transition-colors"
+                >
+                  Categories
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/locations"
+                  className="hover:text-white transition-colors"
+                >
+                  Locations
+                </Link>
+              </li>
+              <li>
+                <Link to="/jobs" className="hover:text-white transition-colors">
+                  Jobs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/business-for-sale"
+                  className="hover:text-white transition-colors"
+                >
+                  Businesses For Sale
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/launchpad"
+                  className="hover:text-white transition-colors"
+                >
+                  Launchpad
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/directory#write-review"
+                  className="hover:text-white transition-colors"
+                >
+                  Write a review
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/for-businesses#how-reviews"
+                  className="hover:text-white transition-colors"
+                >
+                  How reviews work
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div className="space-y-4">
+            <h3 className="font-bold text-lg">For Businesses</h3>
+            <ul className="space-y-2 text-sm text-zinc-400">
+              <li>
+                <Link
+                  to="/for-businesses"
+                  className="hover:text-white transition-colors"
+                >
+                  List Your Business
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/for-businesses#plans"
+                  className="hover:text-white transition-colors"
+                >
+                  Plans &amp; pricing
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/advertise"
+                  className="text-primary hover:underline font-semibold transition-colors flex items-center gap-1"
+                >
+                  Advertise With Us
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/for-businesses#showcase"
+                  className="hover:text-white transition-colors"
+                >
+                  Review showcase
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/offer/smart-website"
+                  className="hover:text-white transition-colors"
+                >
+                  Smart Website
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/partner"
+                  className="hover:text-white transition-colors"
+                >
+                  Partner Network
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="hover:text-white transition-colors"
+                >
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div className="space-y-4">
+            <h3 className="font-bold text-lg">Company & Legal</h3>
+            <ul className="space-y-2 text-sm text-zinc-400">
+              <li>
+                <Link
+                  to="/software/heapspark-ai"
+                  className="hover:text-white transition-colors"
+                >
+                  Heapspark AI
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/referral-program"
+                  className="hover:text-white transition-colors"
+                >
+                  Referral Program
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/privacy-policy"
+                  className="hover:text-white transition-colors"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/refund-policy"
+                  className="hover:text-white transition-colors"
+                >
+                  Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/terms-conditions"
+                  className="hover:text-white transition-colors"
+                >
+                  Terms & Conditions
+                </Link>
+              </li>
+              <li>contact@heapspark.com</li>
+              <li>+230 5895 7813</li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openWhatsAppChannelModal}
+                  className="mt-1 inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  <Bell className="w-3.5 h-3.5" />
+                  Get alerts on WhatsApp
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </footer>
       <MobileTabBar />
     </div>
   );
 };
+
+const ListItem = React.forwardRef<
+  React.ElementRef<"a">,
+  React.ComponentPropsWithoutRef<"a"> & { to: string }
+>(({ className, title, children, to, ...props }, ref) => {
+  return (
+    <li>
+      <NavigationMenuLink asChild>
+        <Link
+          to={to}
+          className={cn(
+            "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+            className,
+          )}
+          {...(props as any)}
+        >
+          <div className="text-sm font-medium leading-none">{title}</div>
+          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground mt-1">
+            {children}
+          </p>
+        </Link>
+      </NavigationMenuLink>
+    </li>
+  );
+});
+ListItem.displayName = "ListItem";
 
 export default Layout;
