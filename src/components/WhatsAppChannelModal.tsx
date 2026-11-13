@@ -1,31 +1,10 @@
-import { useState, useEffect, useCallback } from "react";
-import {
-  X,
-  Sparkles,
-  Bell,
-  ArrowRight,
-  CheckCircle2,
-  Users,
-  MessageCircle,
-} from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { X, Sparkles, Bell, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const WHATSAPP_CHANNEL_URL =
   "https://whatsapp.com/channel/0029VbB7nUkAYlUHnC5MI52J";
-const STORAGE_KEY = "heapspark_wa_channel_dismissed_until";
 const OPEN_EVENT = "heapspark:open-wa-channel";
-
-// Lightweight highlight data. These are static marketing highlights shown
-// in the card; swap with live channel data later if an API becomes available.
-const SUBSCRIBER_COUNT = "1,200+";
-const LATEST_POSTS: { tag: string; text: string }[] = [
-  {
-    tag: "New business",
-    text: "Lekip Chennai Emplas just listed in Port Louis",
-  },
-  { tag: "Hiring", text: "3 new jobs posted in Pamplemousses today" },
-  { tag: "For sale", text: "A profitable café in Curepipe is now for sale" },
-];
 
 export function openWhatsAppChannelModal() {
   if (typeof window === "undefined") return;
@@ -34,41 +13,50 @@ export function openWhatsAppChannelModal() {
 
 export function WhatsAppChannelModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const autoDismissTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const retriggerTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const open = useCallback(() => setIsOpen(true), []);
+  const open = useCallback(() => {
+    setIsOpen(true);
+    // When opened manually or automatically, schedule auto-hide after 15 seconds
+    if (autoDismissTimerRef.current) clearTimeout(autoDismissTimerRef.current);
+    autoDismissTimerRef.current = setTimeout(() => {
+      setIsOpen(false);
+    }, 15000);
+  }, []);
 
   useEffect(() => {
-    // Allow other components (footer, announcement banner) to re-open the card.
+    // Listen for manual re-open requests (top bar, footer, etc.)
     window.addEventListener(OPEN_EVENT, open);
     return () => window.removeEventListener(OPEN_EVENT, open);
   }, [open]);
 
   useEffect(() => {
-    try {
-      const dismissedUntil = localStorage.getItem(STORAGE_KEY);
-      if (dismissedUntil && Date.now() < Number(dismissedUntil)) {
-        return;
-      }
-    } catch {
-      /* localStorage may fail in private mode */
-    }
+    // 1. As soon as the website opens: pop-up appears immediately
+    // Show for 15 seconds
+    setIsOpen(true);
+    autoDismissTimerRef.current = setTimeout(() => {
+      setIsOpen(false);
+    }, 15000);
 
-    // Delay so the user experiences the page first.
-    const timer = setTimeout(() => {
-      setIsOpen(true);
-    }, 4500);
+    // 2. If customer is still on the website for more than 1 minute (60 seconds):
+    // Reappear for another 15 seconds
+    retriggerTimerRef.current = setTimeout(() => {
+      open();
+    }, 60000);
 
-    return () => clearTimeout(timer);
-  }, []);
+    return () => {
+      if (autoDismissTimerRef.current)
+        clearTimeout(autoDismissTimerRef.current);
+      if (retriggerTimerRef.current) clearTimeout(retriggerTimerRef.current);
+    };
+  }, [open]);
 
   const handleDismiss = () => {
     setIsOpen(false);
-    try {
-      // Dismiss for 3 days.
-      const expire = Date.now() + 3 * 24 * 60 * 60 * 1000;
-      localStorage.setItem(STORAGE_KEY, expire.toString());
-    } catch {
-      /* ignore */
+    if (autoDismissTimerRef.current) {
+      clearTimeout(autoDismissTimerRef.current);
+      autoDismissTimerRef.current = null;
     }
   };
 
@@ -132,34 +120,6 @@ export function WhatsAppChannelModal() {
             </p>
           </div>
         </div>
-
-        {/* Subscriber + post highlights */}
-        <div className="relative mb-3 flex items-center gap-2 rounded-lg bg-white/5 border border-white/10 px-3 py-2">
-          <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-sm">
-            <Users className="w-4 h-4" />
-            <span>{SUBSCRIBER_COUNT}</span>
-          </div>
-          <span className="text-[11px] text-slate-400">subscribers</span>
-          <div className="ml-auto flex items-center gap-1 text-[11px] text-slate-300">
-            <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Latest alerts</span>
-          </div>
-        </div>
-
-        {/* Latest post highlights */}
-        <ul className="relative space-y-1.5 mb-4">
-          {LATEST_POSTS.map((post) => (
-            <li
-              key={post.text}
-              className="flex items-start gap-2 text-[11px] sm:text-xs text-slate-300"
-            >
-              <span className="shrink-0 mt-0.5 rounded bg-primary/15 text-primary px-1.5 py-0.5 font-semibold text-[10px]">
-                {post.tag}
-              </span>
-              <span className="leading-snug">{post.text}</span>
-            </li>
-          ))}
-        </ul>
 
         {/* Value proposition */}
         <p className="relative text-[11px] sm:text-xs text-slate-300 leading-relaxed mb-3">

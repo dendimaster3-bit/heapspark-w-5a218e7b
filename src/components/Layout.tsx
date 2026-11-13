@@ -23,6 +23,28 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Slim Top Announcement Bar */}
+      <div className="bg-gradient-to-r from-[#0d111d] via-[#161f36] to-[#0d111d] text-white text-xs border-b border-primary/20 py-2 px-3 sm:px-4">
+        <div className="container flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 truncate">
+            <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="truncate font-medium text-slate-200">
+              🇲🇺 Be first to know about new Mauritian businesses, jobs &amp;
+              launches.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={openWhatsAppChannelModal}
+            className="shrink-0 inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer group"
+          >
+            <span>Get first alerts on WhatsApp</span>
+            <span className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </button>
+        </div>
+      </div>
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-6 md:gap-10">
