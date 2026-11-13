@@ -131,13 +131,38 @@ export async function getReferralDashboard(
   const db = await adminClient();
   const settings = await getReferralSettings();
 
-  const { data: codeData } = await db
+  let { data: codeData } = await db
     .from("referral_codes")
     .select(
       "code, user_id, full_name, email, phone, clicks, disabled, created_at",
     )
     .eq("user_id", userId)
     .maybeSingle();
+
+  // If user does not have a code yet, automatically generate one for them
+  if (!codeData) {
+    try {
+      const { data: profile } = await db
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", userId)
+        .maybeSingle();
+      const name =
+        (profile as { full_name?: string | null })?.full_name || "MEMBER";
+      const email = (profile as { email?: string | null })?.email || null;
+      const { getOrCreateReferralCode } =
+        await import("./referral-core.server");
+      codeData = (await getOrCreateReferralCode(
+        userId,
+        name,
+        email,
+        null,
+      )) as unknown as typeof codeData;
+    } catch (err) {
+      console.error("Auto-generate referral code error:", err);
+    }
+  }
+
   const code = (codeData as unknown as ReferralCodeRecord) ?? null;
 
   const { data: referralsRaw } = await db

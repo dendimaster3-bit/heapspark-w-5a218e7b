@@ -175,59 +175,72 @@ export function ReferralDashboard({
   return (
     <div className="space-y-6">
       {/* Code + share */}
-      {data.code && (
-        <div className="rounded-xl border bg-card p-5">
-          <h3 className="font-bold mb-3 flex items-center gap-2">
-            <Gift className="w-4 h-4 text-primary" /> Your referral code
-          </h3>
-          <div className="flex items-center justify-between gap-3 border-2 border-dashed border-primary/40 rounded-xl bg-primary/5 px-4 py-3 mb-3">
-            <code className="text-2xl font-extrabold tracking-widest text-primary">
-              {data.code.code}
-            </code>
-            <Button size="sm" variant="outline" onClick={copyCode}>
-              {copiedCode ? (
-                <Check className="h-4 w-4 mr-1" />
-              ) : (
-                <Copy className="h-4 w-4 mr-1" />
-              )}
-              {copiedCode ? "Copied" : "Copy"}
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 border rounded-lg px-3 py-2 flex-1 min-w-[200px]">
-              <span className="text-sm text-muted-foreground truncate">
-                {referralLink}
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={copyLink}
-                className="ml-auto shrink-0"
-              >
-                {copiedLink ? (
-                  <Check className="h-4 w-4" />
+      <div className="rounded-xl border bg-card p-5">
+        <h3 className="font-bold mb-3 flex items-center gap-2">
+          <Gift className="w-4 h-4 text-primary" /> Your referral code
+        </h3>
+        {data.code ? (
+          <div>
+            <div className="flex items-center justify-between gap-3 border-2 border-dashed border-primary/40 rounded-xl bg-primary/5 px-4 py-3 mb-3">
+              <code className="text-2xl font-extrabold tracking-widest text-primary">
+                {data.code.code}
+              </code>
+              <Button size="sm" variant="outline" onClick={copyCode}>
+                {copiedCode ? (
+                  <Check className="h-4 w-4 mr-1" />
                 ) : (
-                  <Share2 className="h-4 w-4" />
+                  <Copy className="h-4 w-4 mr-1" />
                 )}
+                {copiedCode ? "Copied" : "Copy"}
               </Button>
             </div>
-            <Button
-              variant="outline"
-              onClick={shareWhatsApp}
-              className="shrink-0"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-4 h-4 mr-1.5 fill-emerald-600"
-                xmlns="http://www.w3.org/2000/svg"
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 border rounded-lg px-3 py-2 flex-1 min-w-[200px]">
+                <span className="text-sm text-muted-foreground truncate">
+                  {referralLink}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={copyLink}
+                  className="ml-auto shrink-0"
+                >
+                  {copiedLink ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Share2 className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+              <Button
+                variant="outline"
+                onClick={shareWhatsApp}
+                className="shrink-0"
               >
-                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.13c-.24.68-1.42 1.31-1.96 1.36-.5.05-1.14.07-1.84-.11-.42-.13-.97-.31-1.67-.61-2.94-1.27-4.86-4.23-5-4.43-.14-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.58-.37.78-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.82 2.04.89 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.35.07.13.07.74-.17 1.42z" />
-              </svg>
-              WhatsApp share
-            </Button>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-4 h-4 mr-1.5 fill-emerald-600"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.13c-.24.68-1.42 1.31-1.96 1.36-.5.05-1.14.07-1.84-.11-.42-.13-.97-.31-1.67-.61-2.94-1.27-4.86-4.23-5-4.43-.14-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.58-.37.78-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.82 2.04.89 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.35.07.13.07.74-.17 1.42z" />
+                </svg>
+                WhatsApp share
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="text-sm text-muted-foreground">
+            No referral code found yet. Visit{" "}
+            <a
+              href="/referral-program"
+              className="text-primary underline font-medium"
+            >
+              /referral-program
+            </a>{" "}
+            to generate your code.
+          </div>
+        )}
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
