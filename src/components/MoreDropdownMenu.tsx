@@ -13,12 +13,12 @@ function MoreMenuLink({ to, icon, label }: MoreMenuLinkProps) {
     <NavigationMenuLink asChild>
       <Link
         to={to}
-        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-neutral-300 hover:text-white hover:bg-neutral-800/80 transition-colors group select-none outline-hidden"
+        className="flex items-center gap-3.5 px-3 py-2 rounded-lg text-neutral-300 hover:text-white hover:bg-neutral-800/70 transition-colors group select-none outline-hidden"
       >
-        <span className="w-5 h-5 flex items-center justify-center shrink-0 opacity-70 group-hover:opacity-100 group-hover:text-primary transition-all">
+        <span className="w-5 h-5 flex items-center justify-center shrink-0 text-neutral-400 group-hover:text-primary transition-colors">
           {icon}
         </span>
-        <span className="font-medium text-[13.5px] leading-tight truncate">
+        <span className="font-normal text-[14px] leading-tight truncate tracking-tight">
           {label}
         </span>
       </Link>
@@ -28,25 +28,26 @@ function MoreMenuLink({ to, icon, label }: MoreMenuLinkProps) {
 
 export function MoreDropdownMenu() {
   return (
-    <div className="w-[540px] p-4 bg-[#1a1b1e] text-neutral-200 border border-neutral-800 rounded-xl shadow-2xl">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-        {/* Column 1 */}
+    <div className="w-[520px] p-3.5 bg-[#18191c] text-neutral-200 border border-neutral-800/90 rounded-2xl shadow-2xl backdrop-blur-md">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+        {/* Left Column */}
         <div className="flex flex-col space-y-0.5">
           <MoreMenuLink
             to="/directory#guidelines"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                <path d="M6 6h10" />
-                <path d="M6 10h10" />
+                <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2Z" />
+                <path d="M7 8h8" />
+                <path d="M7 12h8" />
+                <path d="M7 16h5" />
               </svg>
             }
             label="Community Rules"
@@ -56,11 +57,11 @@ export function MoreDropdownMenu() {
             to="/directory"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -77,11 +78,11 @@ export function MoreDropdownMenu() {
             to="/offer/smart-website"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -97,11 +98,11 @@ export function MoreDropdownMenu() {
             to="/#faq"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -117,11 +118,11 @@ export function MoreDropdownMenu() {
             to="/contact"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -135,11 +136,11 @@ export function MoreDropdownMenu() {
             to="/software/heapspark-ai"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -155,11 +156,11 @@ export function MoreDropdownMenu() {
             to="/partner"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -171,17 +172,17 @@ export function MoreDropdownMenu() {
           />
         </div>
 
-        {/* Column 2 */}
+        {/* Right Column */}
         <div className="flex flex-col space-y-0.5">
           <MoreMenuLink
             to="/referral-program"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -197,11 +198,11 @@ export function MoreDropdownMenu() {
             to="/advertise"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -216,11 +217,11 @@ export function MoreDropdownMenu() {
             to="/launchpad"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -239,11 +240,11 @@ export function MoreDropdownMenu() {
             to="/for-businesses"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -258,16 +259,16 @@ export function MoreDropdownMenu() {
             to="/#faq"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
                 <circle cx="12" cy="12" r="10" />
-                <path d="9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                 <path d="M12 17h.01" />
               </svg>
             }
@@ -278,16 +279,16 @@ export function MoreDropdownMenu() {
             to="/categories"
             icon={
               <svg
-                className="w-4 h-4 text-neutral-400"
+                className="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-                <rect width="20" height="14" x="2" y="6" rx="2" />
+                <rect width="20" height="14" x="2" y="7" rx="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
               </svg>
             }
             label="Free Tools"
