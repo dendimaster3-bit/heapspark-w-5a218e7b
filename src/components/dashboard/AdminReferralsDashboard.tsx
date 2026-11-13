@@ -430,7 +430,9 @@ function CreditsTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4">
-        <div className="text-xs text-muted-foreground">Total credit outstanding</div>
+        <div className="text-xs text-muted-foreground">
+          Total credit outstanding
+        </div>
         <div className="text-2xl font-bold">Rs {(total ?? 0).toFixed(0)}</div>
       </div>
       {balances.length === 0 ? (
@@ -448,7 +450,9 @@ function CreditsTab() {
           <tbody>
             {balances.map((b) => (
               <tr key={b.user_id} className="border-b last:border-0">
-                <td className="py-2 font-mono text-xs">{b.user_id.slice(0, 8)}</td>
+                <td className="py-2 font-mono text-xs">
+                  {b.user_id.slice(0, 8)}
+                </td>
                 <td className="py-2">{b.full_name ?? "—"}</td>
                 <td className="py-2 text-right font-medium">
                   Rs {b.balance.toFixed(0)}
@@ -460,7 +464,9 @@ function CreditsTab() {
                     onClick={async () => {
                       setSelectedUser(b.user_id);
                       setLedger(
-                        await adminGetUserLedger({ data: { user_id: b.user_id } }),
+                        await adminGetUserLedger({
+                          data: { user_id: b.user_id },
+                        }),
                       );
                     }}
                   >
@@ -476,7 +482,11 @@ function CreditsTab() {
         <div className="rounded-xl border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold">Credit ledger</h3>
-            <Button size="sm" variant="ghost" onClick={() => setSelectedUser(null)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setSelectedUser(null)}
+            >
               Close
             </Button>
           </div>
@@ -501,9 +511,13 @@ function CreditsTab() {
               onClick={async () => {
                 const amt = Number(amount);
                 if (!amt || !reason) return;
-                await addCredit({ data: { user_id: selectedUser, amount: amt, reason } });
+                await addCredit({
+                  data: { user_id: selectedUser, amount: amt, reason },
+                });
                 toast.success("Credit added");
-                setLedger(await adminGetUserLedger({ data: { user_id: selectedUser } }));
+                setLedger(
+                  await adminGetUserLedger({ data: { user_id: selectedUser } }),
+                );
                 const res = await adminGetCredits();
                 setBalances(res.balances);
                 setTotal(res.total);
@@ -517,9 +531,13 @@ function CreditsTab() {
               onClick={async () => {
                 const amt = Number(amount);
                 if (!amt || !reason) return;
-                await removeCredit({ data: { user_id: selectedUser, amount: amt, reason } });
+                await removeCredit({
+                  data: { user_id: selectedUser, amount: amt, reason },
+                });
                 toast.success("Credit removed");
-                setLedger(await adminGetUserLedger({ data: { user_id: selectedUser } }));
+                setLedger(
+                  await adminGetUserLedger({ data: { user_id: selectedUser } }),
+                );
                 const res = await adminGetCredits();
                 setBalances(res.balances);
                 setTotal(res.total);
@@ -539,7 +557,11 @@ function CreditsTab() {
                     {e.source.replace(/_/g, " ")} ·{" "}
                     {new Date(e.created_at).toLocaleDateString()}
                   </span>
-                  <span className={e.amount_rs > 0 ? "text-emerald-600" : "text-destructive"}>
+                  <span
+                    className={
+                      e.amount_rs > 0 ? "text-emerald-600" : "text-destructive"
+                    }
+                  >
                     {e.amount_rs > 0 ? "+" : ""}Rs {e.amount_rs.toFixed(0)}
                   </span>
                 </div>

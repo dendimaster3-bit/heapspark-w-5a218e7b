@@ -142,14 +142,19 @@ export async function applyCreditToPayment(
  * move available referral earnings to credit automatically.
  * Called from the daily cron and after reward release.
  */
-export async function autoCreditAvailableRewards(userId: string): Promise<number> {
+export async function autoCreditAvailableRewards(
+  userId: string,
+): Promise<number> {
   const db = await adminClient();
   const { data: profile } = await db
     .from("profiles")
     .select("auto_credit_membership")
     .eq("id", userId)
     .maybeSingle();
-  if (!(profile as { auto_credit_membership?: boolean } | null)?.auto_credit_membership)
+  if (
+    !(profile as { auto_credit_membership?: boolean } | null)
+      ?.auto_credit_membership
+  )
     return 0;
 
   const { data: available } = await db
@@ -204,7 +209,10 @@ export async function adminGetAllCreditBalances(): Promise<
       .select("id, full_name")
       .in("id", userIds);
     const nameMap = new Map<string, string | null>();
-    for (const p of (profiles ?? []) as { id: string; full_name: string | null }[]) {
+    for (const p of (profiles ?? []) as {
+      id: string;
+      full_name: string | null;
+    }[]) {
       nameMap.set(p.id, p.full_name);
     }
     for (const uid of userIds) {
@@ -243,9 +251,7 @@ export async function adminRemoveCredit(
 
 export async function adminGetTotalCreditOutstanding(): Promise<number> {
   const db = await adminClient();
-  const { data } = await db
-    .from("account_credits")
-    .select("amount_rs");
+  const { data } = await db.from("account_credits").select("amount_rs");
   return ((data ?? []) as { amount_rs: number }[]).reduce(
     (s, r) => s + Number(r.amount_rs),
     0,
@@ -260,7 +266,10 @@ export async function getAutoCreditFlag(userId: string): Promise<boolean> {
     .select("auto_credit_membership")
     .eq("id", userId)
     .maybeSingle();
-  return (data as { auto_credit_membership?: boolean } | null)?.auto_credit_membership === true;
+  return (
+    (data as { auto_credit_membership?: boolean } | null)
+      ?.auto_credit_membership === true
+  );
 }
 
 /** Set the auto-credit flag for a user. */
@@ -325,16 +334,12 @@ export async function getMonthlyMembershipRs(
     .select(priceKey)
     .eq("id", 1)
     .maybeSingle();
-  const price = Number(
-    (s as Record<string, unknown> | null)?.[priceKey] ?? 0,
-  );
+  const price = Number((s as Record<string, unknown> | null)?.[priceKey] ?? 0);
   return m.billing_cycle === "yearly" ? price / 12 : price;
 }
 
 /** Export ledger as CSV for admin. */
-export function creditLedgerToCsv(
-  entries: CreditLedgerEntry[],
-): string {
+export function creditLedgerToCsv(entries: CreditLedgerEntry[]): string {
   const header = "Date,Source,Amount (Rs),Note";
   const rows = entries.map((e) => {
     const date = new Date(e.created_at).toISOString();

@@ -132,9 +132,8 @@ export const Route = createFileRoute("/api/payments/callback")({
                 (payRow as { amount_rs?: number } | null)?.amount_rs ?? 0,
               );
               if (uid && total > 0) {
-                const { applyCreditToPayment } = await import(
-                  "@/lib/credit.server"
-                );
+                const { applyCreditToPayment } =
+                  await import("@/lib/credit.server");
                 const res = await applyCreditToPayment(uid, paymentId, total);
                 creditApplied = res.creditApplied;
                 fullyPaidByCredit = res.remaining <= 0;

@@ -85,7 +85,8 @@ export function HeaderAuth() {
           </DropdownMenuLabel>
           {creditBalance !== null && creditBalance > 0 && (
             <div className="px-2 py-1.5 text-sm flex items-center gap-2 text-primary font-medium">
-              <Wallet className="w-4 h-4" /> Rs {creditBalance.toFixed(0)} credit
+              <Wallet className="w-4 h-4" /> Rs {creditBalance.toFixed(0)}{" "}
+              credit
             </div>
           )}
           <DropdownMenuSeparator />

@@ -359,8 +359,12 @@ export function ReferralDashboard({
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
               Your rewards cover Rs{" "}
-              {Math.min(data.expectedPerMonth, data.monthlyMembershipRs).toFixed(0)}{" "}
-              of your Rs {data.monthlyMembershipRs.toFixed(0)} monthly membership.{" "}
+              {Math.min(
+                data.expectedPerMonth,
+                data.monthlyMembershipRs,
+              ).toFixed(0)}{" "}
+              of your Rs {data.monthlyMembershipRs.toFixed(0)} monthly
+              membership.{" "}
               {data.expectedPerMonth >= data.monthlyMembershipRs && (
                 <span className="font-medium text-emerald-600">
                   Your membership is free this month.
@@ -374,7 +378,9 @@ export function ReferralDashboard({
               try {
                 await setAutoCredit({ data: { value: v } });
                 setData({ ...data, autoCreditMembership: v });
-                toast.success(v ? "Auto-credit enabled" : "Auto-credit disabled");
+                toast.success(
+                  v ? "Auto-credit enabled" : "Auto-credit disabled",
+                );
               } catch {
                 toast.error("Failed to toggle");
               }

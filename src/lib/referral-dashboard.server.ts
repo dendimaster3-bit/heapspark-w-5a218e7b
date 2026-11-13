@@ -301,9 +301,8 @@ export async function getReferralDashboard(
       created_at: c.created_at,
     }));
 
-  const { getAutoCreditFlag, getMonthlyMembershipRs } = await import(
-    "./credit.server"
-  );
+  const { getAutoCreditFlag, getMonthlyMembershipRs } =
+    await import("./credit.server");
   const [autoCreditMembership, monthlyMembershipRs] = await Promise.all([
     getAutoCreditFlag(userId),
     getMonthlyMembershipRs(userId),
