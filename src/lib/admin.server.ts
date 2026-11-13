@@ -485,6 +485,10 @@ export async function markPaymentPaid(paymentId: string): Promise<void> {
 
 // ── Pricing & settings ─────────────────────────────────────────
 export interface SettingsUpdateInput {
+  spark_monthly_rs?: number;
+  spark_annual_rs?: number;
+  blaze_monthly_rs?: number;
+  blaze_annual_rs?: number;
   basic_monthly_rs?: number;
   basic_annual_rs?: number;
   pro_monthly_rs?: number;

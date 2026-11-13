@@ -243,6 +243,10 @@ export const adminMarkPaymentPaid = createServerFn({ method: "POST" })
 
 // ── Pricing & settings ──────────────────────────────────────────
 const settingsSchema = z.object({
+  spark_monthly_rs: z.number().optional(),
+  spark_annual_rs: z.number().optional(),
+  blaze_monthly_rs: z.number().optional(),
+  blaze_annual_rs: z.number().optional(),
   basic_monthly_rs: z.number().optional(),
   basic_annual_rs: z.number().optional(),
   pro_monthly_rs: z.number().optional(),
@@ -288,7 +292,7 @@ export const adminGetBusinessesByPlan = createServerFn({ method: "GET" })
 
 const changePlanSchema = z.object({
   business_id: z.string().uuid(),
-  plan: z.enum(["free", "basic", "pro", "premium"]),
+  plan: z.enum(["free", "spark", "blaze", "basic", "pro", "premium"]),
   billing_cycle: z.enum(["monthly", "yearly"]).nullable().optional(),
 });
 

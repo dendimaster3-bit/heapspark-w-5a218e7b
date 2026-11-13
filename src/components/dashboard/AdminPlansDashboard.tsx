@@ -22,7 +22,7 @@ import {
 } from "@/lib/admin.functions";
 import { toast } from "sonner";
 
-const PLANS = ["free", "basic", "pro", "premium"];
+const PLANS = ["free", "spark", "blaze"];
 
 export function AdminPlansDashboard() {
   const fetchByPlan = useServerFn(adminGetBusinessesByPlan);

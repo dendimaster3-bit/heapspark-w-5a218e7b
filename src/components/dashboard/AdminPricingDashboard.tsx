@@ -13,12 +13,10 @@ import { getSettings } from "@/lib/directory.functions";
 import { adminUpdateSettings } from "@/lib/admin.functions";
 
 const PRICE_FIELDS: { key: string; label: string }[] = [
-  { key: "basic_monthly_rs", label: "Basic monthly (Rs)" },
-  { key: "basic_annual_rs", label: "Basic annual (Rs)" },
-  { key: "pro_monthly_rs", label: "Pro monthly (Rs)" },
-  { key: "pro_annual_rs", label: "Pro annual (Rs)" },
-  { key: "premium_monthly_rs", label: "Premium monthly (Rs)" },
-  { key: "premium_annual_rs", label: "Premium annual (Rs)" },
+  { key: "spark_monthly_rs", label: "Spark monthly (Rs)" },
+  { key: "spark_annual_rs", label: "Spark annual (Rs)" },
+  { key: "blaze_monthly_rs", label: "Blaze monthly (Rs)" },
+  { key: "blaze_annual_rs", label: "Blaze annual (Rs)" },
   { key: "founding_spots", label: "Founding spots" },
   { key: "sale_listing_rs", label: "For-sale listing (Rs)" },
   { key: "launch_rs", label: "Launchpad (Rs)" },
