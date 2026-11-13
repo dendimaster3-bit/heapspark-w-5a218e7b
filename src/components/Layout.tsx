@@ -10,13 +10,14 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, TrendingUp } from "lucide-react";
+import { Menu, TrendingUp, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 import { SidebarAdRails, MobileAdTicker } from "@/components/SidebarAdRails";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { MobileAuthSheet } from "@/components/auth/MobileAuthSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
+import { openWhatsAppChannelModal } from "@/components/WhatsAppChannelModal";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -475,6 +476,16 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
               </li>
               <li>contact@heapspark.com</li>
               <li>+230 5895 7813</li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openWhatsAppChannelModal}
+                  className="mt-1 inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  <Bell className="w-3.5 h-3.5" />
+                  Get alerts on WhatsApp
+                </button>
+              </li>
             </ul>
           </div>
         </div>
