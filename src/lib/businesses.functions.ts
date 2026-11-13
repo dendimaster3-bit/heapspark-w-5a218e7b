@@ -46,6 +46,7 @@ const createBusinessSchema = z.object({
   photos: z.array(z.string().url()).max(24).optional(),
   plan: z.enum(["free", "spark", "blaze"]),
   billing_cycle: z.enum(["monthly", "yearly"]).optional(),
+  referral_code: z.string().max(20).optional(),
 });
 
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
@@ -212,6 +213,22 @@ export const createBusiness = createServerFn({ method: "POST" })
       callbackToken = makeCallbackToken(payment.id);
       // Keep email in product_ref for the callback reconciliation step.
       void userEmail;
+    }
+
+    // ── Phase 11: referral attribution ──
+    if (data.referral_code) {
+      try {
+        const { createAttribution } = await import("./referral-core.server");
+        await createAttribution(
+          business.id,
+          userId,
+          data.referral_code,
+          data.plan,
+          data.billing_cycle ?? null,
+        );
+      } catch (attrErr) {
+        console.error("[createBusiness] attribution failed", attrErr);
+      }
     }
 
     return {

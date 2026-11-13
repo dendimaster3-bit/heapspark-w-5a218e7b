@@ -39,6 +39,8 @@ import { Route as OfferIndexRouteImport } from './routes/offer/index'
 import { Route as OfferSmartWebsiteRouteImport } from './routes/offer.smart-website'
 import { Route as ProductHeapsparkPlateRouteImport } from './routes/product/heapspark-plate'
 import { Route as ProductHeapsparkStandRouteImport } from './routes/product/heapspark-stand'
+import { Route as RCodeRouteImport } from './routes/r.$code'
+import { Route as ReferralProgramTermsRouteImport } from './routes/referral-program/terms'
 import { Route as ReviewsIndexRouteImport } from './routes/reviews.index'
 import { Route as SoftwareHeapsparkAiRouteImport } from './routes/software/heapspark-ai'
 import { Route as WriteAReviewIndexRouteImport } from './routes/write-a-review.index'
@@ -48,9 +50,11 @@ import { Route as AuthenticatedDashboardAdminAdSpotsRouteImport } from './routes
 import { Route as AuthenticatedDashboardAdminForSaleRouteImport } from './routes/_authenticated/dashboard/admin-for-sale'
 import { Route as AuthenticatedDashboardAdminJobsRouteImport } from './routes/_authenticated/dashboard/admin-jobs'
 import { Route as AuthenticatedDashboardAdminLaunchpadRouteImport } from './routes/_authenticated/dashboard/admin-launchpad'
+import { Route as AuthenticatedDashboardAdminReferralsRouteImport } from './routes/_authenticated/dashboard/admin-referrals'
 import { Route as AuthenticatedDashboardAuditLogRouteImport } from './routes/_authenticated/dashboard/audit-log'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard/billing'
 import { Route as AuthenticatedDashboardBusinessProfileRouteImport } from './routes/_authenticated/dashboard/business-profile'
+import { Route as AuthenticatedDashboardBusinessReferralsRouteImport } from './routes/_authenticated/dashboard/business-referrals'
 import { Route as AuthenticatedDashboardBusinessesRouteImport } from './routes/_authenticated/dashboard/businesses'
 import { Route as AuthenticatedDashboardFeedbackBoardRouteImport } from './routes/_authenticated/dashboard/feedback-board'
 import { Route as AuthenticatedDashboardFeedbackWidgetRouteImport } from './routes/_authenticated/dashboard/feedback-widget'
@@ -65,6 +69,7 @@ import { Route as AuthenticatedDashboardMyReviewsRouteImport } from './routes/_a
 import { Route as AuthenticatedDashboardPaymentsRouteImport } from './routes/_authenticated/dashboard/payments'
 import { Route as AuthenticatedDashboardPlansRouteImport } from './routes/_authenticated/dashboard/plans'
 import { Route as AuthenticatedDashboardPricingSettingsRouteImport } from './routes/_authenticated/dashboard/pricing-settings'
+import { Route as AuthenticatedDashboardReferralsRouteImport } from './routes/_authenticated/dashboard/referrals'
 import { Route as AuthenticatedDashboardReviewShowcaseRouteImport } from './routes/_authenticated/dashboard/review-showcase'
 import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_authenticated/dashboard/reviews'
 import { Route as AuthenticatedDashboardRoadmapRouteImport } from './routes/_authenticated/dashboard/roadmap'
@@ -232,6 +237,16 @@ const ProductHeapsparkStandRoute = ProductHeapsparkStandRouteImport.update({
   path: '/product/heapspark-stand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralProgramTermsRoute = ReferralProgramTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => ReferralProgramRoute,
+} as any)
 const ReviewsIndexRoute = ReviewsIndexRouteImport.update({
   id: '/reviews/',
   path: '/reviews/',
@@ -283,6 +298,12 @@ const AuthenticatedDashboardAdminLaunchpadRoute =
     path: '/admin-launchpad',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardAdminReferralsRoute =
+  AuthenticatedDashboardAdminReferralsRouteImport.update({
+    id: '/admin-referrals',
+    path: '/admin-referrals',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardAuditLogRoute =
   AuthenticatedDashboardAuditLogRouteImport.update({
     id: '/audit-log',
@@ -299,6 +320,12 @@ const AuthenticatedDashboardBusinessProfileRoute =
   AuthenticatedDashboardBusinessProfileRouteImport.update({
     id: '/business-profile',
     path: '/business-profile',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardBusinessReferralsRoute =
+  AuthenticatedDashboardBusinessReferralsRouteImport.update({
+    id: '/business-referrals',
+    path: '/business-referrals',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardBusinessesRoute =
@@ -383,6 +410,12 @@ const AuthenticatedDashboardPricingSettingsRoute =
   AuthenticatedDashboardPricingSettingsRouteImport.update({
     id: '/pricing-settings',
     path: '/pricing-settings',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardReferralsRoute =
+  AuthenticatedDashboardReferralsRouteImport.update({
+    id: '/referrals',
+    path: '/referrals',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardReviewShowcaseRoute =
@@ -482,7 +515,7 @@ export interface FileRoutesByFullPath {
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/referral-program': typeof ReferralProgramRoute
+  '/referral-program': typeof ReferralProgramRouteWithChildren
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
@@ -496,6 +529,8 @@ export interface FileRoutesByFullPath {
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
+  '/r/$code': typeof RCodeRoute
+  '/referral-program/terms': typeof ReferralProgramTermsRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/business-for-sale/': typeof BusinessForSaleIndexRoute
   '/jobs/': typeof JobsIndexRoute
@@ -508,9 +543,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
   '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
+  '/dashboard/business-referrals': typeof AuthenticatedDashboardBusinessReferralsRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
   '/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
@@ -525,6 +562,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
   '/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
+  '/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
   '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/roadmap': typeof AuthenticatedDashboardRoadmapRoute
@@ -553,7 +591,7 @@ export interface FileRoutesByTo {
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/referral-program': typeof ReferralProgramRoute
+  '/referral-program': typeof ReferralProgramRouteWithChildren
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
@@ -566,6 +604,8 @@ export interface FileRoutesByTo {
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
+  '/r/$code': typeof RCodeRoute
+  '/referral-program/terms': typeof ReferralProgramTermsRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/business-for-sale': typeof BusinessForSaleIndexRoute
   '/jobs': typeof JobsIndexRoute
@@ -578,9 +618,11 @@ export interface FileRoutesByTo {
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
   '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
+  '/dashboard/business-referrals': typeof AuthenticatedDashboardBusinessReferralsRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
   '/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
@@ -595,6 +637,7 @@ export interface FileRoutesByTo {
   '/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
   '/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
+  '/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
   '/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/roadmap': typeof AuthenticatedDashboardRoadmapRoute
@@ -626,7 +669,7 @@ export interface FileRoutesById {
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/referral-program': typeof ReferralProgramRoute
+  '/referral-program': typeof ReferralProgramRouteWithChildren
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
@@ -640,6 +683,8 @@ export interface FileRoutesById {
   '/offer/smart-website': typeof OfferSmartWebsiteRoute
   '/product/heapspark-plate': typeof ProductHeapsparkPlateRoute
   '/product/heapspark-stand': typeof ProductHeapsparkStandRoute
+  '/r/$code': typeof RCodeRoute
+  '/referral-program/terms': typeof ReferralProgramTermsRoute
   '/software/heapspark-ai': typeof SoftwareHeapsparkAiRoute
   '/business-for-sale/': typeof BusinessForSaleIndexRoute
   '/jobs/': typeof JobsIndexRoute
@@ -652,9 +697,11 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
   '/_authenticated/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/_authenticated/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/_authenticated/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
   '/_authenticated/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/_authenticated/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
+  '/_authenticated/dashboard/business-referrals': typeof AuthenticatedDashboardBusinessReferralsRoute
   '/_authenticated/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/_authenticated/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
   '/_authenticated/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
@@ -669,6 +716,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/payments': typeof AuthenticatedDashboardPaymentsRoute
   '/_authenticated/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/_authenticated/dashboard/pricing-settings': typeof AuthenticatedDashboardPricingSettingsRoute
+  '/_authenticated/dashboard/referrals': typeof AuthenticatedDashboardReferralsRoute
   '/_authenticated/dashboard/review-showcase': typeof AuthenticatedDashboardReviewShowcaseRoute
   '/_authenticated/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/_authenticated/dashboard/roadmap': typeof AuthenticatedDashboardRoadmapRoute
@@ -714,6 +762,8 @@ export interface FileRouteTypes {
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
+    | '/r/$code'
+    | '/referral-program/terms'
     | '/software/heapspark-ai'
     | '/business-for-sale/'
     | '/jobs/'
@@ -726,9 +776,11 @@ export interface FileRouteTypes {
     | '/dashboard/admin-for-sale'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
+    | '/dashboard/admin-referrals'
     | '/dashboard/audit-log'
     | '/dashboard/billing'
     | '/dashboard/business-profile'
+    | '/dashboard/business-referrals'
     | '/dashboard/businesses'
     | '/dashboard/feedback-board'
     | '/dashboard/feedback-widget'
@@ -743,6 +795,7 @@ export interface FileRouteTypes {
     | '/dashboard/payments'
     | '/dashboard/plans'
     | '/dashboard/pricing-settings'
+    | '/dashboard/referrals'
     | '/dashboard/review-showcase'
     | '/dashboard/reviews'
     | '/dashboard/roadmap'
@@ -784,6 +837,8 @@ export interface FileRouteTypes {
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
+    | '/r/$code'
+    | '/referral-program/terms'
     | '/software/heapspark-ai'
     | '/business-for-sale'
     | '/jobs'
@@ -796,9 +851,11 @@ export interface FileRouteTypes {
     | '/dashboard/admin-for-sale'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
+    | '/dashboard/admin-referrals'
     | '/dashboard/audit-log'
     | '/dashboard/billing'
     | '/dashboard/business-profile'
+    | '/dashboard/business-referrals'
     | '/dashboard/businesses'
     | '/dashboard/feedback-board'
     | '/dashboard/feedback-widget'
@@ -813,6 +870,7 @@ export interface FileRouteTypes {
     | '/dashboard/payments'
     | '/dashboard/plans'
     | '/dashboard/pricing-settings'
+    | '/dashboard/referrals'
     | '/dashboard/review-showcase'
     | '/dashboard/reviews'
     | '/dashboard/roadmap'
@@ -857,6 +915,8 @@ export interface FileRouteTypes {
     | '/offer/smart-website'
     | '/product/heapspark-plate'
     | '/product/heapspark-stand'
+    | '/r/$code'
+    | '/referral-program/terms'
     | '/software/heapspark-ai'
     | '/business-for-sale/'
     | '/jobs/'
@@ -869,9 +929,11 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin-for-sale'
     | '/_authenticated/dashboard/admin-jobs'
     | '/_authenticated/dashboard/admin-launchpad'
+    | '/_authenticated/dashboard/admin-referrals'
     | '/_authenticated/dashboard/audit-log'
     | '/_authenticated/dashboard/billing'
     | '/_authenticated/dashboard/business-profile'
+    | '/_authenticated/dashboard/business-referrals'
     | '/_authenticated/dashboard/businesses'
     | '/_authenticated/dashboard/feedback-board'
     | '/_authenticated/dashboard/feedback-widget'
@@ -886,6 +948,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/payments'
     | '/_authenticated/dashboard/plans'
     | '/_authenticated/dashboard/pricing-settings'
+    | '/_authenticated/dashboard/referrals'
     | '/_authenticated/dashboard/review-showcase'
     | '/_authenticated/dashboard/reviews'
     | '/_authenticated/dashboard/roadmap'
@@ -917,7 +980,7 @@ export interface RootRouteChildren {
   LocationsRoute: typeof LocationsRoute
   PartnerRoute: typeof PartnerRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
-  ReferralProgramRoute: typeof ReferralProgramRoute
+  ReferralProgramRoute: typeof ReferralProgramRouteWithChildren
   RefundPolicyRoute: typeof RefundPolicyRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   CategorySlugLocalitySlugRoute: typeof CategorySlugLocalitySlugRoute
@@ -929,6 +992,7 @@ export interface RootRouteChildren {
   OfferSmartWebsiteRoute: typeof OfferSmartWebsiteRoute
   ProductHeapsparkPlateRoute: typeof ProductHeapsparkPlateRoute
   ProductHeapsparkStandRoute: typeof ProductHeapsparkStandRoute
+  RCodeRoute: typeof RCodeRoute
   SoftwareHeapsparkAiRoute: typeof SoftwareHeapsparkAiRoute
   BusinessForSaleIndexRoute: typeof BusinessForSaleIndexRoute
   LaunchpadIndexRoute: typeof LaunchpadIndexRoute
@@ -1155,6 +1219,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductHeapsparkStandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referral-program/terms': {
+      id: '/referral-program/terms'
+      path: '/terms'
+      fullPath: '/referral-program/terms'
+      preLoaderRoute: typeof ReferralProgramTermsRouteImport
+      parentRoute: typeof ReferralProgramRoute
+    }
     '/reviews/': {
       id: '/reviews/'
       path: '/reviews'
@@ -1218,6 +1296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAdminLaunchpadRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/admin-referrals': {
+      id: '/_authenticated/dashboard/admin-referrals'
+      path: '/admin-referrals'
+      fullPath: '/dashboard/admin-referrals'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminReferralsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/audit-log': {
       id: '/_authenticated/dashboard/audit-log'
       path: '/audit-log'
@@ -1237,6 +1322,13 @@ declare module '@tanstack/react-router' {
       path: '/business-profile'
       fullPath: '/dashboard/business-profile'
       preLoaderRoute: typeof AuthenticatedDashboardBusinessProfileRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/business-referrals': {
+      id: '/_authenticated/dashboard/business-referrals'
+      path: '/business-referrals'
+      fullPath: '/dashboard/business-referrals'
+      preLoaderRoute: typeof AuthenticatedDashboardBusinessReferralsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/businesses': {
@@ -1335,6 +1427,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing-settings'
       fullPath: '/dashboard/pricing-settings'
       preLoaderRoute: typeof AuthenticatedDashboardPricingSettingsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/referrals': {
+      id: '/_authenticated/dashboard/referrals'
+      path: '/referrals'
+      fullPath: '/dashboard/referrals'
+      preLoaderRoute: typeof AuthenticatedDashboardReferralsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/review-showcase': {
@@ -1451,9 +1550,11 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardAdminForSaleRoute: typeof AuthenticatedDashboardAdminForSaleRoute
   AuthenticatedDashboardAdminJobsRoute: typeof AuthenticatedDashboardAdminJobsRoute
   AuthenticatedDashboardAdminLaunchpadRoute: typeof AuthenticatedDashboardAdminLaunchpadRoute
+  AuthenticatedDashboardAdminReferralsRoute: typeof AuthenticatedDashboardAdminReferralsRoute
   AuthenticatedDashboardAuditLogRoute: typeof AuthenticatedDashboardAuditLogRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
   AuthenticatedDashboardBusinessProfileRoute: typeof AuthenticatedDashboardBusinessProfileRoute
+  AuthenticatedDashboardBusinessReferralsRoute: typeof AuthenticatedDashboardBusinessReferralsRoute
   AuthenticatedDashboardBusinessesRoute: typeof AuthenticatedDashboardBusinessesRoute
   AuthenticatedDashboardFeedbackBoardRoute: typeof AuthenticatedDashboardFeedbackBoardRoute
   AuthenticatedDashboardFeedbackWidgetRoute: typeof AuthenticatedDashboardFeedbackWidgetRoute
@@ -1468,6 +1569,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardPaymentsRoute: typeof AuthenticatedDashboardPaymentsRoute
   AuthenticatedDashboardPlansRoute: typeof AuthenticatedDashboardPlansRoute
   AuthenticatedDashboardPricingSettingsRoute: typeof AuthenticatedDashboardPricingSettingsRoute
+  AuthenticatedDashboardReferralsRoute: typeof AuthenticatedDashboardReferralsRoute
   AuthenticatedDashboardReviewShowcaseRoute: typeof AuthenticatedDashboardReviewShowcaseRoute
   AuthenticatedDashboardReviewsRoute: typeof AuthenticatedDashboardReviewsRoute
   AuthenticatedDashboardRoadmapRoute: typeof AuthenticatedDashboardRoadmapRoute
@@ -1487,10 +1589,14 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardAdminJobsRoute: AuthenticatedDashboardAdminJobsRoute,
     AuthenticatedDashboardAdminLaunchpadRoute:
       AuthenticatedDashboardAdminLaunchpadRoute,
+    AuthenticatedDashboardAdminReferralsRoute:
+      AuthenticatedDashboardAdminReferralsRoute,
     AuthenticatedDashboardAuditLogRoute: AuthenticatedDashboardAuditLogRoute,
     AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
     AuthenticatedDashboardBusinessProfileRoute:
       AuthenticatedDashboardBusinessProfileRoute,
+    AuthenticatedDashboardBusinessReferralsRoute:
+      AuthenticatedDashboardBusinessReferralsRoute,
     AuthenticatedDashboardBusinessesRoute:
       AuthenticatedDashboardBusinessesRoute,
     AuthenticatedDashboardFeedbackBoardRoute:
@@ -1512,6 +1618,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardPlansRoute: AuthenticatedDashboardPlansRoute,
     AuthenticatedDashboardPricingSettingsRoute:
       AuthenticatedDashboardPricingSettingsRoute,
+    AuthenticatedDashboardReferralsRoute: AuthenticatedDashboardReferralsRoute,
     AuthenticatedDashboardReviewShowcaseRoute:
       AuthenticatedDashboardReviewShowcaseRoute,
     AuthenticatedDashboardReviewsRoute: AuthenticatedDashboardReviewsRoute,
@@ -1550,6 +1657,18 @@ const JobsRouteChildren: JobsRouteChildren = {
 }
 
 const JobsRouteWithChildren = JobsRoute._addFileChildren(JobsRouteChildren)
+
+interface ReferralProgramRouteChildren {
+  ReferralProgramTermsRoute: typeof ReferralProgramTermsRoute
+}
+
+const ReferralProgramRouteChildren: ReferralProgramRouteChildren = {
+  ReferralProgramTermsRoute: ReferralProgramTermsRoute,
+}
+
+const ReferralProgramRouteWithChildren = ReferralProgramRoute._addFileChildren(
+  ReferralProgramRouteChildren,
+)
 
 interface BusinessBusinessSlugRouteChildren {
   BusinessBusinessSlugRoadmapRoute: typeof BusinessBusinessSlugRoadmapRoute
@@ -1601,7 +1720,7 @@ const rootRouteChildren: RootRouteChildren = {
   LocationsRoute: LocationsRoute,
   PartnerRoute: PartnerRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
-  ReferralProgramRoute: ReferralProgramRoute,
+  ReferralProgramRoute: ReferralProgramRouteWithChildren,
   RefundPolicyRoute: RefundPolicyRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   CategorySlugLocalitySlugRoute: CategorySlugLocalitySlugRoute,
@@ -1613,6 +1732,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfferSmartWebsiteRoute: OfferSmartWebsiteRoute,
   ProductHeapsparkPlateRoute: ProductHeapsparkPlateRoute,
   ProductHeapsparkStandRoute: ProductHeapsparkStandRoute,
+  RCodeRoute: RCodeRoute,
   SoftwareHeapsparkAiRoute: SoftwareHeapsparkAiRoute,
   BusinessForSaleIndexRoute: BusinessForSaleIndexRoute,
   LaunchpadIndexRoute: LaunchpadIndexRoute,

@@ -116,6 +116,26 @@ async function handleCron({ request }: { request: Request }) {
       body: `${reminders} renewal reminder(s) sent, ${lapsed} membership(s) lapsed.`,
       link: "/dashboard",
     });
+
+    // 4. Phase 11: referral overdue checks + release available rewards.
+    let overdueReferrals = 0;
+    let releasedRewards = 0;
+    try {
+      const { checkOverdueReferrals, releaseAvailableRewards } =
+        await import("@/lib/referral-rewards.server");
+      overdueReferrals = await checkOverdueReferrals();
+      releasedRewards = await releaseAvailableRewards();
+    } catch (refErr) {
+      console.error("[cron/daily] referral checks failed", refErr);
+    }
+
+    return Response.json({
+      ok: true,
+      reminders,
+      lapsed,
+      overdueReferrals,
+      releasedRewards,
+    });
   } catch (err) {
     console.error("[cron/daily] failed", err);
     return Response.json(
@@ -123,6 +143,4 @@ async function handleCron({ request }: { request: Request }) {
       { status: 500 },
     );
   }
-
-  return Response.json({ ok: true, reminders, lapsed });
 }

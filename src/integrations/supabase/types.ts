@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_credits: {
+        Row: {
+          amount_rs: number
+          created_at: string
+          id: string
+          referral_payout_id: string | null
+          source: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_rs?: number
+          created_at?: string
+          id?: string
+          referral_payout_id?: string | null
+          source?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_rs?: number
+          created_at?: string
+          id?: string
+          referral_payout_id?: string | null
+          source?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_credits_referral_payout_id_fkey"
+            columns: ["referral_payout_id"]
+            isOneToOne: false
+            referencedRelation: "referral_payouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_bookings: {
         Row: {
           business_id: string | null
@@ -310,6 +345,7 @@ export type Database = {
           products: string[] | null
           promo_offer: string | null
           rating: number | null
+          referred_by_code: string | null
           review_count: number
           services: string[] | null
           slug: string
@@ -348,6 +384,7 @@ export type Database = {
           products?: string[] | null
           promo_offer?: string | null
           rating?: number | null
+          referred_by_code?: string | null
           review_count?: number
           services?: string[] | null
           slug: string
@@ -386,6 +423,7 @@ export type Database = {
           products?: string[] | null
           promo_offer?: string | null
           rating?: number | null
+          referred_by_code?: string | null
           review_count?: number
           services?: string[] | null
           slug?: string
@@ -1080,6 +1118,39 @@ export type Database = {
           },
         ]
       }
+      payout_accounts: {
+        Row: {
+          account_holder_name: string | null
+          account_number: string | null
+          bank: string | null
+          blocked_until: string | null
+          iban: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_holder_name?: string | null
+          account_number?: string | null
+          bank?: string | null
+          blocked_until?: string | null
+          iban?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_holder_name?: string | null
+          account_number?: string | null
+          bank?: string | null
+          blocked_until?: string | null
+          iban?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           active_mode: string
@@ -1115,52 +1186,209 @@ export type Database = {
       }
       referral_codes: {
         Row: {
+          clicks: number | null
           code: string
           created_at: string
+          disabled: boolean | null
+          email: string | null
+          full_name: string | null
           id: string
+          phone: string | null
           user_id: string | null
         }
         Insert: {
+          clicks?: number | null
           code: string
           created_at?: string
+          disabled?: boolean | null
+          email?: string | null
+          full_name?: string | null
           id?: string
+          phone?: string | null
           user_id?: string | null
         }
         Update: {
+          clicks?: number | null
           code?: string
           created_at?: string
+          disabled?: boolean | null
+          email?: string | null
+          full_name?: string | null
           id?: string
+          phone?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      referral_earnings: {
+        Row: {
+          amount_rs: number
+          available_at: string | null
+          billing_cycle: string | null
+          business_id: string | null
+          cancel_reason: string | null
+          created_at: string
+          id: string
+          payment_id: string | null
+          payout_id: string | null
+          period_label: string | null
+          plan: string | null
+          referral_id: string | null
+          referrer_user_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_rs?: number
+          available_at?: string | null
+          billing_cycle?: string | null
+          business_id?: string | null
+          cancel_reason?: string | null
+          created_at?: string
+          id?: string
+          payment_id?: string | null
+          payout_id?: string | null
+          period_label?: string | null
+          plan?: string | null
+          referral_id?: string | null
+          referrer_user_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_rs?: number
+          available_at?: string | null
+          billing_cycle?: string | null
+          business_id?: string | null
+          cancel_reason?: string | null
+          created_at?: string
+          id?: string
+          payment_id?: string | null
+          payout_id?: string | null
+          period_label?: string | null
+          plan?: string | null
+          referral_id?: string | null
+          referrer_user_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_earnings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_earnings_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_earnings_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referrals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_payouts: {
+        Row: {
+          amount_rs: number
+          bank_reference: string | null
+          bank_snapshot: Json | null
+          created_at: string
+          deductions_rs: number | null
+          id: string
+          paid_at: string | null
+          proof_url: string | null
+          referrer_user_id: string
+          reject_reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_rs?: number
+          bank_reference?: string | null
+          bank_snapshot?: Json | null
+          created_at?: string
+          deductions_rs?: number | null
+          id?: string
+          paid_at?: string | null
+          proof_url?: string | null
+          referrer_user_id: string
+          reject_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_rs?: number
+          bank_reference?: string | null
+          bank_snapshot?: Json | null
+          created_at?: string
+          deductions_rs?: number | null
+          id?: string
+          paid_at?: string | null
+          proof_url?: string | null
+          referrer_user_id?: string
+          reject_reason?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
       referrals: {
         Row: {
+          billing_cycle: string | null
           created_at: string
+          end_reason: string | null
+          ended_at: string | null
           id: string
+          last_payment_at: string | null
+          next_renewal_at: string | null
+          plan: string | null
           referral_code: string | null
           referred_business_id: string | null
           referred_user_id: string | null
           referrer_user_id: string | null
           status: string
+          total_earned_rs: number | null
         }
         Insert: {
+          billing_cycle?: string | null
           created_at?: string
+          end_reason?: string | null
+          ended_at?: string | null
           id?: string
+          last_payment_at?: string | null
+          next_renewal_at?: string | null
+          plan?: string | null
           referral_code?: string | null
           referred_business_id?: string | null
           referred_user_id?: string | null
           referrer_user_id?: string | null
           status?: string
+          total_earned_rs?: number | null
         }
         Update: {
+          billing_cycle?: string | null
           created_at?: string
+          end_reason?: string | null
+          ended_at?: string | null
           id?: string
+          last_payment_at?: string | null
+          next_renewal_at?: string | null
+          plan?: string | null
           referral_code?: string | null
           referred_business_id?: string | null
           referred_user_id?: string | null
           referrer_user_id?: string | null
           status?: string
+          total_earned_rs?: number | null
         }
         Relationships: [
           {
@@ -1583,6 +1811,16 @@ export type Database = {
           premium_monthly_rs: number
           pro_annual_rs: number
           pro_monthly_rs: number
+          referral_cookie_days: number | null
+          referral_hold_days: number | null
+          referral_max_months: number | null
+          referral_min_payout_rs: number | null
+          referral_overdue_end_days: number | null
+          referral_program_on: boolean | null
+          referral_reward_blaze_monthly_rs: number | null
+          referral_reward_blaze_yearly_rs: number | null
+          referral_reward_spark_monthly_rs: number | null
+          referral_reward_spark_yearly_rs: number | null
           sale_listing_rs: number
           site_1page_rs: number
           site_1page_setup_rs: number
@@ -1614,6 +1852,16 @@ export type Database = {
           premium_monthly_rs?: number
           pro_annual_rs?: number
           pro_monthly_rs?: number
+          referral_cookie_days?: number | null
+          referral_hold_days?: number | null
+          referral_max_months?: number | null
+          referral_min_payout_rs?: number | null
+          referral_overdue_end_days?: number | null
+          referral_program_on?: boolean | null
+          referral_reward_blaze_monthly_rs?: number | null
+          referral_reward_blaze_yearly_rs?: number | null
+          referral_reward_spark_monthly_rs?: number | null
+          referral_reward_spark_yearly_rs?: number | null
           sale_listing_rs?: number
           site_1page_rs?: number
           site_1page_setup_rs?: number
@@ -1645,6 +1893,16 @@ export type Database = {
           premium_monthly_rs?: number
           pro_annual_rs?: number
           pro_monthly_rs?: number
+          referral_cookie_days?: number | null
+          referral_hold_days?: number | null
+          referral_max_months?: number | null
+          referral_min_payout_rs?: number | null
+          referral_overdue_end_days?: number | null
+          referral_program_on?: boolean | null
+          referral_reward_blaze_monthly_rs?: number | null
+          referral_reward_blaze_yearly_rs?: number | null
+          referral_reward_spark_monthly_rs?: number | null
+          referral_reward_spark_yearly_rs?: number | null
           sale_listing_rs?: number
           site_1page_rs?: number
           site_1page_setup_rs?: number

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,21 +15,12 @@ import {
   Check,
   Ticket,
 } from "lucide-react";
+import { ensureReferralCode, getReferralConfig } from "@/lib/referral.functions";
 
 const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
 const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
 const PROJECT_ID = "1794246272879492560";
-// Existing "Referral Code" custom field — stores the referrer's own code.
 const REFERRAL_CODE_FIELD_ID = "uw1nDrZFl7DBLa6F7N2O";
-
-function generateReferralCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let suffix = "";
-  for (let i = 0; i < 6; i++) {
-    suffix += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return `HS-${suffix}`;
-}
 
 function getTrackingSessionId(): string {
   try {
@@ -56,13 +48,31 @@ export default function ReferralProgram() {
     typeof window !== "undefined"
       ? window.location.origin
       : "https://heapspark.com";
-  const referralLink = `${siteOrigin}/for-businesses?ref=${referralCode}`;
+  const referralLink = `${siteOrigin}/r/${referralCode}`;
+  const ensureCode = useServerFn(ensureReferralCode);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const code = generateReferralCode();
     try {
+      // Create referral code via backend (creates account if needed)
+      let code = "";
+      try {
+        const result = await ensureCode({
+          data: {
+            full_name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+          },
+        });
+        code = result.code;
+      } catch {
+        // Fallback to client-side generation if not signed in
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let suffix = "";
+        for (let i = 0; i < 6; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+        code = `HS-${suffix}`;
+      }
       const trackingPayload = {
         type: "external_form_submission",
         timestamp: Date.now(),
@@ -165,7 +175,7 @@ export default function ReferralProgram() {
       <section className="py-24 bg-gradient-to-b from-primary/10 to-background text-center">
         <div className="container px-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold bg-primary/10 text-primary mb-6">
-            <Gift className="h-3 w-3 mr-2" /> Partner Program
+            <Gift className="h-3 w-3 mr-2" /> Referral Program
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-6 tracking-tight">
             Refer a Business, <span className="text-primary">Earn Rewards</span>
@@ -207,8 +217,9 @@ export default function ReferralProgram() {
               </div>
               <h3 className="font-bold text-lg mb-2">3. Get Rewarded</h3>
               <p className="text-muted-foreground text-sm">
-                Earn discounts on future orders, free NFC upgrades, or cash
-                rewards for every successful referral.
+                Earn Rs 100 every month for each business you bring to Spark,
+                and Rs 500 a month for each Blaze member, for as long as they
+                stay. Paid by bank transfer or as Heapspark credit.
               </p>
             </div>
           </div>

@@ -125,6 +125,21 @@ export const Route = createFileRoute("/api/payments/callback")({
               billingCycle,
               0,
             );
+
+            // ── Phase 11: referral recurring reward ──
+            try {
+              const { processReferralReward } =
+                await import("@/lib/referral-rewards.server");
+              await processReferralReward(
+                paymentId,
+                fullPayment.business_id,
+                plan,
+                billingCycle,
+                new Date(),
+              );
+            } catch (refErr) {
+              console.error("[payments/callback] referral reward failed", refErr);
+            }
           }
 
           // ── Phase 6: sale listing paid → move to pending_review ──
