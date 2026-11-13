@@ -198,6 +198,22 @@ export const Route = createFileRoute("/api/payments/callback")({
             }
           }
 
+          // ── Phase 2B: ad booking paid → move to pending_approval ──
+          if (fullPayment?.product_type === "ad_booking") {
+            const ref = (fullPayment.product_ref ?? {}) as Record<
+              string,
+              unknown
+            >;
+            const bookingId = String(ref.booking_id ?? "");
+            if (bookingId) {
+              await supabaseAdmin
+                .from("ad_bookings")
+                .update({ status: "pending_approval" })
+                .eq("id", bookingId)
+                .eq("status", "pending_payment");
+            }
+          }
+
           // ── Phase 7: launch paid → move to pending_review ──
           if (fullPayment?.product_type === "launch") {
             const ref = (fullPayment.product_ref ?? {}) as Record<

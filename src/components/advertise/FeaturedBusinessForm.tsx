@@ -13,13 +13,15 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { CATEGORIES } from "@/data/directory";
 import { submitCrmForm } from "@/lib/crm";
 import { fireConfetti as confetti } from "@/lib/confetti";
+import { createAdBooking } from "@/lib/phase2b.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export function FeaturedBusinessForm() {
-  const { toast } = useToast();
+  const createFn = useServerFn(createAdBooking);
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -62,14 +64,56 @@ export function FeaturedBusinessForm() {
           value: form.pitch,
         },
       ]);
-      try {
-        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-      } catch {}
-      toast({
-        title: "Featured Application Received!",
-        description:
-          "Your spot request for Homepage Featured Business is registered. We will review your profile and reach out shortly.",
+
+      // Create the ad booking + payment row
+      const res = await createFn({
+        data: {
+          product_slug: "featured_business",
+          category_slug: form.category || undefined,
+          creative: {
+            business_name: form.businessName,
+            tagline: form.pitch || form.businessName,
+            destination_url: form.website || undefined,
+            badge: form.businessName?.[0] ?? undefined,
+          },
+        },
       });
+
+      if (res.paymentId && res.callbackToken) {
+        localStorage.setItem(
+          "vibe.pending_payment.v1",
+          JSON.stringify({
+            paymentId: res.paymentId,
+            token: res.callbackToken,
+          }),
+        );
+        const FEATURED_PRICE_ID = "6af21babc28d7aed1ed728e1";
+        localStorage.setItem(
+          "vibe.checkout.selection.v1",
+          JSON.stringify({
+            items: [{ priceId: FEATURED_PRICE_ID, quantity: 1 }],
+          }),
+        );
+        localStorage.setItem(
+          "vibe.checkout.contact_prefill.v1",
+          JSON.stringify({
+            fullName: form.contactName,
+            email: form.email,
+            phone: form.phone,
+            country: "MU",
+          }),
+        );
+        try {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        } catch {}
+        toast.success("Featured spot reserved — redirecting to payment.");
+        setTimeout(() => {
+          window.location.href = "/checkout";
+        }, 800);
+      } else {
+        toast.success("Application received — we'll be in touch.");
+      }
+
       setForm({
         businessName: "",
         contactName: "",
@@ -79,6 +123,10 @@ export function FeaturedBusinessForm() {
         website: "",
         pitch: "",
       });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to submit application.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +146,7 @@ export function FeaturedBusinessForm() {
         </div>
         <p className="text-xs text-muted-foreground mb-6">
           Submit your business for prime featured placement on the Heapspark
-          homepage (5 spots total).
+          homepage (6 spots total).
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,0 +1,1 @@
+UPDATE public.ad_products SET slots_total = 6 WHERE slug = 'featured_business';

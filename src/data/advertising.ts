@@ -156,9 +156,6 @@ export const PREMIUM_CATEGORY_SPOTS: Record<string, PremiumCategorySpot> = {
 
 export const AD_LIMITS = {
   mainSidebarsTotal: 10,
-  mainSidebarsActive: 8,
-  featuredHomepageTotal: 5,
-  featuredHomepageActive: 5,
+  featuredHomepageTotal: 6,
   premiumCategoryTotal: 17, // 17 categories in directory.ts
-  premiumCategoryActive: 2,
 };

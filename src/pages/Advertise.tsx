@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Layout, Star, FileCheck2, CheckCircle2, Zap } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { SEOHead } from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AD_LIMITS } from "@/data/advertising";
+import { getActiveAdBookings } from "@/lib/phase2b.functions";
 import { SidebarAdForm } from "@/components/advertise/SidebarAdForm";
 import { FeaturedBusinessForm } from "@/components/advertise/FeaturedBusinessForm";
 import { PremiumCategoryForm } from "@/components/advertise/PremiumCategoryForm";
@@ -14,9 +17,30 @@ export default function Advertise() {
     "sidebar" | "featured" | "category" | "audit"
   >("sidebar");
 
+  const fetchAdBookings = useServerFn(getActiveAdBookings);
+  const { data: activeBookings } = useQuery({
+    queryKey: ["ad-bookings", "active"],
+    queryFn: () => fetchAdBookings(),
+    staleTime: 1000 * 60 * 2,
+  });
+
+  const activeSidebarBookings =
+    activeBookings?.filter(
+      (b) => b.product_slug === "main_ad_spot" && b.status === "active",
+    ).length ?? 0;
+  const activeFeaturedBookings =
+    activeBookings?.filter(
+      (b) => b.product_slug === "featured_business" && b.status === "active",
+    ).length ?? 0;
+  const activeCategoryBookings =
+    activeBookings?.filter(
+      (b) =>
+        b.product_slug === "premium_category_spot" && b.status === "active",
+    ).length ?? 0;
+
   const mainSpotsRemaining = Math.max(
     0,
-    AD_LIMITS.mainSidebarsTotal - AD_LIMITS.mainSidebarsActive,
+    AD_LIMITS.mainSidebarsTotal - activeSidebarBookings,
   );
 
   return (
@@ -97,7 +121,7 @@ export default function Advertise() {
                 <Star className="w-5 h-5" />
               </div>
               <Badge variant="secondary" className="text-[11px] font-semibold">
-                5 spots total
+                {6 - (activeFeaturedBookings || 0)} spots left
               </Badge>
             </div>
             <h2 className="font-bold text-lg mb-1">Featured Business</h2>
@@ -321,7 +345,7 @@ export default function Advertise() {
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Exclusive Limit:</strong> Maximum 5 featured
+                    <strong>Exclusive Limit:</strong> Maximum 6 featured
                     businesses at any given time to protect spotlight impact.
                   </span>
                 </li>

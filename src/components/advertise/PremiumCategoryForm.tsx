@@ -13,13 +13,15 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { CATEGORIES } from "@/data/directory";
 import { submitCrmForm } from "@/lib/crm";
 import { fireConfetti as confetti } from "@/lib/confetti";
+import { createAdBooking } from "@/lib/phase2b.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export function PremiumCategoryForm() {
-  const { toast } = useToast();
+  const createFn = useServerFn(createAdBooking);
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -63,14 +65,55 @@ export function PremiumCategoryForm() {
           value: form.targetUrl,
         },
       ]);
-      try {
-        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-      } catch {}
-      toast({
-        title: "Category Spot Reserved!",
-        description:
-          "We will review exclusivity for this category and activate your profile banner upon confirmation.",
+
+      const res = await createFn({
+        data: {
+          product_slug: "premium_category_spot",
+          category_slug: form.selectedCategory || undefined,
+          creative: {
+            business_name: form.businessName,
+            tagline: form.tagline,
+            destination_url: form.targetUrl || undefined,
+            badge: form.businessName?.[0] ?? undefined,
+          },
+        },
       });
+
+      if (res.paymentId && res.callbackToken) {
+        localStorage.setItem(
+          "vibe.pending_payment.v1",
+          JSON.stringify({
+            paymentId: res.paymentId,
+            token: res.callbackToken,
+          }),
+        );
+        const CATEGORY_PRICE_ID = "6af21bab69cfa649047705cf";
+        localStorage.setItem(
+          "vibe.checkout.selection.v1",
+          JSON.stringify({
+            items: [{ priceId: CATEGORY_PRICE_ID, quantity: 1 }],
+          }),
+        );
+        localStorage.setItem(
+          "vibe.checkout.contact_prefill.v1",
+          JSON.stringify({
+            fullName: form.contactName,
+            email: form.email,
+            phone: form.phone,
+            country: "MU",
+          }),
+        );
+        try {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        } catch {}
+        toast.success("Category spot reserved — redirecting to payment.");
+        setTimeout(() => {
+          window.location.href = "/checkout";
+        }, 800);
+      } else {
+        toast.success("Application received — we'll be in touch.");
+      }
+
       setForm({
         businessName: "",
         contactName: "",
@@ -80,6 +123,10 @@ export function PremiumCategoryForm() {
         tagline: "",
         targetUrl: "",
       });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to submit application.",
+      );
     } finally {
       setSubmitting(false);
     }

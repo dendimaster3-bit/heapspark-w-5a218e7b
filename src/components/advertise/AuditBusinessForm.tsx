@@ -6,12 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { submitCrmForm } from "@/lib/crm";
 import { fireConfetti as confetti } from "@/lib/confetti";
+import { createServiceOrder } from "@/lib/phase2b.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export function AuditBusinessForm() {
-  const { toast } = useToast();
+  const createFn = useServerFn(createServiceOrder);
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -72,14 +74,60 @@ export function AuditBusinessForm() {
         },
         { key: "contact.audit_notes", label: "Audit Notes", value: form.notes },
       ]);
-      try {
-        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-      } catch {}
-      toast({
-        title: "Digital Audit Requested!",
-        description:
-          "We will perform your comprehensive digital audit and send your actionable report within 48 hours.",
+
+      const res = await createFn({
+        data: {
+          kind: "audit",
+          plan_slug: "audit_business",
+          contact_name: form.contactName,
+          contact_email: form.email,
+          contact_phone: form.phone,
+          details: {
+            business_name: form.businessName,
+            has_website: form.hasWebsite,
+            website_url: form.websiteUrl,
+            has_google_profile: form.hasGoogleProfile,
+            google_profile_link: form.googleProfileLink,
+            has_social_media: form.hasSocialMedia,
+            social_links: form.socialLinks,
+            notes: form.notes,
+          },
+        },
       });
+
+      if (res.paymentId && res.callbackToken) {
+        localStorage.setItem(
+          "vibe.pending_payment.v1",
+          JSON.stringify({
+            paymentId: res.paymentId,
+            token: res.callbackToken,
+          }),
+        );
+        const AUDIT_PRICE_ID = "6af21bab8eb3868097d0409e";
+        localStorage.setItem(
+          "vibe.checkout.selection.v1",
+          JSON.stringify({ items: [{ priceId: AUDIT_PRICE_ID, quantity: 1 }] }),
+        );
+        localStorage.setItem(
+          "vibe.checkout.contact_prefill.v1",
+          JSON.stringify({
+            fullName: form.contactName,
+            email: form.email,
+            phone: form.phone,
+            country: "MU",
+          }),
+        );
+        try {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        } catch {}
+        toast.success("Audit requested — redirecting to payment.");
+        setTimeout(() => {
+          window.location.href = "/checkout";
+        }, 800);
+      } else {
+        toast.success("Audit requested — we'll be in touch.");
+      }
+
       setForm({
         businessName: "",
         contactName: "",
@@ -93,6 +141,10 @@ export function AuditBusinessForm() {
         socialLinks: "",
         notes: "",
       });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to submit audit request.",
+      );
     } finally {
       setSubmitting(false);
     }

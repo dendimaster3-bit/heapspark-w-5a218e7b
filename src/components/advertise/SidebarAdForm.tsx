@@ -13,12 +13,14 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { submitCrmForm } from "@/lib/crm";
 import { fireConfetti as confetti } from "@/lib/confetti";
+import { createAdBooking } from "@/lib/phase2b.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export function SidebarAdForm() {
-  const { toast } = useToast();
+  const createFn = useServerFn(createAdBooking);
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -35,6 +37,7 @@ export function SidebarAdForm() {
     e.preventDefault();
     setSubmitting(true);
     try {
+      // 1. Track the form submission in CRM
       await submitCrmForm("Main ad spot", [
         { key: "first_name", label: "Contact Person", value: form.contactName },
         { key: "email", label: "Email", value: form.email },
@@ -61,14 +64,55 @@ export function SidebarAdForm() {
           value: form.message,
         },
       ]);
-      try {
-        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-      } catch {}
-      toast({
-        title: "Application Received!",
-        description:
-          "Thank you! Our advertising team will contact you on WhatsApp / Phone within 24 hours to confirm your side ad spot.",
+
+      // 2. Create the ad booking + payment row
+      const res = await createFn({
+        data: {
+          product_slug: "main_ad_spot",
+          position: form.preferredSide,
+          creative: {
+            business_name: form.businessName,
+            tagline: form.tagline,
+            destination_url: form.websiteOrSocial || undefined,
+            badge: form.businessName?.[0] ?? undefined,
+          },
+        },
       });
+
+      if (res.paymentId && res.callbackToken) {
+        localStorage.setItem(
+          "vibe.pending_payment.v1",
+          JSON.stringify({
+            paymentId: res.paymentId,
+            token: res.callbackToken,
+          }),
+        );
+        // Set the checkout selection to the Ad Spot product price
+        const AD_PRICE_ID = "6af21bab315d976d472062dc";
+        localStorage.setItem(
+          "vibe.checkout.selection.v1",
+          JSON.stringify({ items: [{ priceId: AD_PRICE_ID, quantity: 1 }] }),
+        );
+        localStorage.setItem(
+          "vibe.checkout.contact_prefill.v1",
+          JSON.stringify({
+            fullName: form.contactName,
+            email: form.email,
+            phone: form.phone,
+            country: "MU",
+          }),
+        );
+        try {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        } catch {}
+        toast.success("Spot reserved — redirecting to payment.");
+        setTimeout(() => {
+          window.location.href = "/checkout";
+        }, 800);
+      } else {
+        toast.success("Application received — we'll be in touch.");
+      }
+
       setForm({
         businessName: "",
         contactName: "",
@@ -79,6 +123,10 @@ export function SidebarAdForm() {
         tagline: "",
         message: "",
       });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to submit application.",
+      );
     } finally {
       setSubmitting(false);
     }
