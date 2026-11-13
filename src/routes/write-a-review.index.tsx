@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -67,6 +67,15 @@ function WriteAReviewPage() {
   const [addDistrict, setAddDistrict] = useState("");
   const [addLocality, setAddLocality] = useState("");
   const [addPhone, setAddPhone] = useState("");
+  const [referralCode, setReferralCode] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const match = document.cookie
+      .split("; ")
+      .find((c) => c.startsWith("hs_ref="));
+    if (match) setReferralCode(decodeURIComponent(match.split("=")[1]));
+  }, []);
 
   const { user } = useAuthSession();
   const doSearch = useServerFn(searchBusinessesForReviewFn);
@@ -128,6 +137,7 @@ function WriteAReviewPage() {
           locality_slug: addLocality,
           phone: addPhone.trim() || undefined,
           plan: "free" as const,
+          referral_code: referralCode || undefined,
         },
       });
       const slug = (res as { businessSlug?: string })?.businessSlug;

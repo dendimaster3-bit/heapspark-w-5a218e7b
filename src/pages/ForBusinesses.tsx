@@ -81,7 +81,15 @@ export default function ForBusinesses() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref");
-    if (ref) setReferralCode(ref);
+    if (ref) {
+      setReferralCode(ref);
+    } else {
+      // Read the hs_ref cookie set by /r/CODE
+      const match = document.cookie
+        .split("; ")
+        .find((c) => c.startsWith("hs_ref="));
+      if (match) setReferralCode(decodeURIComponent(match.split("=")[1]));
+    }
     const p = params.get("plan");
     if (p) setPlan(p);
   }, []);
@@ -171,6 +179,7 @@ export default function ForBusinesses() {
           photos: photoUrls,
           plan: mappedPlan,
           billing_cycle: cycle,
+          referral_code: referralCode || undefined,
         },
       });
 
