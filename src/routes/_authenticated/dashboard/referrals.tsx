@@ -6,7 +6,11 @@ export const Route = createFileRoute("/_authenticated/dashboard/referrals")({
   head: () => ({
     meta: [
       { title: "Referrals | Heapspark" },
-      { name: "description", content: "Your Heapspark referral dashboard — code, earnings and payouts." },
+      {
+        name: "description",
+        content:
+          "Your Heapspark referral dashboard — code, earnings and payouts.",
+      },
     ],
   }),
   loader: async ({ context }) => {

@@ -79,7 +79,18 @@ export const fetchReferralDashboard = createServerFn({ method: "GET" })
 // ── Authed: save payout account ────────────────────────────────
 const payoutAccountSchema = z.object({
   account_holder_name: z.string().min(1).max(120),
-  bank: z.enum(["MCB", "SBM", "ABSA", "AfrAsia", "Bank One", "MauBank", "Standard Chartered", "HSBC", "BCP", "Other"]),
+  bank: z.enum([
+    "MCB",
+    "SBM",
+    "ABSA",
+    "AfrAsia",
+    "Bank One",
+    "MauBank",
+    "Standard Chartered",
+    "HSBC",
+    "BCP",
+    "Other",
+  ]),
   account_number: z.string().min(4).max(40),
   iban: z.string().max(40).optional(),
 });
@@ -129,7 +140,11 @@ export const adminMarkPayoutPaidFn = createServerFn({ method: "POST" })
   .validator((d) => markPaidSchema.parse(d))
   .handler(async ({ context, data }) => {
     await requireAdmin(context.userId);
-    await adminMarkPayoutPaid(data.payout_id, data.bank_reference, data.transfer_date);
+    await adminMarkPayoutPaid(
+      data.payout_id,
+      data.bank_reference,
+      data.transfer_date,
+    );
     return { ok: true };
   });
 

@@ -15,7 +15,10 @@ import {
   Check,
   Ticket,
 } from "lucide-react";
-import { ensureReferralCode, getReferralConfig } from "@/lib/referral.functions";
+import {
+  ensureReferralCode,
+  getReferralConfig,
+} from "@/lib/referral.functions";
 
 const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
 const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
@@ -70,7 +73,8 @@ export default function ReferralProgram() {
         // Fallback to client-side generation if not signed in
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         let suffix = "";
-        for (let i = 0; i < 6; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+        for (let i = 0; i < 6; i++)
+          suffix += chars[Math.floor(Math.random() * chars.length)];
         code = `HS-${suffix}`;
       }
       const trackingPayload = {

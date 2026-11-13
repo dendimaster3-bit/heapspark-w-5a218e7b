@@ -29,10 +29,12 @@ export async function processReferralReward(
 ): Promise<RewardResult> {
   const db = await adminClient();
   const settings = await getReferralSettings();
-  if (!settings.referral_program_on) return { created: false, reason: "Program off" };
+  if (!settings.referral_program_on)
+    return { created: false, reason: "Program off" };
 
   const p = plan.toLowerCase();
-  if (p !== "spark" && p !== "blaze") return { created: false, reason: "Plan not eligible" };
+  if (p !== "spark" && p !== "blaze")
+    return { created: false, reason: "Plan not eligible" };
 
   const { data: referral } = await db
     .from("referrals")
@@ -65,13 +67,15 @@ export async function processReferralReward(
 
   let amountRs = 0;
   if (p === "spark") {
-    amountRs = billingCycle === "yearly"
-      ? settings.referral_reward_spark_yearly_rs
-      : settings.referral_reward_spark_monthly_rs;
+    amountRs =
+      billingCycle === "yearly"
+        ? settings.referral_reward_spark_yearly_rs
+        : settings.referral_reward_spark_monthly_rs;
   } else {
-    amountRs = billingCycle === "yearly"
-      ? settings.referral_reward_blaze_yearly_rs
-      : settings.referral_reward_blaze_monthly_rs;
+    amountRs =
+      billingCycle === "yearly"
+        ? settings.referral_reward_blaze_yearly_rs
+        : settings.referral_reward_blaze_monthly_rs;
   }
   if (amountRs <= 0) return { created: false, reason: "Zero reward" };
 
@@ -94,9 +98,10 @@ export async function processReferralReward(
   if (error) return { created: false, reason: error.message };
 
   // Set referral to active, update last_payment + next_renewal
-  const nextRenewal = billingCycle === "yearly"
-    ? new Date(paidAt.getTime() + 365 * 24 * 60 * 60 * 1000)
-    : new Date(paidAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const nextRenewal =
+    billingCycle === "yearly"
+      ? new Date(paidAt.getTime() + 365 * 24 * 60 * 60 * 1000)
+      : new Date(paidAt.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   await db
     .from("referrals")
@@ -113,13 +118,19 @@ export async function processReferralReward(
   return { created: true, amountRs };
 }
 
-async function getTotalEarned(db: Awaited<ReturnType<typeof adminClient>>, referralId: string): Promise<number> {
+async function getTotalEarned(
+  db: Awaited<ReturnType<typeof adminClient>>,
+  referralId: string,
+): Promise<number> {
   const { data } = await db
     .from("referral_earnings")
     .select("amount_rs, status")
     .eq("referral_id", referralId)
     .neq("status", "cancelled");
-  return ((data ?? []) as { amount_rs: number }[]).reduce((s, e) => s + Number(e.amount_rs), 0);
+  return ((data ?? []) as { amount_rs: number }[]).reduce(
+    (s, e) => s + Number(e.amount_rs),
+    0,
+  );
 }
 
 export async function checkOverdueReferrals(): Promise<number> {
@@ -133,25 +144,32 @@ export async function checkOverdueReferrals(): Promise<number> {
 
   const { data: active } = await db
     .from("referrals")
-    .select("id, referrer_user_id, referred_business_id, next_renewal_at, status")
+    .select(
+      "id, referrer_user_id, referred_business_id, next_renewal_at, status",
+    )
     .in("status", ["active", "overdue"])
     .not("next_renewal_at", "is", null)
     .lt("next_renewal_at", now.toISOString());
 
   if (active) {
-    for (const r of active as { id: string; next_renewal_at: string; status: string }[]) {
+    for (const r of active as {
+      id: string;
+      next_renewal_at: string;
+      status: string;
+    }[]) {
       const nextRenewal = new Date(r.next_renewal_at);
       if (nextRenewal < overdueThreshold) {
         await db
           .from("referrals")
-          .update({ status: "ended", ended_at: now.toISOString(), end_reason: "unpaid" })
+          .update({
+            status: "ended",
+            ended_at: now.toISOString(),
+            end_reason: "unpaid",
+          })
           .eq("id", r.id);
         count++;
       } else if (r.status !== "overdue") {
-        await db
-          .from("referrals")
-          .update({ status: "overdue" })
-          .eq("id", r.id);
+        await db.from("referrals").update({ status: "overdue" }).eq("id", r.id);
         count++;
       }
     }
@@ -160,7 +178,10 @@ export async function checkOverdueReferrals(): Promise<number> {
   return count;
 }
 
-export async function endReferral(businessId: string, reason: string): Promise<void> {
+export async function endReferral(
+  businessId: string,
+  reason: string,
+): Promise<void> {
   const db = await adminClient();
   const { data: referral } = await db
     .from("referrals")
@@ -173,7 +194,11 @@ export async function endReferral(businessId: string, reason: string): Promise<v
   if (!referral) return;
   await db
     .from("referrals")
-    .update({ status: "ended", ended_at: new Date().toISOString(), end_reason: reason })
+    .update({
+      status: "ended",
+      ended_at: new Date().toISOString(),
+      end_reason: reason,
+    })
     .eq("id", (referral as { id: string }).id);
 }
 

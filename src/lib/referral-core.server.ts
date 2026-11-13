@@ -45,15 +45,24 @@ export async function getReferralSettings(): Promise<ReferralSettings> {
     .maybeSingle();
   const s = (data ?? {}) as Record<string, unknown>;
   return {
-    referral_reward_spark_monthly_rs: Number(s.referral_reward_spark_monthly_rs ?? 100),
-    referral_reward_spark_yearly_rs: Number(s.referral_reward_spark_yearly_rs ?? 1000),
-    referral_reward_blaze_monthly_rs: Number(s.referral_reward_blaze_monthly_rs ?? 500),
-    referral_reward_blaze_yearly_rs: Number(s.referral_reward_blaze_yearly_rs ?? 5000),
+    referral_reward_spark_monthly_rs: Number(
+      s.referral_reward_spark_monthly_rs ?? 100,
+    ),
+    referral_reward_spark_yearly_rs: Number(
+      s.referral_reward_spark_yearly_rs ?? 1000,
+    ),
+    referral_reward_blaze_monthly_rs: Number(
+      s.referral_reward_blaze_monthly_rs ?? 500,
+    ),
+    referral_reward_blaze_yearly_rs: Number(
+      s.referral_reward_blaze_yearly_rs ?? 5000,
+    ),
     referral_hold_days: Number(s.referral_hold_days ?? 30),
     referral_min_payout_rs: Number(s.referral_min_payout_rs ?? 500),
     referral_cookie_days: Number(s.referral_cookie_days ?? 60),
     referral_overdue_end_days: Number(s.referral_overdue_end_days ?? 30),
-    referral_max_months: s.referral_max_months != null ? Number(s.referral_max_months) : null,
+    referral_max_months:
+      s.referral_max_months != null ? Number(s.referral_max_months) : null,
     referral_program_on: s.referral_program_on !== false,
   };
 }
@@ -88,7 +97,9 @@ export async function getOrCreateReferralCode(
   const db = await adminClient();
   const { data: existing } = await db
     .from("referral_codes")
-    .select("code, user_id, full_name, email, phone, clicks, disabled, created_at")
+    .select(
+      "code, user_id, full_name, email, phone, clicks, disabled, created_at",
+    )
     .eq("user_id", userId)
     .maybeSingle();
   if (existing) return existing as unknown as ReferralCodeRecord;
@@ -117,17 +128,24 @@ export async function getOrCreateReferralCode(
       clicks: 0,
       disabled: false,
     })
-    .select("code, user_id, full_name, email, phone, clicks, disabled, created_at")
+    .select(
+      "code, user_id, full_name, email, phone, clicks, disabled, created_at",
+    )
     .single();
-  if (error || !row) throw new Error(`Failed to create referral code: ${error?.message}`);
+  if (error || !row)
+    throw new Error(`Failed to create referral code: ${error?.message}`);
   return row as unknown as ReferralCodeRecord;
 }
 
-export async function lookupCode(code: string): Promise<ReferralCodeRecord | null> {
+export async function lookupCode(
+  code: string,
+): Promise<ReferralCodeRecord | null> {
   const supabase = makePublishableClient();
   const { data, error } = await supabase
     .from("referral_codes")
-    .select("code, user_id, full_name, email, phone, clicks, disabled, created_at")
+    .select(
+      "code, user_id, full_name, email, phone, clicks, disabled, created_at",
+    )
     .eq("code", code.toUpperCase())
     .maybeSingle();
   if (error || !data) return null;
@@ -169,10 +187,12 @@ export async function createAttribution(
     .eq("code", code.toUpperCase())
     .maybeSingle();
   if (!codeRow) return { ok: false, reason: "Code not found" };
-  if ((codeRow as { disabled?: boolean }).disabled) return { ok: false, reason: "Code disabled" };
+  if ((codeRow as { disabled?: boolean }).disabled)
+    return { ok: false, reason: "Code disabled" };
 
   const referrerUserId = (codeRow as { user_id: string }).user_id;
-  if (referrerUserId === businessOwnerId) return { ok: false, reason: "Self-referral not allowed" };
+  if (referrerUserId === businessOwnerId)
+    return { ok: false, reason: "Self-referral not allowed" };
 
   const { data: bus } = await db
     .from("businesses")
@@ -194,12 +214,18 @@ export async function createAttribution(
     .select("email, phone")
     .eq("id", businessOwnerId)
     .maybeSingle();
-  const refEmail = (referrerProfile as { email?: string | null } | null)?.email?.toLowerCase();
-  const ownerEmail = (ownerProfile as { email?: string | null } | null)?.email?.toLowerCase();
+  const refEmail = (
+    referrerProfile as { email?: string | null } | null
+  )?.email?.toLowerCase();
+  const ownerEmail = (
+    ownerProfile as { email?: string | null } | null
+  )?.email?.toLowerCase();
   const refPhone = (referrerProfile as { phone?: string | null } | null)?.phone;
   const ownerPhone = (ownerProfile as { phone?: string | null } | null)?.phone;
-  if (refEmail && ownerEmail && refEmail === ownerEmail) return { ok: false, reason: "Self-referral not allowed" };
-  if (refPhone && ownerPhone && refPhone === ownerPhone) return { ok: false, reason: "Self-referral not allowed" };
+  if (refEmail && ownerEmail && refEmail === ownerEmail)
+    return { ok: false, reason: "Self-referral not allowed" };
+  if (refPhone && ownerPhone && refPhone === ownerPhone)
+    return { ok: false, reason: "Self-referral not allowed" };
 
   const { data: refBank } = await db
     .from("payout_accounts")
@@ -214,7 +240,8 @@ export async function createAttribution(
   if (
     (refBank as { account_number?: string } | null)?.account_number &&
     (ownerBank as { account_number?: string } | null)?.account_number &&
-    (refBank as { account_number: string }).account_number === (ownerBank as { account_number: string }).account_number
+    (refBank as { account_number: string }).account_number ===
+      (ownerBank as { account_number: string }).account_number
   ) {
     return { ok: false, reason: "Self-referral not allowed" };
   }
@@ -232,7 +259,8 @@ export async function createAttribution(
     })
     .select("id")
     .single();
-  if (error || !referral) return { ok: false, reason: error?.message ?? "Insert failed" };
+  if (error || !referral)
+    return { ok: false, reason: error?.message ?? "Insert failed" };
 
   await db
     .from("businesses")

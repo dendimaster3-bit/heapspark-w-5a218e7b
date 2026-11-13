@@ -138,7 +138,10 @@ export const Route = createFileRoute("/api/payments/callback")({
                 new Date(),
               );
             } catch (refErr) {
-              console.error("[payments/callback] referral reward failed", refErr);
+              console.error(
+                "[payments/callback] referral reward failed",
+                refErr,
+              );
             }
           }
 

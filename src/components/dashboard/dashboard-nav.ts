@@ -19,6 +19,7 @@ import {
   ScrollText,
   Layers,
   Map,
+  Gift,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +42,7 @@ export const CUSTOMER_NAV: NavItem[] = [
   },
   { label: "Saved & enquiries", to: "/dashboard/saved", icon: Bookmark },
   { label: "My launches & upvotes", to: "/dashboard/launches", icon: Rocket },
+  { label: "Referrals", to: "/dashboard/referrals", icon: Gift },
   { label: "Settings", to: "/dashboard/settings", icon: Settings },
 ];
 
@@ -58,6 +60,7 @@ export const BUSINESS_NAV: NavItem[] = [
   { label: "Jobs", to: "/dashboard/jobs", icon: Briefcase },
   { label: "For sale listing", to: "/dashboard/for-sale", icon: ShoppingBag },
   { label: "Launchpad", to: "/dashboard/launchpad", icon: Rocket },
+  { label: "Referrals", to: "/dashboard/business-referrals", icon: Gift },
   { label: "Ad spots", to: "/dashboard/ad-spots", icon: Megaphone },
   { label: "Billing", to: "/dashboard/billing", icon: CreditCard },
 ];
@@ -70,6 +73,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "Jobs", to: "/dashboard/admin-jobs", icon: Briefcase },
   { label: "For sale", to: "/dashboard/admin-for-sale", icon: ShoppingBag },
   { label: "Launchpad", to: "/dashboard/admin-launchpad", icon: Rocket },
+  { label: "Referrals", to: "/dashboard/admin-referrals", icon: Gift },
   { label: "Ad spots", to: "/dashboard/admin-ad-spots", icon: Megaphone },
   { label: "Payments", to: "/dashboard/payments", icon: CreditCard },
   {
