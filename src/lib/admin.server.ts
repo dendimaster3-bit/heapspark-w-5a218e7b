@@ -404,6 +404,14 @@ export async function setBusinessStandCode(
   await db.from("businesses").update({ stand_code: code }).eq("id", businessId);
 }
 
+export async function deleteBusiness(businessId: string): Promise<void> {
+  const db = await adminClient();
+  const { error } = await db.from("businesses").delete().eq("id", businessId);
+  if (error) {
+    throw new Error(error.message || "Failed to delete business");
+  }
+}
+
 export async function extendMembership(
   businessId: string,
   days: number,

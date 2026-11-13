@@ -174,6 +174,26 @@ export const adminSetBusinessStandCode = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+const deleteBusinessSchema = z.object({
+  business_id: z.string().uuid(),
+});
+
+export const adminDeleteBusiness = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => deleteBusinessSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    await requireSuperadmin(context.userId);
+    const { deleteBusiness } = await import("./admin.server");
+    await deleteBusiness(data.business_id);
+    await writeAudit(
+      context.userId,
+      "delete_business",
+      "business",
+      data.business_id,
+    );
+    return { ok: true };
+  });
+
 const extendSchema = z.object({
   business_id: z.string().uuid(),
   days: z.number().int().min(1).max(365),

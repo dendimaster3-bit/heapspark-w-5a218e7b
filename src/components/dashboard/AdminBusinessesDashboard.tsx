@@ -1,12 +1,30 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Store, Star, Clock, ExternalLink, CheckCircle2 } from "lucide-react";
+import {
+  Store,
+  Star,
+  Clock,
+  ExternalLink,
+  CheckCircle2,
+  Trash2,
+} from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
@@ -21,6 +39,7 @@ import {
   adminSetBusinessFeatured,
   adminSetBusinessStandCode,
   adminExtendMembership,
+  adminDeleteBusiness,
 } from "@/lib/admin.functions";
 import { toast } from "sonner";
 
@@ -37,6 +56,7 @@ export function AdminBusinessesDashboard() {
   const featureFn = useServerFn(adminSetBusinessFeatured);
   const standCodeFn = useServerFn(adminSetBusinessStandCode);
   const extendFn = useServerFn(adminExtendMembership);
+  const deleteFn = useServerFn(adminDeleteBusiness);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -116,6 +136,19 @@ export function AdminBusinessesDashboard() {
     onSuccess: () => {
       toast.success("Membership extended by 30 days.");
       queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (p: { business_id: string }) => deleteFn({ data: p }),
+    onSuccess: () => {
+      toast.success("Business removed successfully.");
+      queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["active-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["active-business-count"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-businesses"] });
+      queryClient.invalidateQueries({ queryKey: ["homepage-data"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -256,6 +289,40 @@ export function AdminBusinessesDashboard() {
                   >
                     <Clock className="w-3.5 h-3.5" /> +30 days
                   </Button>
+
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/20 ml-auto"
+                        disabled={deleteMutation.isPending}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete {b.name}?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently
+                          remove the business listing, associated reviews,
+                          feedback items, and roadmap features from Heapspark.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          onClick={() =>
+                            deleteMutation.mutate({ business_id: b.id })
+                          }
+                        >
+                          Delete business
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
 
                 {/* Stand code editor */}
