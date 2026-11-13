@@ -16,6 +16,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
+import { WhatsAppChannelModal } from "@/components/WhatsAppChannelModal";
 import NotFound from "@/pages/NotFound";
 import { reportVibeError } from "@/lib/vibe-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,6 +76,7 @@ function RootComponent() {
           <Toaster />
           <Sonner />
           <CookieConsent />
+          <WhatsAppChannelModal />
           <ScrollToTop />
           <Layout>
             <Outlet />
