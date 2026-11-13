@@ -29,8 +29,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { getSettings, getMyBusinesses } from "@/lib/directory.functions";
-import { getPlanFeatures, type PlanFeatures } from "@/lib/features.functions";
+import { getSettings } from "@/lib/directory.functions";
+import {
+  getPlanFeatures,
+  getMyActivePlan,
+  type PlanFeatures,
+  type PlanName,
+} from "@/lib/features.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 
 interface FourPlanCardsProps {
@@ -41,6 +46,12 @@ interface FourPlanCardsProps {
 
 type PlanKey = "free" | "spark" | "blaze";
 
+const TIER_ORDER: Record<PlanName, number> = {
+  free: 0,
+  spark: 1,
+  blaze: 2,
+};
+
 export function FourPlanCards({
   onChoose,
   selectedPlan,
@@ -48,7 +59,7 @@ export function FourPlanCards({
 }: FourPlanCardsProps) {
   const fetchSettings = useServerFn(getSettings);
   const fetchFeatures = useServerFn(getPlanFeatures);
-  const fetchBusinesses = useServerFn(getMyBusinesses);
+  const fetchMyPlan = useServerFn(getMyActivePlan);
   const { user } = useAuthSession();
 
   const [cycle, setCycle] = useState<"monthly" | "yearly">(cycleProp);
@@ -63,15 +74,17 @@ export function FourPlanCards({
     queryFn: () => fetchFeatures(),
     staleTime: 1000 * 60 * 10,
   });
-  const { data: myBusinesses } = useQuery({
-    queryKey: ["my-businesses"],
-    queryFn: () => fetchBusinesses(),
+  const { data: myPlanData } = useQuery({
+    queryKey: ["my-active-plan"],
+    queryFn: () => fetchMyPlan(),
     enabled: !!user,
     staleTime: 1000 * 30,
   });
 
-  // Signed-in user with at least one business is on Free (the default).
-  const isFreeActive = !!user && (myBusinesses?.length ?? 0) > 0;
+  // The user's actual current plan (highest across their businesses).
+  const currentPlan: PlanName = myPlanData?.plan ?? "free";
+  const hasBusiness = !!myPlanData?.hasBusiness;
+  const currentTier = TIER_ORDER[currentPlan];
 
   const sparkMonthly = settings?.spark_monthly_rs ?? 250;
   const sparkAnnual = settings?.spark_annual_rs ?? 2500;
@@ -80,18 +93,25 @@ export function FourPlanCards({
 
   const getPlanDetails = (key: PlanKey) => {
     const f: Partial<PlanFeatures> = features?.[key] ?? {};
+    const keyTier = TIER_ORDER[key];
+    const isCurrent = hasBusiness && keyTier === currentTier;
+    // A plan is "locked" (current) if it's the user's active plan.
+    // A lower plan than current is also disabled (downgrade happens at renewal).
+    const isBelowOrCurrent = hasBusiness && keyTier <= currentTier;
+    // Upgrade is available for plans above current.
+    const isUpgrade = hasBusiness && keyTier > currentTier;
 
     if (key === "free") {
       return {
-        badge: isFreeActive ? "Current plan" : "Free Listing",
+        badge: isCurrent ? "Current plan" : "Free Listing",
         title: "Free",
         subtitle: "Basic presence on Heapspark",
         priceMonthly: 0,
         priceAnnual: 0,
         saveText: null,
-        ctaText: isFreeActive ? "Current plan" : "Choose Free",
+        ctaText: isCurrent ? "Current plan" : "Choose Free",
         highlight: false,
-        disabled: isFreeActive,
+        disabled: isBelowOrCurrent,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },
           { icon: CheckCircle2, text: `Up to ${f.photo_limit ?? 3} photos` },
@@ -104,15 +124,19 @@ export function FourPlanCards({
 
     if (key === "spark") {
       return {
-        badge: "Most popular",
+        badge: isCurrent ? "Current plan" : "Most popular",
         title: "Spark",
         subtitle: "Review Stand included",
         priceMonthly: sparkMonthly,
         priceAnnual: sparkAnnual,
         saveText: "save Rs 500",
-        ctaText: isFreeActive ? "Upgrade to Spark" : "Choose Spark",
-        highlight: true,
-        disabled: false,
+        ctaText: isCurrent
+          ? "Current plan"
+          : isUpgrade
+            ? "Upgrade to Spark"
+            : "Choose Spark",
+        highlight: !isCurrent,
+        disabled: isBelowOrCurrent,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },
           {
@@ -129,15 +153,19 @@ export function FourPlanCards({
 
     // blaze
     return {
-      badge: "Everything, unlimited",
+      badge: isCurrent ? "Current plan" : "Everything, unlimited",
       title: "Blaze",
       subtitle: "Full platform · No limits",
       priceMonthly: blazeMonthly,
       priceAnnual: blazeAnnual,
       saveText: "save Rs 3,000",
-      ctaText: isFreeActive ? "Upgrade to Blaze" : "Choose Blaze",
+      ctaText: isCurrent
+        ? "Current plan"
+        : isUpgrade
+          ? "Upgrade to Blaze"
+          : "Choose Blaze",
       highlight: false,
-      disabled: false,
+      disabled: isBelowOrCurrent,
       bulletItems: [
         { icon: CheckCircle2, text: "Everything in Spark" },
         { icon: Sparkles, text: "Featured Business spot included" },

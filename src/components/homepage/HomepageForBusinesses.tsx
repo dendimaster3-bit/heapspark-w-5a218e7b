@@ -1,12 +1,10 @@
 /**
  * For business owners band: headline "Get found. Get reviewed. Grow.", 5
- * benefit cards, the stand photo, CTAs, and the three plans with a
- * Monthly/Yearly switch (prices from settings).
+ * benefit cards, the stand photo, and CTAs. Plan cards live on /for-businesses.
  */
 import { Link } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FourPlanCards } from "@/components/FourPlanCards";
 import { Globe, PackageCheck, Sparkles, Briefcase, Tag } from "lucide-react";
 
 export function HomepageForBusinesses() {
@@ -46,7 +44,7 @@ export function HomepageForBusinesses() {
           <div className="rounded-2xl overflow-hidden bg-card border p-6 md:p-8">
             <div className="text-center max-w-xl mx-auto mb-6">
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Included with Basic membership
+                Included with Spark membership
               </span>
               <h3 className="text-xl md:text-2xl font-bold mt-1">
                 Your In-Store Review Hardware
@@ -114,13 +112,8 @@ export function HomepageForBusinesses() {
             <Link to="/for-businesses">List your business free</Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
-            <Link to="/for-businesses#plans">Compare all plans</Link>
+            <Link to="/for-businesses">Compare all plans</Link>
           </Button>
-        </div>
-
-        {/* Four plans with monthly/yearly switch */}
-        <div id="plans">
-          <FourPlanCards />
         </div>
       </div>
     </section>
