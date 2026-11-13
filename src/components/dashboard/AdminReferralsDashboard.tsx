@@ -18,6 +18,14 @@ import {
   type AdminReferrerRow,
   type AdminStatusChangeRow,
 } from "@/lib/referral.functions";
+import {
+  adminGetCredits,
+  adminGetUserLedger,
+  adminAddCreditFn,
+  adminRemoveCreditFn,
+  type AdminCreditUserRow,
+  type CreditLedgerEntry,
+} from "@/lib/credit.functions";
 
 const TABS = [
   "Payouts queue",
@@ -25,6 +33,7 @@ const TABS = [
   "Status changes",
   "Referrals",
   "Referrers",
+  "Credits",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -53,6 +62,7 @@ export default function AdminReferralsDashboard() {
       {tab === "Status changes" && <StatusChangesTab />}
       {tab === "Referrals" && <ReferralsTab />}
       {tab === "Referrers" && <ReferrersTab />}
+      {tab === "Credits" && <CreditsTab />}
     </div>
   );
 }
@@ -394,6 +404,150 @@ function ReferrersTab() {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+function CreditsTab() {
+  const [balances, setBalances] = useState<AdminCreditUserRow[] | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
+  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+  const [ledger, setLedger] = useState<CreditLedgerEntry[] | null>(null);
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
+  const addCredit = useServerFn(adminAddCreditFn);
+  const removeCredit = useServerFn(adminRemoveCreditFn);
+
+  if (balances === null) {
+    void (async () => {
+      const res = await adminGetCredits();
+      setBalances(res.balances);
+      setTotal(res.total);
+    })();
+    return <p className="text-sm text-muted-foreground">Loading...</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border bg-card p-4">
+        <div className="text-xs text-muted-foreground">Total credit outstanding</div>
+        <div className="text-2xl font-bold">Rs {(total ?? 0).toFixed(0)}</div>
+      </div>
+      {balances.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No credit balances yet.</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-muted-foreground border-b">
+              <th className="py-2">User</th>
+              <th className="py-2">Name</th>
+              <th className="py-2 text-right">Balance</th>
+              <th className="py-2 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {balances.map((b) => (
+              <tr key={b.user_id} className="border-b last:border-0">
+                <td className="py-2 font-mono text-xs">{b.user_id.slice(0, 8)}</td>
+                <td className="py-2">{b.full_name ?? "—"}</td>
+                <td className="py-2 text-right font-medium">
+                  Rs {b.balance.toFixed(0)}
+                </td>
+                <td className="py-2 text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      setSelectedUser(b.user_id);
+                      setLedger(
+                        await adminGetUserLedger({ data: { user_id: b.user_id } }),
+                      );
+                    }}
+                  >
+                    View
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {selectedUser && (
+        <div className="rounded-xl border bg-card p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold">Credit ledger</h3>
+            <Button size="sm" variant="ghost" onClick={() => setSelectedUser(null)}>
+              Close
+            </Button>
+          </div>
+          <div className="flex gap-2 items-end">
+            <div className="flex-1">
+              <Label className="text-xs">Amount (Rs)</Label>
+              <Input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </div>
+            <div className="flex-1">
+              <Label className="text-xs">Reason</Label>
+              <Input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
+            <Button
+              size="sm"
+              onClick={async () => {
+                const amt = Number(amount);
+                if (!amt || !reason) return;
+                await addCredit({ data: { user_id: selectedUser, amount: amt, reason } });
+                toast.success("Credit added");
+                setLedger(await adminGetUserLedger({ data: { user_id: selectedUser } }));
+                const res = await adminGetCredits();
+                setBalances(res.balances);
+                setTotal(res.total);
+              }}
+            >
+              Add
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                const amt = Number(amount);
+                if (!amt || !reason) return;
+                await removeCredit({ data: { user_id: selectedUser, amount: amt, reason } });
+                toast.success("Credit removed");
+                setLedger(await adminGetUserLedger({ data: { user_id: selectedUser } }));
+                const res = await adminGetCredits();
+                setBalances(res.balances);
+                setTotal(res.total);
+              }}
+            >
+              Remove
+            </Button>
+          </div>
+          {ledger && ledger.length > 0 && (
+            <div className="space-y-2">
+              {ledger.map((e) => (
+                <div
+                  key={e.id}
+                  className="flex justify-between text-sm border-b last:border-0 pb-1 last:pb-0"
+                >
+                  <span className="text-muted-foreground text-xs">
+                    {e.source.replace(/_/g, " ")} ·{" "}
+                    {new Date(e.created_at).toLocaleDateString()}
+                  </span>
+                  <span className={e.amount_rs > 0 ? "text-emerald-600" : "text-destructive"}>
+                    {e.amount_rs > 0 ? "+" : ""}Rs {e.amount_rs.toFixed(0)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

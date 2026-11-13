@@ -18,7 +18,9 @@ export type Database = {
         Row: {
           amount_rs: number
           created_at: string
+          expires_at: string | null
           id: string
+          note: string | null
           referral_payout_id: string | null
           source: string | null
           user_id: string
@@ -26,7 +28,9 @@ export type Database = {
         Insert: {
           amount_rs?: number
           created_at?: string
+          expires_at?: string | null
           id?: string
+          note?: string | null
           referral_payout_id?: string | null
           source?: string | null
           user_id: string
@@ -34,7 +38,9 @@ export type Database = {
         Update: {
           amount_rs?: number
           created_at?: string
+          expires_at?: string | null
           id?: string
+          note?: string | null
           referral_payout_id?: string | null
           source?: string | null
           user_id?: string
@@ -1073,7 +1079,9 @@ export type Database = {
           amount_rs: number
           business_id: string | null
           created_at: string
+          credit_used_rs: number | null
           id: string
+          method: string | null
           paid_at: string | null
           product_ref: Json | null
           product_type: string
@@ -1086,7 +1094,9 @@ export type Database = {
           amount_rs: number
           business_id?: string | null
           created_at?: string
+          credit_used_rs?: number | null
           id?: string
+          method?: string | null
           paid_at?: string | null
           product_ref?: Json | null
           product_type: string
@@ -1099,7 +1109,9 @@ export type Database = {
           amount_rs?: number
           business_id?: string | null
           created_at?: string
+          credit_used_rs?: number | null
           id?: string
+          method?: string | null
           paid_at?: string | null
           product_ref?: Json | null
           product_type?: string
@@ -1154,6 +1166,7 @@ export type Database = {
       profiles: {
         Row: {
           active_mode: string
+          auto_credit_membership: boolean | null
           avatar_url: string | null
           created_at: string
           email_prefs: Json
@@ -1164,6 +1177,7 @@ export type Database = {
         }
         Insert: {
           active_mode?: string
+          auto_credit_membership?: boolean | null
           avatar_url?: string | null
           created_at?: string
           email_prefs?: Json
@@ -1174,6 +1188,7 @@ export type Database = {
         }
         Update: {
           active_mode?: string
+          auto_credit_membership?: boolean | null
           avatar_url?: string | null
           created_at?: string
           email_prefs?: Json
@@ -1800,6 +1815,8 @@ export type Database = {
           blaze_annual_rs: number | null
           blaze_monthly_rs: number | null
           category_spot_rs: number
+          credit_expiry_months: number | null
+          email_notifications: boolean | null
           email_notifications_enabled: boolean
           email_notifications_token: string | null
           featured_business_rs: number
@@ -1841,6 +1858,8 @@ export type Database = {
           blaze_annual_rs?: number | null
           blaze_monthly_rs?: number | null
           category_spot_rs?: number
+          credit_expiry_months?: number | null
+          email_notifications?: boolean | null
           email_notifications_enabled?: boolean
           email_notifications_token?: string | null
           featured_business_rs?: number
@@ -1882,6 +1901,8 @@ export type Database = {
           blaze_annual_rs?: number | null
           blaze_monthly_rs?: number | null
           category_spot_rs?: number
+          credit_expiry_months?: number | null
+          email_notifications?: boolean | null
           email_notifications_enabled?: boolean
           email_notifications_token?: string | null
           featured_business_rs?: number

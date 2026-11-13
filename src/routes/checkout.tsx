@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PaymentCheckoutBlock } from "@/integrations/payments";
 import { toast } from "sonner";
+import { Wallet } from "lucide-react";
+import { getMyCreditBalance } from "@/lib/credit.functions";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -29,6 +31,19 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function CheckoutPage() {
+  const [creditBalance, setCreditBalance] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    getMyCreditBalance()
+      .then((b) => {
+        if (active) setCreditBalance(b);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     let prefillData: {
       fullName?: string;
@@ -128,6 +143,23 @@ function CheckoutPage() {
           Complete your payment to list your business on Heapspark.
         </p>
       </div>
+      {creditBalance != null && creditBalance > 0 && (
+        <div className="mb-6 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 flex items-center gap-3">
+          <Wallet className="w-5 h-5 text-primary shrink-0" />
+          <div className="text-sm flex-1">
+            <span className="font-medium">
+              Use Heapspark credit (Rs {creditBalance.toFixed(0)} available)
+            </span>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Credit is used first and applied automatically when your payment
+              completes. If it covers the total, no card payment is needed.
+            </p>
+          </div>
+          <span className="text-xs font-medium text-primary shrink-0">
+            Applied at checkout
+          </span>
+        </div>
+      )}
       <div className="checkout-container">
         <PaymentCheckoutBlock
           onSuccess={async (order) => {

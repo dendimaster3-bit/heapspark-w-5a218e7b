@@ -108,6 +108,14 @@ export interface PayoutRow {
   created_at: string;
 }
 
+export interface CreditLedgerEntryLite {
+  id: string;
+  amount_rs: number;
+  source: string;
+  note: string | null;
+  created_at: string;
+}
+
 export interface ReferralDashboardData {
   code: ReferralCodeRecord | null;
   settings: ReferralSettings;
@@ -123,6 +131,9 @@ export interface ReferralDashboardData {
   payouts: PayoutRow[];
   payoutAccount: PayoutAccountRow | null;
   credits: number;
+  creditLedger: CreditLedgerEntryLite[];
+  autoCreditMembership: boolean;
+  monthlyMembershipRs: number | null;
 }
 
 export async function getReferralDashboard(
@@ -267,12 +278,36 @@ export async function getReferralDashboard(
 
   const { data: creditsRaw } = await db
     .from("account_credits")
-    .select("amount_rs")
+    .select("amount_rs, source, note, created_at")
     .eq("user_id", userId);
-  const credits = ((creditsRaw ?? []) as { amount_rs: number }[]).reduce(
-    (sum, c) => sum + Number(c.amount_rs),
-    0,
+  const creditsRows = (creditsRaw ?? []) as {
+    amount_rs: number;
+    source: string;
+    note: string | null;
+    created_at: string;
+  }[];
+  const credits = creditsRows.reduce((s, c) => s + Number(c.amount_rs), 0);
+  const creditLedger = creditsRows
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    )
+    .map((c, i) => ({
+      id: `ledger-${i}`,
+      amount_rs: Number(c.amount_rs),
+      source: c.source,
+      note: c.note,
+      created_at: c.created_at,
+    }));
+
+  const { getAutoCreditFlag, getMonthlyMembershipRs } = await import(
+    "./credit.server"
   );
+  const [autoCreditMembership, monthlyMembershipRs] = await Promise.all([
+    getAutoCreditFlag(userId),
+    getMonthlyMembershipRs(userId),
+  ]);
 
   const clicks = code?.clicks ?? 0;
   const businessesSignedUp = referrals.length;
@@ -324,6 +359,9 @@ export async function getReferralDashboard(
     payouts,
     payoutAccount,
     credits,
+    creditLedger,
+    autoCreditMembership,
+    monthlyMembershipRs,
   };
 }
 

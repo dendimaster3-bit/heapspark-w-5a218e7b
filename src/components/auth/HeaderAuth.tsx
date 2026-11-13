@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -9,17 +9,35 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, LayoutDashboard, Settings, User } from "lucide-react";
+import { LogOut, LayoutDashboard, Settings, User, Wallet } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { useAuthSession, useSignOut } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { NotificationBell } from "@/components/NotificationBell";
 import { toast } from "sonner";
+import { getMyCreditBalance } from "@/lib/credit.functions";
 
 export function HeaderAuth() {
   const { user, loading } = useAuthSession();
   const signOut = useSignOut();
   const [authOpen, setAuthOpen] = useState(false);
+  const [creditBalance, setCreditBalance] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setCreditBalance(null);
+      return;
+    }
+    let active = true;
+    getMyCreditBalance()
+      .then((bal) => {
+        if (active) setCreditBalance(bal);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   if (loading) {
     return (
@@ -65,6 +83,11 @@ export function HeaderAuth() {
           <DropdownMenuLabel className="truncate">
             {user.email}
           </DropdownMenuLabel>
+          {creditBalance !== null && creditBalance > 0 && (
+            <div className="px-2 py-1.5 text-sm flex items-center gap-2 text-primary font-medium">
+              <Wallet className="w-4 h-4" /> Rs {creditBalance.toFixed(0)} credit
+            </div>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <Link to="/dashboard">

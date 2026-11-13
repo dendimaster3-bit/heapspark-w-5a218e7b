@@ -33,6 +33,7 @@ import {
   type AdminStatusChangeRow,
   type AdminOwedEntry,
 } from "./referral-dashboard.server";
+import { setMyAutoCreditFlag } from "./credit.functions";
 
 export type {
   ReferralDashboardData,
@@ -44,6 +45,7 @@ export type {
   AdminStatusChangeRow,
   AdminOwedEntry,
 };
+export { setMyAutoCreditFlag };
 
 // ── Public: get referral settings (for page display) ──────────
 export const getReferralConfig = createServerFn({ method: "GET" }).handler(

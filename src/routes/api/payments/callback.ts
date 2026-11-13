@@ -117,6 +117,41 @@ export const Route = createFileRoute("/api/payments/callback")({
             >;
             const plan = String(ref.plan ?? "");
             const billingCycle = String(ref.billing_cycle ?? "monthly");
+
+            // ── Phase 11 §12: apply Heapspark credit first ──
+            let creditApplied = 0;
+            let fullyPaidByCredit = false;
+            try {
+              const { data: payRow } = await supabaseAdmin
+                .from("payments")
+                .select("user_id, amount_rs")
+                .eq("id", paymentId)
+                .maybeSingle();
+              const uid = (payRow as { user_id?: string } | null)?.user_id;
+              const total = Number(
+                (payRow as { amount_rs?: number } | null)?.amount_rs ?? 0,
+              );
+              if (uid && total > 0) {
+                const { applyCreditToPayment } = await import(
+                  "@/lib/credit.server"
+                );
+                const res = await applyCreditToPayment(uid, paymentId, total);
+                creditApplied = res.creditApplied;
+                fullyPaidByCredit = res.remaining <= 0;
+                if (fullyPaidByCredit) {
+                  await supabaseAdmin
+                    .from("payments")
+                    .update({ method: "credit" })
+                    .eq("id", paymentId);
+                }
+              }
+            } catch (creditErr) {
+              console.error(
+                "[payments/callback] credit application failed",
+                creditErr,
+              );
+            }
+
             const { processPaidMembershipPerks } =
               await import("@/lib/phase2c.server");
             await processPaidMembershipPerks(
@@ -127,21 +162,24 @@ export const Route = createFileRoute("/api/payments/callback")({
             );
 
             // ── Phase 11: referral recurring reward ──
-            try {
-              const { processReferralReward } =
-                await import("@/lib/referral-rewards.server");
-              await processReferralReward(
-                paymentId,
-                fullPayment.business_id,
-                plan,
-                billingCycle,
-                new Date(),
-              );
-            } catch (refErr) {
-              console.error(
-                "[payments/callback] referral reward failed",
-                refErr,
-              );
+            // Skip when credit pays the membership in full (money part is zero).
+            if (!fullyPaidByCredit) {
+              try {
+                const { processReferralReward } =
+                  await import("@/lib/referral-rewards.server");
+                await processReferralReward(
+                  paymentId,
+                  fullPayment.business_id,
+                  plan,
+                  billingCycle,
+                  new Date(),
+                );
+              } catch (refErr) {
+                console.error(
+                  "[payments/callback] referral reward failed",
+                  refErr,
+                );
+              }
             }
           }
 

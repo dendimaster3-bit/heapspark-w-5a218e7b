@@ -1,13 +1,13 @@
 /**
  * Business Billing dashboard page.
  * Shows current plan, billing cycle, next renewal, upgrade/downgrade,
- * invoices, and remaining Launchpad/Audit credits.
+ * invoices, credit balance, and remaining Launchpad/Audit credits.
  * Reads prices from settings; plan features from plan_features.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@/lib/router-compat";
-import { CreditCard, Rocket, ShieldCheck, Check } from "lucide-react";
+import { CreditCard, Rocket, ShieldCheck, Check, Wallet } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState"
 import { getMyBusinesses } from "@/lib/directory.functions";
 import { getBilling } from "@/lib/phase2c.functions";
 import { getPlanFeatures } from "@/lib/features.functions";
+import { getMyCreditBalance } from "@/lib/credit.functions";
 import { useSearchParams } from "@/lib/router-compat";
 import { useState } from "react";
 
@@ -30,6 +31,7 @@ export function BillingPage() {
   const fetchBusinesses = useServerFn(getMyBusinesses);
   const fetchBilling = useServerFn(getBilling);
   const fetchFeatures = useServerFn(getPlanFeatures);
+  const fetchCredit = useServerFn(getMyCreditBalance);
   const [searchParams] = useSearchParams();
   const highlightPlan = searchParams.get("upgrade") ?? undefined;
 
@@ -56,6 +58,12 @@ export function BillingPage() {
     queryKey: ["plan-features"],
     queryFn: () => fetchFeatures(),
     staleTime: 1000 * 60 * 10,
+  });
+
+  const { data: creditBalance } = useQuery({
+    queryKey: ["my-credit-balance"],
+    queryFn: () => fetchCredit(),
+    staleTime: 1000 * 30,
   });
 
   if (!businesses || businesses.length === 0) {
@@ -159,6 +167,26 @@ export function BillingPage() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Heapspark credit balance */}
+          {creditBalance != null && creditBalance > 0 && (
+            <Card>
+              <CardContent className="p-5 flex items-center gap-3">
+                <Wallet className="w-8 h-8 text-primary" />
+                <div className="flex-1">
+                  <p className="text-sm text-muted-foreground">
+                    Heapspark credit
+                  </p>
+                  <p className="text-2xl font-bold">
+                    Rs {creditBalance.toFixed(0)}
+                  </p>
+                </div>
+                <p className="text-xs text-muted-foreground text-right">
+                  Applied automatically at checkout.
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Credit history ledger */}
           {billing.ledger && billing.ledger.length > 0 && (

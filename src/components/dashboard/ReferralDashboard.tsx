@@ -11,15 +11,19 @@ import {
   Wallet,
   Banknote,
   ArrowRight,
+  Coins,
+  Receipt,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   fetchReferralDashboard,
   savePayoutAccountFn,
   requestPayoutFn,
   convertToCreditFn,
+  setMyAutoCreditFlag,
 } from "@/lib/referral.functions";
 import type { ReferralDashboardData } from "@/lib/referral.functions";
 
@@ -134,6 +138,7 @@ export function ReferralDashboard({
   const savePayout = useServerFn(savePayoutAccountFn);
   const requestPayout = useServerFn(requestPayoutFn);
   const convertCredit = useServerFn(convertToCreditFn);
+  const setAutoCredit = useServerFn(setMyAutoCreditFlag);
 
   const siteOrigin =
     typeof window !== "undefined"
@@ -344,6 +349,72 @@ export function ReferralDashboard({
           value={`Rs ${data.credits.toFixed(0)}`}
         />
       </div>
+
+      {data.monthlyMembershipRs != null && data.monthlyMembershipRs > 0 && (
+        <div className="rounded-xl border bg-card p-5 flex items-center justify-between gap-4">
+          <div className="flex-1">
+            <h3 className="font-bold flex items-center gap-2">
+              <Coins className="w-4 h-4 text-primary" /> Pay my membership with
+              my rewards
+            </h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Your rewards cover Rs{" "}
+              {Math.min(data.expectedPerMonth, data.monthlyMembershipRs).toFixed(0)}{" "}
+              of your Rs {data.monthlyMembershipRs.toFixed(0)} monthly membership.{" "}
+              {data.expectedPerMonth >= data.monthlyMembershipRs && (
+                <span className="font-medium text-emerald-600">
+                  Your membership is free this month.
+                </span>
+              )}
+            </p>
+          </div>
+          <Switch
+            checked={data.autoCreditMembership}
+            onCheckedChange={async (v) => {
+              try {
+                await setAutoCredit({ data: { value: v } });
+                setData({ ...data, autoCreditMembership: v });
+                toast.success(v ? "Auto-credit enabled" : "Auto-credit disabled");
+              } catch {
+                toast.error("Failed to toggle");
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {data.credits > 0 && (
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="font-bold mb-3 flex items-center gap-2">
+            <Wallet className="w-4 h-4 text-primary" /> Heapspark credit balance
+          </h3>
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm text-muted-foreground">
+              Rs {data.credits.toFixed(0)} — applied at checkout, not cash.
+            </span>
+          </div>
+          {data.creditLedger.length > 0 && (
+            <div className="space-y-2">
+              {data.creditLedger.slice(0, 8).map((e) => (
+                <div
+                  key={e.id}
+                  className="flex items-center justify-between text-sm border-b last:border-0 pb-2 last:pb-0"
+                >
+                  <span className="text-xs text-muted-foreground">
+                    {e.source.replace(/_/g, " ")} ·{" "}
+                    {new Date(e.created_at).toLocaleDateString()}
+                  </span>
+                  <span
+                    className={`font-medium ${e.amount_rs > 0 ? "text-emerald-600" : "text-destructive"}`}
+                  >
+                    {e.amount_rs > 0 ? "+" : ""}Rs {e.amount_rs.toFixed(0)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Referred businesses */}
       <div className="rounded-xl border bg-card p-5">
