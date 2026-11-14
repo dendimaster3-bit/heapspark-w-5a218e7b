@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Rocket, Check, Sparkles } from "lucide-react";
+import { Rocket, Check, Sparkles, Wallet } from "lucide-react";
 import { useSettings } from "@/hooks/use-directory-data";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { useQuery } from "@tanstack/react-query";
@@ -101,6 +101,9 @@ export default function MembershipPlanPicker({
   const isCurrentPlan = (key: PlanKey) => hasBusiness && activePlan === key;
   const isUpgradePlan = (key: PlanKey) =>
     hasBusiness && TIER_ORDER[activePlan] < TIER_ORDER[key];
+  // Picker is disabled once the user owns any active membership; they manage
+  // their plan from Dashboard → Billing instead of re-choosing it here.
+  const pickerLocked = hasBusiness && activePlan !== "free";
 
   const sparkMonthly = settings?.spark_monthly_rs ?? 250;
   const sparkAnnual = settings?.spark_annual_rs ?? 2500;
@@ -161,6 +164,14 @@ export default function MembershipPlanPicker({
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <span className="text-base font-semibold">Membership Plan *</span>
+        {pickerLocked && (
+          <a
+            href="/dashboard/billing"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <Wallet className="w-3.5 h-3.5" /> Manage billing
+          </a>
+        )}
       </div>
 
       {/* Billing cycle toggle */}
@@ -211,7 +222,7 @@ export default function MembershipPlanPicker({
                 isSelected
                   ? "border-primary bg-primary/5 shadow-md"
                   : "border-border hover:border-primary/40"
-              } ${p.highlight ? "relative" : ""}`}
+              } ${p.highlight ? "relative" : ""} ${pickerLocked ? "opacity-50 pointer-events-none" : ""}`}
             >
               <input
                 type="radio"
@@ -219,7 +230,7 @@ export default function MembershipPlanPicker({
                 value={planValue}
                 checked={isSelected}
                 onChange={(e) => onChange(e.target.value)}
-                disabled={isActive}
+                disabled={isActive || pickerLocked}
                 className="sr-only"
               />
               <div className="flex items-center justify-between mb-1">

@@ -32,6 +32,7 @@ import {
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
 import { FourPlanCards } from "@/components/FourPlanCards";
+import { PlanStatusBanner } from "@/components/PlanStatusBanner";
 import {
   ArrowRight,
   CheckCircle2,
@@ -337,6 +338,8 @@ export default function ForBusinesses() {
         onOpenChange={setAuthOpen}
         defaultMode={authMode}
       />
+
+      <PlanStatusBanner />
 
       {/* Hero */}
       <div className="text-center max-w-3xl mx-auto mb-14">

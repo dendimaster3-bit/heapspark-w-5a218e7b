@@ -1,17 +1,42 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyBusinesses } from "@/lib/directory.functions";
+import { getMyActivePlan, getPlanFeatures } from "@/lib/features.functions";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import { Link } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Store, Clock, ExternalLink, Edit } from "lucide-react";
+import {
+  Plus,
+  Store,
+  Clock,
+  ExternalLink,
+  Edit,
+  Crown,
+  Sparkles,
+  CheckCircle2,
+} from "lucide-react";
 
 export function DashboardHome() {
   const fetchMine = useServerFn(getMyBusinesses);
+  const fetchPlan = useServerFn(getMyActivePlan);
+  const fetchFeatures = useServerFn(getPlanFeatures);
+  const { user } = useAuthSession();
 
   const { data: businesses, isLoading } = useQuery({
     queryKey: ["my-businesses"],
     queryFn: () => fetchMine(),
+  });
+  const { data: myPlan } = useQuery({
+    queryKey: ["my-active-plan"],
+    queryFn: () => fetchPlan(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+  const { data: features } = useQuery({
+    queryKey: ["plan-features"],
+    queryFn: () => fetchFeatures(),
+    staleTime: 1000 * 60 * 10,
   });
 
   if (isLoading) {
@@ -23,29 +48,77 @@ export function DashboardHome() {
   }
 
   const list = businesses ?? [];
+  const plan = (myPlan?.plan ?? "free") as "free" | "spark" | "blaze";
+  const bizLimit = features?.[plan]?.business_limit;
+  const limitText =
+    bizLimit === null || bizLimit === undefined
+      ? "Unlimited"
+      : String(bizLimit);
+  const planInfo = {
+    free: { icon: CheckCircle2, label: "Free" },
+    spark: { icon: Sparkles, label: "Spark" },
+    blaze: { icon: Crown, label: "Blaze" },
+  }[plan];
+  const PlanIcon = planInfo.icon;
+
+  const planBanner = (
+    <Card className="border-primary/30 bg-primary/5">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2">
+            <PlanIcon className="w-5 h-5 text-primary" />
+            <span className="font-semibold capitalize">{plan}</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+              {list.length} of {limitText} business
+              {list.length !== 1 ? "es" : ""}
+            </span>
+          </div>
+          <div className="ml-auto flex gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/dashboard/billing">Manage billing</Link>
+            </Button>
+            {(bizLimit === null ||
+              bizLimit === undefined ||
+              list.length < bizLimit) && (
+              <Button asChild size="sm">
+                <Link to="/for-businesses">
+                  <Plus className="w-4 h-4 mr-1" /> Add business
+                </Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
 
   if (!list.length) {
     return (
-      <Card>
-        <CardContent className="p-8 text-center">
-          <Store className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-          <h2 className="text-xl font-bold mb-1">No businesses listed yet</h2>
-          <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-            List your business on Heapspark to get discovered across Mauritius,
-            receive your NFC/QR Review Stand and collect customer reviews.
-          </p>
-          <Button asChild>
-            <Link to="/for-businesses">
-              <Plus className="w-4 h-4 mr-2" /> List Your Business
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        {planBanner}
+        <Card>
+          <CardContent className="p-8 text-center">
+            <Store className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+            <h2 className="text-xl font-bold mb-1">No businesses listed yet</h2>
+            <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+              List your business on Heapspark to get discovered across
+              Mauritius, receive your NFC/QR Review Stand and collect customer
+              reviews.
+            </p>
+            <Button asChild>
+              <Link to="/for-businesses">
+                <Plus className="w-4 h-4 mr-2" /> List Your Business
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {planBanner}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Your Businesses</h1>
