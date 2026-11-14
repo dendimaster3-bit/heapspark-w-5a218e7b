@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { Send, Lock, LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,9 +11,14 @@ import { submitCrmForm } from "@/lib/crm";
 import { fireConfetti as confetti } from "@/lib/confetti";
 import { createServiceOrder } from "@/lib/phase2b.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { AuthDialog } from "@/components/auth/AuthDialog";
 
 export function AuditBusinessForm() {
   const createFn = useServerFn(createServiceOrder);
+  const { user, loading: authLoading } = useAuthSession();
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -31,6 +36,11 @@ export function AuditBusinessForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      setAuthMode("signup");
+      setAuthOpen(true);
+      return;
+    }
     setSubmitting(true);
     try {
       await submitCrmForm("Audit business", [
@@ -151,232 +161,279 @@ export function AuditBusinessForm() {
   };
 
   return (
-    <Card className="border-blue-500/30 shadow-lg">
-      <CardContent className="p-6 md:p-8">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-xl">Request Digital Audit</h3>
-          <Badge
-            variant="outline"
-            className="border-blue-500 text-blue-600 dark:text-blue-400"
-          >
-            Rs 500 one-time
-          </Badge>
-        </div>
-        <p className="text-xs text-muted-foreground mb-6">
-          Provide your business links below so our team can analyze your online
-          presence and build your roadmap.
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="ad-businessName">Business Name *</Label>
-            <Input
-              id="ad-businessName"
-              required
-              value={form.businessName}
-              onChange={(e) =>
-                setForm({ ...form, businessName: e.target.value })
-              }
-              placeholder="e.g. Apex Auto Mechanics"
-            />
+    <>
+      <Card className="border-blue-500/30 shadow-lg">
+        <CardContent className="p-6 md:p-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-bold text-xl">Request Digital Audit</h3>
+            <Badge
+              variant="outline"
+              className="border-blue-500 text-blue-600 dark:text-blue-400"
+            >
+              Rs 500 one-time
+            </Badge>
           </div>
+          <p className="text-xs text-muted-foreground mb-6">
+            Provide your business links below so our team can analyze your
+            online presence and build your roadmap.
+          </p>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="ad-contactName">Contact Person *</Label>
-              <Input
-                id="ad-contactName"
-                required
-                value={form.contactName}
-                onChange={(e) =>
-                  setForm({ ...form, contactName: e.target.value })
-                }
-                placeholder="Your full name"
-              />
+          {!user && !authLoading ? (
+            <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-6 text-center my-4 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <Lock className="w-5 h-5" />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Please sign in or create an account to request an audit.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                <Button
+                  type="button"
+                  className="w-full sm:w-auto bg-primary text-primary-foreground font-semibold"
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setAuthOpen(true);
+                  }}
+                >
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Sign up
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={() => {
+                    setAuthMode("signin");
+                    setAuthOpen(true);
+                  }}
+                >
+                  <LogIn className="w-4 h-4 mr-2" />
+                  Sign in
+                </Button>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="ad-phone">Mobile / WhatsApp *</Label>
-              <Input
-                id="ad-phone"
-                required
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+230 5..."
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label htmlFor="ad-email">Email Address *</Label>
-            <Input
-              id="ad-email"
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="audit@business.mu"
-            />
-          </div>
-
-          {/* Question 1: Website */}
-          <div className="space-y-2 p-3 rounded-xl bg-muted/40 border">
-            <Label className="font-semibold text-xs uppercase tracking-wider">
-              Do you have a website? *
-            </Label>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="radio"
-                  name="hasWebsite"
-                  value="yes"
-                  checked={form.hasWebsite === "yes"}
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="ad-businessName">Business Name *</Label>
+                <Input
+                  id="ad-businessName"
+                  required
+                  value={form.businessName}
                   onChange={(e) =>
-                    setForm({ ...form, hasWebsite: e.target.value })
+                    setForm({ ...form, businessName: e.target.value })
                   }
-                  className="accent-primary"
+                  placeholder="e.g. Apex Auto Mechanics"
                 />
-                Yes
-              </label>
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="radio"
-                  name="hasWebsite"
-                  value="no"
-                  checked={form.hasWebsite === "no"}
-                  onChange={(e) =>
-                    setForm({ ...form, hasWebsite: e.target.value })
-                  }
-                  className="accent-primary"
-                />
-                No
-              </label>
-            </div>
-            {form.hasWebsite === "yes" && (
-              <Input
-                value={form.websiteUrl}
-                onChange={(e) =>
-                  setForm({ ...form, websiteUrl: e.target.value })
-                }
-                placeholder="https://yourwebsite.com"
-                className="mt-2 text-sm"
-              />
-            )}
-          </div>
+              </div>
 
-          {/* Question 2: Google Business Profile */}
-          <div className="space-y-2 p-3 rounded-xl bg-muted/40 border">
-            <Label className="font-semibold text-xs uppercase tracking-wider">
-              Do you have a Google Business Profile? *
-            </Label>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="radio"
-                  name="hasGoogleProfile"
-                  value="yes"
-                  checked={form.hasGoogleProfile === "yes"}
-                  onChange={(e) =>
-                    setForm({ ...form, hasGoogleProfile: e.target.value })
-                  }
-                  className="accent-primary"
-                />
-                Yes
-              </label>
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="radio"
-                  name="hasGoogleProfile"
-                  value="no"
-                  checked={form.hasGoogleProfile === "no"}
-                  onChange={(e) =>
-                    setForm({ ...form, hasGoogleProfile: e.target.value })
-                  }
-                  className="accent-primary"
-                />
-                No
-              </label>
-            </div>
-            {form.hasGoogleProfile === "yes" && (
-              <Input
-                value={form.googleProfileLink}
-                onChange={(e) =>
-                  setForm({ ...form, googleProfileLink: e.target.value })
-                }
-                placeholder="Google Maps link or Business name on Google"
-                className="mt-2 text-sm"
-              />
-            )}
-          </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="ad-contactName">Contact Person *</Label>
+                  <Input
+                    id="ad-contactName"
+                    required
+                    value={form.contactName}
+                    onChange={(e) =>
+                      setForm({ ...form, contactName: e.target.value })
+                    }
+                    placeholder="Your full name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ad-phone">Mobile / WhatsApp *</Label>
+                  <Input
+                    id="ad-phone"
+                    required
+                    value={form.phone}
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value })
+                    }
+                    placeholder="+230 5..."
+                  />
+                </div>
+              </div>
 
-          {/* Question 3: Social Media */}
-          <div className="space-y-2 p-3 rounded-xl bg-muted/40 border">
-            <Label className="font-semibold text-xs uppercase tracking-wider">
-              Do you have active Social Media pages? *
-            </Label>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="radio"
-                  name="hasSocialMedia"
-                  value="yes"
-                  checked={form.hasSocialMedia === "yes"}
-                  onChange={(e) =>
-                    setForm({ ...form, hasSocialMedia: e.target.value })
-                  }
-                  className="accent-primary"
+              <div>
+                <Label htmlFor="ad-email">Email Address *</Label>
+                <Input
+                  id="ad-email"
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="audit@business.mu"
                 />
-                Yes
-              </label>
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="radio"
-                  name="hasSocialMedia"
-                  value="no"
-                  checked={form.hasSocialMedia === "no"}
-                  onChange={(e) =>
-                    setForm({ ...form, hasSocialMedia: e.target.value })
-                  }
-                  className="accent-primary"
+              </div>
+
+              {/* Question 1: Website */}
+              <div className="space-y-2 p-3 rounded-xl bg-muted/40 border">
+                <Label className="font-semibold text-xs uppercase tracking-wider">
+                  Do you have a website? *
+                </Label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasWebsite"
+                      value="yes"
+                      checked={form.hasWebsite === "yes"}
+                      onChange={(e) =>
+                        setForm({ ...form, hasWebsite: e.target.value })
+                      }
+                      className="accent-primary"
+                    />
+                    Yes
+                  </label>
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasWebsite"
+                      value="no"
+                      checked={form.hasWebsite === "no"}
+                      onChange={(e) =>
+                        setForm({ ...form, hasWebsite: e.target.value })
+                      }
+                      className="accent-primary"
+                    />
+                    No
+                  </label>
+                </div>
+                {form.hasWebsite === "yes" && (
+                  <Input
+                    value={form.websiteUrl}
+                    onChange={(e) =>
+                      setForm({ ...form, websiteUrl: e.target.value })
+                    }
+                    placeholder="https://yourwebsite.com"
+                    className="mt-2 text-sm"
+                  />
+                )}
+              </div>
+
+              {/* Question 2: Google Business Profile */}
+              <div className="space-y-2 p-3 rounded-xl bg-muted/40 border">
+                <Label className="font-semibold text-xs uppercase tracking-wider">
+                  Do you have a Google Business Profile? *
+                </Label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasGoogleProfile"
+                      value="yes"
+                      checked={form.hasGoogleProfile === "yes"}
+                      onChange={(e) =>
+                        setForm({ ...form, hasGoogleProfile: e.target.value })
+                      }
+                      className="accent-primary"
+                    />
+                    Yes
+                  </label>
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasGoogleProfile"
+                      value="no"
+                      checked={form.hasGoogleProfile === "no"}
+                      onChange={(e) =>
+                        setForm({ ...form, hasGoogleProfile: e.target.value })
+                      }
+                      className="accent-primary"
+                    />
+                    No
+                  </label>
+                </div>
+                {form.hasGoogleProfile === "yes" && (
+                  <Input
+                    value={form.googleProfileLink}
+                    onChange={(e) =>
+                      setForm({ ...form, googleProfileLink: e.target.value })
+                    }
+                    placeholder="Google Maps link or Business name on Google"
+                    className="mt-2 text-sm"
+                  />
+                )}
+              </div>
+
+              {/* Question 3: Social Media */}
+              <div className="space-y-2 p-3 rounded-xl bg-muted/40 border">
+                <Label className="font-semibold text-xs uppercase tracking-wider">
+                  Do you have active Social Media pages? *
+                </Label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasSocialMedia"
+                      value="yes"
+                      checked={form.hasSocialMedia === "yes"}
+                      onChange={(e) =>
+                        setForm({ ...form, hasSocialMedia: e.target.value })
+                      }
+                      className="accent-primary"
+                    />
+                    Yes
+                  </label>
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasSocialMedia"
+                      value="no"
+                      checked={form.hasSocialMedia === "no"}
+                      onChange={(e) =>
+                        setForm({ ...form, hasSocialMedia: e.target.value })
+                      }
+                      className="accent-primary"
+                    />
+                    No
+                  </label>
+                </div>
+                {form.hasSocialMedia === "yes" && (
+                  <Input
+                    value={form.socialLinks}
+                    onChange={(e) =>
+                      setForm({ ...form, socialLinks: e.target.value })
+                    }
+                    placeholder="Facebook page, Instagram handle, etc."
+                    className="mt-2 text-sm"
+                  />
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="ad-notes">
+                  Specific goals or questions (Optional)
+                </Label>
+                <Textarea
+                  id="ad-notes"
+                  rows={2}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  placeholder="e.g. Want to rank #1 on Google for auto repair in Plaines Wilhems..."
                 />
-                No
-              </label>
-            </div>
-            {form.hasSocialMedia === "yes" && (
-              <Input
-                value={form.socialLinks}
-                onChange={(e) =>
-                  setForm({ ...form, socialLinks: e.target.value })
-                }
-                placeholder="Facebook page, Instagram handle, etc."
-                className="mt-2 text-sm"
-              />
-            )}
-          </div>
+              </div>
 
-          <div>
-            <Label htmlFor="ad-notes">
-              Specific goals or questions (Optional)
-            </Label>
-            <Textarea
-              id="ad-notes"
-              rows={2}
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="e.g. Want to rank #1 on Google for auto repair in Plaines Wilhems..."
-            />
-          </div>
-
-          <Button
-            type="submit"
-            size="lg"
-            disabled={submitting}
-            className="w-full font-semibold"
-          >
-            <Send className="w-4 h-4 mr-2" />
-            {submitting ? "Submitting..." : "Request Digital Audit (Rs 500)"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting}
+                className="w-full font-semibold"
+              >
+                <Send className="w-4 h-4 mr-2" />
+                {submitting
+                  ? "Submitting..."
+                  : "Request Digital Audit (Rs 500)"}
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+      <AuthDialog
+        open={authOpen}
+        onOpenChange={setAuthOpen}
+        defaultMode={authMode}
+      />
+    </>
   );
 }

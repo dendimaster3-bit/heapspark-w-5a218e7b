@@ -360,9 +360,12 @@ export default function ForBusinesses() {
                   <Lock className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold">Sign In or Create an Account</h3>
+                  <h3 className="text-xl font-bold">
+                    Sign In or Create an Account
+                  </h3>
                   <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                    Please log in or sign up first to access the listing form and register your business on Heapspark.
+                    Please log in or sign up first to access the listing form
+                    and register your business on Heapspark.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -394,236 +397,236 @@ export default function ForBusinesses() {
                 </div>
               </div>
             ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="contactName">Your Name *</Label>
-                  <Input id="contactName" name="contactName" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="businessName">Business Name *</Label>
-                  <Input id="businessName" name="businessName" required />
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    defaultValue={user?.email ?? ""}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone *</Label>
-                  <Input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    placeholder="+230 5555 5555"
-                  />
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="whatsapp">WhatsApp Number</Label>
-                  <Input
-                    id="whatsapp"
-                    name="whatsapp"
-                    type="tel"
-                    placeholder="+230 5555 5555"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="website">Website</Label>
-                  <Input id="website" name="website" placeholder="https://" />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Category *</Label>
-                <Select value={category} onValueChange={setCategory} required>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choose category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIES.map((c) => (
-                      <SelectItem key={c.slug} value={c.slug}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <MembershipPlanPicker
-                value={plan}
-                onChange={setPlan}
-                hardwareChoice={hardwareChoice}
-                onHardwareChange={setHardwareChoice}
-              />
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>District *</Label>
-                  <Select
-                    value={district}
-                    onValueChange={(v) => {
-                      setDistrict(v);
-                      setLocality("");
-                    }}
-                    required
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose district" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DISTRICTS.map((d) => (
-                        <SelectItem key={d.slug} value={d.slug}>
-                          {d.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Locality *</Label>
-                  <Select
-                    value={locality}
-                    onValueChange={setLocality}
-                    required
-                    disabled={!activeDistrict}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose locality" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {activeDistrict?.localities.map((l) => (
-                        <SelectItem key={l} value={l}>
-                          {localityName(activeDistrict.slug, l)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="address">Address</Label>
-                <Input id="address" name="address" />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="googleReviewLink">Google Review Link</Label>
-                <Input
-                  id="googleReviewLink"
-                  name="googleReviewLink"
-                  placeholder="https://g.page/r/your-business/review"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description">Business Description</Label>
-                <Textarea id="description" name="description" rows={3} />
-              </div>
-
-              {/* Upload Photos of Work */}
-              <div className="space-y-2 border rounded-xl p-4 bg-muted/20">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label className="text-sm font-semibold">
-                      Photos of Your Work / Products
-                    </Label>
-                    <p className="text-xs text-muted-foreground">
-                      Upload pictures to showcase on your public profile.
-                    </p>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="contactName">Your Name *</Label>
+                    <Input id="contactName" name="contactName" required />
                   </div>
-                  {workPhotoPreviews.length > 0 && (
-                    <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
-                      {workPhotoPreviews.length} selected
+                  <div className="space-y-2">
+                    <Label htmlFor="businessName">Business Name *</Label>
+                    <Input id="businessName" name="businessName" required />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email *</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      defaultValue={user?.email ?? ""}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone *</Label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      required
+                      placeholder="+230 5555 5555"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="whatsapp">WhatsApp Number</Label>
+                    <Input
+                      id="whatsapp"
+                      name="whatsapp"
+                      type="tel"
+                      placeholder="+230 5555 5555"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="website">Website</Label>
+                    <Input id="website" name="website" placeholder="https://" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Category *</Label>
+                  <Select value={category} onValueChange={setCategory} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map((c) => (
+                        <SelectItem key={c.slug} value={c.slug}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <MembershipPlanPicker
+                  value={plan}
+                  onChange={setPlan}
+                  hardwareChoice={hardwareChoice}
+                  onHardwareChange={setHardwareChoice}
+                />
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>District *</Label>
+                    <Select
+                      value={district}
+                      onValueChange={(v) => {
+                        setDistrict(v);
+                        setLocality("");
+                      }}
+                      required
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose district" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DISTRICTS.map((d) => (
+                          <SelectItem key={d.slug} value={d.slug}>
+                            {d.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Locality *</Label>
+                    <Select
+                      value={locality}
+                      onValueChange={setLocality}
+                      required
+                      disabled={!activeDistrict}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose locality" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {activeDistrict?.localities.map((l) => (
+                          <SelectItem key={l} value={l}>
+                            {localityName(activeDistrict.slug, l)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="address">Address</Label>
+                  <Input id="address" name="address" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="googleReviewLink">Google Review Link</Label>
+                  <Input
+                    id="googleReviewLink"
+                    name="googleReviewLink"
+                    placeholder="https://g.page/r/your-business/review"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">Business Description</Label>
+                  <Textarea id="description" name="description" rows={3} />
+                </div>
+
+                {/* Upload Photos of Work */}
+                <div className="space-y-2 border rounded-xl p-4 bg-muted/20">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-semibold">
+                        Photos of Your Work / Products
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Upload pictures to showcase on your public profile.
+                      </p>
+                    </div>
+                    {workPhotoPreviews.length > 0 && (
+                      <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
+                        {workPhotoPreviews.length} selected
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <label
+                      htmlFor="work-photos-upload"
+                      className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 border rounded-lg bg-card hover:bg-muted text-xs font-medium transition-colors"
+                    >
+                      <Upload className="w-4 h-4 text-primary" />
+                      Add Photos
+                    </label>
+                    <input
+                      id="work-photos-upload"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={handlePhotoSelect}
+                    />
+                    <span className="text-xs text-muted-foreground">
+                      PNG, JPG up to 10MB each
                     </span>
+                  </div>
+
+                  {workPhotoPreviews.length > 0 && (
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-2">
+                      {workPhotoPreviews.map((photo, i) => (
+                        <div
+                          key={i}
+                          className="relative aspect-square rounded-lg overflow-hidden border bg-muted group"
+                        >
+                          <img
+                            src={photo}
+                            alt={`Upload ${i + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handlePhotoRemove(i)}
+                            className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 hover:bg-black"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
 
-                <div className="flex items-center gap-3 pt-1">
-                  <label
-                    htmlFor="work-photos-upload"
-                    className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 border rounded-lg bg-card hover:bg-muted text-xs font-medium transition-colors"
-                  >
-                    <Upload className="w-4 h-4 text-primary" />
-                    Add Photos
-                  </label>
-                  <input
-                    id="work-photos-upload"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={handlePhotoSelect}
+                <div className="space-y-2">
+                  <Label htmlFor="referralCode">Referral Code (Optional)</Label>
+                  <Input
+                    id="referralCode"
+                    name="referralCode"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value)}
+                    placeholder="Enter a referral code if you have one"
                   />
-                  <span className="text-xs text-muted-foreground">
-                    PNG, JPG up to 10MB each
-                  </span>
                 </div>
 
-                {workPhotoPreviews.length > 0 && (
-                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-2">
-                    {workPhotoPreviews.map((photo, i) => (
-                      <div
-                        key={i}
-                        className="relative aspect-square rounded-lg overflow-hidden border bg-muted group"
-                      >
-                        <img
-                          src={photo}
-                          alt={`Upload ${i + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handlePhotoRemove(i)}
-                          className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 hover:bg-black"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting
+                    ? "Creating listing..."
+                    : "Submit & Activate Membership"}{" "}
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
 
-              <div className="space-y-2">
-                <Label htmlFor="referralCode">Referral Code (Optional)</Label>
-                <Input
-                  id="referralCode"
-                  name="referralCode"
-                  value={referralCode}
-                  onChange={(e) => setReferralCode(e.target.value)}
-                  placeholder="Enter a referral code if you have one"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={isSubmitting}
-              >
-                {isSubmitting
-                  ? "Creating listing..."
-                  : "Submit & Activate Membership"}{" "}
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-
-              <p className="text-xs text-muted-foreground text-center">
-                Submit your details, then complete payment to activate your
-                membership and listing.
-              </p>
-            </form>
+                <p className="text-xs text-muted-foreground text-center">
+                  Submit your details, then complete payment to activate your
+                  membership and listing.
+                </p>
+              </form>
             )}
           </CardContent>
         </Card>

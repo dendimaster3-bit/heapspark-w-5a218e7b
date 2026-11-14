@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { Send, Lock, LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +18,14 @@ import { submitCrmForm } from "@/lib/crm";
 import { fireConfetti as confetti } from "@/lib/confetti";
 import { createAdBooking } from "@/lib/phase2b.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { AuthDialog } from "@/components/auth/AuthDialog";
 
 export function SidebarAdForm() {
   const createFn = useServerFn(createAdBooking);
+  const { user, loading: authLoading } = useAuthSession();
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -35,6 +40,11 @@ export function SidebarAdForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      setAuthMode("signup");
+      setAuthOpen(true);
+      return;
+    }
     setSubmitting(true);
     try {
       // 1. Track the form submission in CRM
@@ -133,138 +143,189 @@ export function SidebarAdForm() {
   };
 
   return (
-    <Card className="border-primary/30 shadow-lg">
-      <CardContent className="p-6 md:p-8">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-xl">Apply for Main Ad Spot</h3>
-          <Badge variant="outline" className="border-primary text-primary">
-            Rs 1,000/mo
-          </Badge>
-        </div>
-        <p className="text-xs text-muted-foreground mb-6">
-          Fill in your details below. Once approved, your ad spot will be
-          activated across all Heapspark desktop sidebars.
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="sb-businessName">Business Name *</Label>
-            <Input
-              id="sb-businessName"
-              required
-              value={form.businessName}
-              onChange={(e) =>
-                setForm({ ...form, businessName: e.target.value })
-              }
-              placeholder="e.g. Bella Pasta Restaurant"
-            />
+    <>
+      <Card className="border-primary/30 shadow-lg">
+        <CardContent className="p-6 md:p-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-bold text-xl">Apply for Main Ad Spot</h3>
+            <Badge variant="outline" className="border-primary text-primary">
+              Rs 1,000/mo
+            </Badge>
           </div>
+          <p className="text-xs text-muted-foreground mb-6">
+            Fill in your details below. Once approved, your ad spot will be
+            activated across all Heapspark desktop sidebars.
+          </p>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="sb-contactName">Contact Person *</Label>
-              <Input
-                id="sb-contactName"
-                required
-                value={form.contactName}
-                onChange={(e) =>
-                  setForm({ ...form, contactName: e.target.value })
-                }
-                placeholder="Your full name"
-              />
+          {!user && !authLoading ? (
+            <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-6 text-center my-4 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <Lock className="w-5 h-5" />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Please sign in or create an account to reserve an ad spot.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                <Button
+                  type="button"
+                  className="w-full sm:w-auto bg-primary text-primary-foreground font-semibold"
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setAuthOpen(true);
+                  }}
+                >
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Sign up
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={() => {
+                    setAuthMode("signin");
+                    setAuthOpen(true);
+                  }}
+                >
+                  <LogIn className="w-4 h-4 mr-2" />
+                  Sign in
+                </Button>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="sb-phone">Mobile / WhatsApp *</Label>
-              <Input
-                id="sb-phone"
-                required
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+230 5..."
-              />
-            </div>
-          </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="sb-businessName">Business Name *</Label>
+                <Input
+                  id="sb-businessName"
+                  required
+                  value={form.businessName}
+                  onChange={(e) =>
+                    setForm({ ...form, businessName: e.target.value })
+                  }
+                  placeholder="e.g. Bella Pasta Restaurant"
+                />
+              </div>
 
-          <div>
-            <Label htmlFor="sb-email">Email Address *</Label>
-            <Input
-              id="sb-email"
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="you@company.mu"
-            />
-          </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="sb-contactName">Contact Person *</Label>
+                  <Input
+                    id="sb-contactName"
+                    required
+                    value={form.contactName}
+                    onChange={(e) =>
+                      setForm({ ...form, contactName: e.target.value })
+                    }
+                    placeholder="Your full name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="sb-phone">Mobile / WhatsApp *</Label>
+                  <Input
+                    id="sb-phone"
+                    required
+                    value={form.phone}
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value })
+                    }
+                    placeholder="+230 5..."
+                  />
+                </div>
+              </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="sb-website">Website or Social Link</Label>
-              <Input
-                id="sb-website"
-                value={form.websiteOrSocial}
-                onChange={(e) =>
-                  setForm({ ...form, websiteOrSocial: e.target.value })
-                }
-                placeholder="https://... or @instagram"
-              />
-            </div>
-            <div>
-              <Label htmlFor="sb-side">Preferred Rail</Label>
-              <Select
-                value={form.preferredSide}
-                onValueChange={(val) =>
-                  setForm({ ...form, preferredSide: val })
-                }
+              <div>
+                <Label htmlFor="sb-email">Email Address *</Label>
+                <Input
+                  id="sb-email"
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="you@company.mu"
+                />
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="sb-website">Website or Social Link</Label>
+                  <Input
+                    id="sb-website"
+                    value={form.websiteOrSocial}
+                    onChange={(e) =>
+                      setForm({ ...form, websiteOrSocial: e.target.value })
+                    }
+                    placeholder="https://... or @instagram"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="sb-side">Preferred Rail</Label>
+                  <Select
+                    value={form.preferredSide}
+                    onValueChange={(val) =>
+                      setForm({ ...form, preferredSide: val })
+                    }
+                  >
+                    <SelectTrigger id="sb-side">
+                      <SelectValue placeholder="Select side" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="any">Any Available Side</SelectItem>
+                      <SelectItem value="left">Left Rail (5 spots)</SelectItem>
+                      <SelectItem value="right">
+                        Right Rail (5 spots)
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="sb-tagline">
+                  Tagline / One-liner (max 70 chars) *
+                </Label>
+                <Input
+                  id="sb-tagline"
+                  required
+                  maxLength={70}
+                  value={form.tagline}
+                  onChange={(e) =>
+                    setForm({ ...form, tagline: e.target.value })
+                  }
+                  placeholder="e.g. Delicious homemade woodfired pizza in Grand Baie"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="sb-message">Additional Notes (Optional)</Label>
+                <Textarea
+                  id="sb-message"
+                  rows={2}
+                  value={form.message}
+                  onChange={(e) =>
+                    setForm({ ...form, message: e.target.value })
+                  }
+                  placeholder="Preferred branding color or special launch date..."
+                />
+              </div>
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting}
+                className="w-full font-semibold"
               >
-                <SelectTrigger id="sb-side">
-                  <SelectValue placeholder="Select side" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="any">Any Available Side</SelectItem>
-                  <SelectItem value="left">Left Rail (5 spots)</SelectItem>
-                  <SelectItem value="right">Right Rail (5 spots)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <Label htmlFor="sb-tagline">
-              Tagline / One-liner (max 70 chars) *
-            </Label>
-            <Input
-              id="sb-tagline"
-              required
-              maxLength={70}
-              value={form.tagline}
-              onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-              placeholder="e.g. Delicious homemade woodfired pizza in Grand Baie"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="sb-message">Additional Notes (Optional)</Label>
-            <Textarea
-              id="sb-message"
-              rows={2}
-              value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-              placeholder="Preferred branding color or special launch date..."
-            />
-          </div>
-
-          <Button
-            type="submit"
-            size="lg"
-            disabled={submitting}
-            className="w-full font-semibold"
-          >
-            <Send className="w-4 h-4 mr-2" />
-            {submitting ? "Submitting..." : "Reserve Main Ad Spot"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+                <Send className="w-4 h-4 mr-2" />
+                {submitting ? "Submitting..." : "Reserve Main Ad Spot"}
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+      <AuthDialog
+        open={authOpen}
+        onOpenChange={setAuthOpen}
+        defaultMode={authMode}
+      />
+    </>
   );
 }
