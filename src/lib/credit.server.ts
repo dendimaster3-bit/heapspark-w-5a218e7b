@@ -157,12 +157,14 @@ export async function autoCreditAvailableRewards(
   )
     return 0;
 
-  const { data: available } = await db
+  // Auto-credit is immediate — pull from both pending and available rewards.
+  // Credit is used at the next renewal and does not wait the 7-day payout hold.
+  const { data: convertible } = await db
     .from("referral_earnings")
     .select("id, amount_rs")
     .eq("referrer_user_id", userId)
-    .eq("status", "available");
-  const earnings = (available ?? []) as { id: string; amount_rs: number }[];
+    .in("status", ["pending", "available"]);
+  const earnings = (convertible ?? []) as { id: string; amount_rs: number }[];
   const total = earnings.reduce((s, e) => s + Number(e.amount_rs), 0);
   if (total <= 0) return 0;
 
@@ -170,7 +172,7 @@ export async function autoCreditAvailableRewards(
     user_id: userId,
     amount_rs: total,
     source: "auto_credit_membership",
-    note: "Auto-credited from available referral rewards",
+    note: "Auto-credited from pending + available referral rewards",
   });
   for (const e of earnings) {
     await db

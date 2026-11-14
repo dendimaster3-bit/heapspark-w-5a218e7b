@@ -1,0 +1,1 @@
+UPDATE public.settings SET referral_hold_days = 7 WHERE id = 1;
