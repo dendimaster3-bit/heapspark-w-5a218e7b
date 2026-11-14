@@ -32,11 +32,20 @@ import {
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
 import { FourPlanCards } from "@/components/FourPlanCards";
-import { ArrowRight, CheckCircle2, Lock, LogIn, Sparkles, Upload, UserPlus, X } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  LogIn,
+  Sparkles,
+  Upload,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { createBusiness } from "@/lib/businesses.functions";
-import { getMyActivePlan } from "@/lib/features.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
+import { useForBusinessesPlan } from "@/hooks/use-for-businesses-plan";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 
@@ -63,13 +72,15 @@ export default function ForBusinesses() {
   const [locality, setLocality] = useState("");
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
-  const [plan, setPlan] = useState("spark-monthly");
   const [hardwareChoice, setHardwareChoice] = useState<
     "plate-orange" | "plate-black" | "stand"
   >("plate-orange");
   const [workPhotos, setWorkPhotos] = useState<File[]>([]);
   const [workPhotoPreviews, setWorkPhotoPreviews] = useState<string[]>([]);
   const [referralCode, setReferralCode] = useState("");
+
+  const { plan, setPlan, choosePlan, setPlanFromUrl } =
+    useForBusinessesPlan("spark-monthly");
 
   const { data: categoriesData } = useCategories();
   const { data: settings } = useSettings();
@@ -93,8 +104,8 @@ export default function ForBusinesses() {
       if (match) setReferralCode(decodeURIComponent(match.split("=")[1]));
     }
     const p = params.get("plan");
-    if (p) setPlan(p);
-  }, []);
+    if (p) setPlanFromUrl(p);
+  }, [setPlanFromUrl]);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -639,7 +650,7 @@ export default function ForBusinesses() {
         cycle={plan.endsWith("yearly") ? "yearly" : "monthly"}
         onChoose={(p) => {
           const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
-          setPlan(p === "free" ? "free" : `${p}-${cycle}`);
+          choosePlan(p === "free" ? "free" : `${p}-${cycle}`);
         }}
       />
 

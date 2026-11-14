@@ -5,10 +5,13 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyBusinesses } from "@/lib/directory.functions";
+import { getMyActivePlan } from "@/lib/features.functions";
 
 export type PlanKey = "free" | "spark" | "blaze";
 export type CycleKey = "monthly" | "yearly";
 export type HardwareOption = "plate-orange" | "plate-black" | "stand";
+
+const TIER_ORDER: Record<PlanKey, number> = { free: 0, spark: 1, blaze: 2 };
 
 interface MembershipPlanPickerProps {
   value: string;
@@ -84,9 +87,20 @@ export default function MembershipPlanPicker({
     staleTime: 1000 * 30,
   });
 
-  // If the signed-in user has any business (all start on Free), Free is
-  // the "current plan" and the other two are upgrades.
-  const isFreeActive = !!user && (myBusinesses?.length ?? 0) > 0;
+  // Detect the user's actual active plan (highest across their businesses)
+  const fetchActivePlan = useServerFn(getMyActivePlan);
+  const { data: activePlanData } = useQuery({
+    queryKey: ["my-active-plan-picker"],
+    queryFn: () => fetchActivePlan(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const hasBusiness = !!user && (myBusinesses?.length ?? 0) > 0;
+  const activePlan: PlanKey = (activePlanData?.plan as PlanKey) ?? "free";
+  const isCurrentPlan = (key: PlanKey) => hasBusiness && activePlan === key;
+  const isUpgradePlan = (key: PlanKey) =>
+    hasBusiness && TIER_ORDER[activePlan] < TIER_ORDER[key];
 
   const sparkMonthly = settings?.spark_monthly_rs ?? 250;
   const sparkAnnual = settings?.spark_annual_rs ?? 2500;
@@ -109,7 +123,7 @@ export default function MembershipPlanPicker({
       title: "Free",
       monthly: 0,
       annual: 0,
-      badge: isFreeActive ? "Active" : null,
+      badge: isCurrentPlan("free") ? "Current plan" : null,
       note: "Basic listing, no payment",
     },
     {
@@ -117,16 +131,16 @@ export default function MembershipPlanPicker({
       title: "Spark",
       monthly: sparkMonthly,
       annual: sparkAnnual,
-      badge: "Most popular",
+      badge: isCurrentPlan("spark") ? "Current plan" : "Most popular",
       note: "Review Stand included",
-      highlight: true,
+      highlight: !isCurrentPlan("spark"),
     },
     {
       key: "blaze",
       title: "Blaze",
       monthly: blazeMonthly,
       annual: blazeAnnual,
-      badge: "Everything, unlimited",
+      badge: isCurrentPlan("blaze") ? "Current plan" : "Everything, unlimited",
       note: "Featured included · Credits · Unlimited staff",
     },
   ];
@@ -188,8 +202,8 @@ export default function MembershipPlanPicker({
         {plans.map((p) => {
           const planValue = p.key === "free" ? "free" : `${p.key}-${cycle}`;
           const isSelected = selectedPlan === p.key;
-          const isActiveFree = p.key === "free" && isFreeActive;
-          const isUpgrade = isFreeActive && p.key !== "free";
+          const isActive = isCurrentPlan(p.key);
+          const isUpgrade = isUpgradePlan(p.key);
           return (
             <label
               key={p.key}
@@ -205,7 +219,7 @@ export default function MembershipPlanPicker({
                 value={planValue}
                 checked={isSelected}
                 onChange={(e) => onChange(e.target.value)}
-                disabled={isActiveFree}
+                disabled={isActive}
                 className="sr-only"
               />
               <div className="flex items-center justify-between mb-1">
@@ -241,12 +255,12 @@ export default function MembershipPlanPicker({
                   </p>
                 )}
               <p className="text-xs text-muted-foreground mt-1">{p.note}</p>
-              {isSelected && !isActiveFree && (
+              {isSelected && !isActive && (
                 <div className="mt-2 flex items-center gap-1 text-xs text-primary font-medium">
                   <Check className="w-3.5 h-3.5" /> Selected
                 </div>
               )}
-              {isActiveFree && (
+              {isActive && (
                 <div className="mt-2 flex items-center gap-1 text-xs text-emerald-400 font-medium">
                   <Check className="w-3.5 h-3.5" /> Current plan
                 </div>
