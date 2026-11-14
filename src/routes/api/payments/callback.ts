@@ -89,7 +89,10 @@ export const Route = createFileRoute("/api/payments/callback")({
           );
         }
 
-        // ── Phase 2C: apply membership perks (founding status, Premium perks) ──
+        // ── Activate the membership now that the payment is paid ──
+        // The membership was created as "pending" in createBusiness.
+        // Without this, processPaidMembershipPerks (which filters by
+        // status='active') silently skips founding status and Blaze perks.
         let fullPayment: {
           product_type: string | null;
           product_ref: unknown;
@@ -118,19 +121,22 @@ export const Route = createFileRoute("/api/payments/callback")({
             const plan = String(ref.plan ?? "");
             const billingCycle = String(ref.billing_cycle ?? "monthly");
 
+            // Fetch payment details once (user_id + amount) for activation,
+            // credit application, and referral reward.
+            const { data: payRow } = await supabaseAdmin
+              .from("payments")
+              .select("user_id, amount_rs")
+              .eq("id", paymentId)
+              .maybeSingle();
+            const uid = (payRow as { user_id?: string } | null)?.user_id;
+            const total = Number(
+              (payRow as { amount_rs?: number } | null)?.amount_rs ?? 0,
+            );
+
             // ── Phase 11 §12: apply Heapspark credit first ──
             let creditApplied = 0;
             let fullyPaidByCredit = false;
             try {
-              const { data: payRow } = await supabaseAdmin
-                .from("payments")
-                .select("user_id, amount_rs")
-                .eq("id", paymentId)
-                .maybeSingle();
-              const uid = (payRow as { user_id?: string } | null)?.user_id;
-              const total = Number(
-                (payRow as { amount_rs?: number } | null)?.amount_rs ?? 0,
-              );
               if (uid && total > 0) {
                 const { applyCreditToPayment } =
                   await import("@/lib/credit.server");
@@ -150,6 +156,28 @@ export const Route = createFileRoute("/api/payments/callback")({
                 creditErr,
               );
             }
+
+            // Activate the membership: set status, started_at, expires_at.
+            // The membership was created as "pending" in createBusiness.
+            // Without this, processPaidMembershipPerks (which filters by
+            // status='active') silently skips founding status and Blaze perks.
+            const now = new Date();
+            const expiresAt = new Date(now);
+            if (billingCycle === "yearly") {
+              expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+            } else {
+              expiresAt.setMonth(expiresAt.getMonth() + 1);
+            }
+            await supabaseAdmin
+              .from("memberships")
+              .update({
+                status: "active",
+                started_at: now.toISOString(),
+                expires_at: expiresAt.toISOString(),
+                amount_rs: total,
+              })
+              .eq("business_id", fullPayment.business_id)
+              .eq("status", "pending");
 
             const { processPaidMembershipPerks } =
               await import("@/lib/phase2c.server");
