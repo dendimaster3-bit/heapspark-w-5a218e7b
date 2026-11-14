@@ -30,10 +30,9 @@ function ReferralTerms() {
           stops paying.
         </p>
         <p>
-          <strong>7-day payout hold:</strong> Rewards are held for 7 days from
-          the payment date before becoming available for bank-transfer
-          withdrawal. You can convert rewards to Heapspark credit immediately —
-          credit is available to use at checkout right away.
+          <strong>7-day hold:</strong> Each reward is held for 7 days from the
+          payment date before becoming available — for both bank-transfer
+          withdrawal and conversion to Heapspark credit.
         </p>
         <p>
           <strong>Minimum payout:</strong> Rs 500. You can withdraw by bank

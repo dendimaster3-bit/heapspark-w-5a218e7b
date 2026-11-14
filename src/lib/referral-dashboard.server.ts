@@ -439,13 +439,13 @@ export async function convertToCredit(userId: string): Promise<{
   receiptDate?: string;
 }> {
   const db = await adminClient();
-  // Credit conversion is immediate — no hold. Pull from both pending and
-  // available earnings. Only bank-transfer payouts wait the 7-day hold.
+  // Credit conversion respects the 7-day hold: only pull from available
+  // earnings (already past the hold period). Pending earnings must wait.
   const { data: convertible } = await db
     .from("referral_earnings")
     .select("id, amount_rs")
     .eq("referrer_user_id", userId)
-    .in("status", ["pending", "available"]);
+    .eq("status", "available");
   const earnings = (convertible ?? []) as { id: string; amount_rs: number }[];
   const total = earnings.reduce((s, e) => s + Number(e.amount_rs), 0);
   if (total <= 0) return { ok: false, reason: "Nothing available" };
