@@ -175,7 +175,7 @@ export function FourPlanCards({
         { icon: Globe, text: "Public roadmap & voting" },
         {
           icon: InfinityIcon,
-          text: "Unlimited photos",
+          text: "Unlimited businesses & photos",
         },
       ],
     };

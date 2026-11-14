@@ -30,6 +30,7 @@ export interface PlanFeatures {
   showcase_layouts: number;
   showcase_count: number;
   showcase_max_picks: number | null;
+  business_limit: number | null;
 }
 
 export type FeatureKey = keyof PlanFeatures;
@@ -57,6 +58,7 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_layouts: 1,
     showcase_count: 3,
     showcase_max_picks: 3,
+    business_limit: 1,
   },
   spark: {
     photo_limit: 6,
@@ -79,6 +81,7 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_layouts: 2,
     showcase_count: 6,
     showcase_max_picks: 10,
+    business_limit: 1,
   },
   blaze: {
     photo_limit: null,
@@ -101,6 +104,7 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_layouts: 6,
     showcase_count: 5,
     showcase_max_picks: null,
+    business_limit: null,
   },
 };
 
@@ -134,11 +138,18 @@ export async function getPlanFeaturesMatrix(): Promise<
   );
 }
 
-/** Lookup active membership plan for a business. Returns 'free' if no active unexpired membership. */
+/**
+ * Lookup active membership plan for a business. Returns 'free' if no active
+ * unexpired membership. Accepts an optional caller-supplied client so the
+ * authed context.supabase (RLS-scoped to the caller) can be used when
+ * available — the publishable/anon client can only see founding memberships
+ * via RLS and returns 'free' for normal paid memberships.
+ */
 export async function getActivePlanForBusiness(
   businessId: string,
+  client?: import("@supabase/supabase-js").SupabaseClient,
 ): Promise<PlanName> {
-  const supabase = makePublishableClient();
+  const supabase = client ?? makePublishableClient();
   const { data, error } = await supabase
     .from("memberships")
     .select("plan, expires_at, status")

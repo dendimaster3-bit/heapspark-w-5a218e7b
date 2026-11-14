@@ -64,7 +64,7 @@ export const getMyActivePlan = createServerFn({ method: "GET" })
 
     let best: PlanName = "free";
     for (const b of businesses) {
-      const p = await getActivePlanForBusiness(b.id);
+      const p = await getActivePlanForBusiness(b.id, context.supabase);
       if (tierRank(p) > tierRank(best)) best = p;
     }
     return { plan: best, hasBusiness: true };
