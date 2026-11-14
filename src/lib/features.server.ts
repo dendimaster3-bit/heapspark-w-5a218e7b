@@ -31,6 +31,10 @@ export interface PlanFeatures {
   showcase_count: number;
   showcase_max_picks: number | null;
   business_limit: number | null;
+  job_postings: number | null;
+  sale_listings: number | null;
+  launches: number | null;
+  smart_website_included: boolean;
 }
 
 export type FeatureKey = keyof PlanFeatures;
@@ -59,6 +63,10 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_count: 3,
     showcase_max_picks: 3,
     business_limit: 1,
+    job_postings: 1,
+    sale_listings: 0,
+    launches: 0,
+    smart_website_included: false,
   },
   spark: {
     photo_limit: 6,
@@ -82,6 +90,10 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_count: 6,
     showcase_max_picks: 10,
     business_limit: 1,
+    job_postings: 10,
+    sale_listings: 2,
+    launches: 0,
+    smart_website_included: false,
   },
   blaze: {
     photo_limit: null,
@@ -105,6 +117,10 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_count: 5,
     showcase_max_picks: null,
     business_limit: null,
+    job_postings: null,
+    sale_listings: null,
+    launches: null,
+    smart_website_included: true,
   },
 };
 

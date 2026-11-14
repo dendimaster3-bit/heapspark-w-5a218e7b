@@ -52,6 +52,10 @@ const FEATURE_ROWS: {
   { key: "showcase_layouts", label: "Showcase layouts", type: "num" },
   { key: "showcase_count", label: "Showcase count", type: "num" },
   { key: "showcase_max_picks", label: "Showcase max picks", type: "num" },
+  { key: "job_postings", label: "Job postings", type: "num" },
+  { key: "sale_listings", label: "Sale listings", type: "num" },
+  { key: "launches", label: "Launches", type: "num" },
+  { key: "smart_website_included", label: "Smart Website free", type: "bool" },
 ];
 
 export function PlanComparisonTable({
