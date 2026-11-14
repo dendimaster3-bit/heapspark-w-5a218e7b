@@ -32,9 +32,10 @@ import {
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
 import { FourPlanCards } from "@/components/FourPlanCards";
-import { ArrowRight, Lock, LogIn, Upload, UserPlus, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, LogIn, Sparkles, Upload, UserPlus, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { createBusiness } from "@/lib/businesses.functions";
+import { getMyActivePlan } from "@/lib/features.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthDialog } from "@/components/auth/AuthDialog";
