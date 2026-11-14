@@ -23,8 +23,8 @@ export interface PlanFeatures {
   search_boost: boolean;
   ad_discount_pct: number;
   featured_business_included: boolean;
-  launch_credits_per_year: number;
-  audit_credits_per_year: number;
+  launch_credits_per_year: number | null;
+  audit_credits_per_year: number | null;
   sale_discount_pct: number;
   staff_logins: number | null;
   showcase_layouts: number;
@@ -109,8 +109,8 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     search_boost: true,
     ad_discount_pct: 20,
     featured_business_included: true,
-    launch_credits_per_year: 1,
-    audit_credits_per_year: 1,
+    launch_credits_per_year: null,
+    audit_credits_per_year: null,
     sale_discount_pct: 50,
     staff_logins: null,
     showcase_layouts: 6,

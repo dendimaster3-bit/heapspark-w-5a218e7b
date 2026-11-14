@@ -171,7 +171,7 @@ export function FourPlanCards({
         { icon: Sparkles, text: "Featured Business spot included" },
         { icon: Search, text: "Search boost in directory & categories" },
         { icon: Star, text: "Review insights & analytics" },
-        { icon: Rocket, text: "1 Launch credit + 1 Audit credit / year" },
+        { icon: Rocket, text: "Unlimited audits" },
         { icon: Globe, text: "Public roadmap & voting" },
         {
           icon: InfinityIcon,
@@ -390,7 +390,7 @@ export function FourPlanCards({
               <p>
                 <strong className="text-foreground">Blaze</strong> includes
                 everything with no limits: featured business spot, search boost,
-                review insights, launch & audit credits, unlimited job postings,
+                review insights, unlimited audits, unlimited job postings,
                 businesses for sale and launches, plus Smart Website free.
               </p>
             </AccordionContent>
