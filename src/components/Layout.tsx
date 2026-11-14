@@ -18,9 +18,15 @@ import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { MobileAuthSheet } from "@/components/auth/MobileAuthSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { openWhatsAppChannelModal } from "@/components/WhatsAppChannelModal";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { AuthDialog } from "@/components/auth/AuthDialog";
+import { useNavigate } from "@/lib/router-compat";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [listAuthOpen, setListAuthOpen] = useState(false);
+  const { user } = useAuthSession();
+  const navigate = useNavigate();
   return (
     <div className="flex min-h-screen flex-col">
       {/* Slim Top Announcement Bar */}
@@ -168,10 +174,17 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
             </Button>
             <HeaderAuth />
             <Button
-              asChild
-              className="hidden md:inline-flex bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
+              type="button"
+              onClick={() => {
+                if (user) {
+                  navigate("/for-businesses");
+                } else {
+                  setListAuthOpen(true);
+                }
+              }}
+              className="hidden md:inline-flex bg-primary text-primary-foreground hover:bg-primary/90 font-semibold cursor-pointer"
             >
-              <Link to="/for-businesses">List your business</Link>
+              List your business
             </Button>
             <a
               href="https://wa.me/23058957813"
@@ -513,6 +526,11 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         </div>
       </footer>
       <MobileTabBar />
+      <AuthDialog
+        open={listAuthOpen}
+        onOpenChange={setListAuthOpen}
+        defaultMode="signup"
+      />
     </div>
   );
 };

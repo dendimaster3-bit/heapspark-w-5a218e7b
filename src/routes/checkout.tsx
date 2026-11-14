@@ -137,10 +137,10 @@ function CheckoutPage() {
     <div className="w-full max-w-5xl mx-auto px-4 py-12 sm:px-6">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-extrabold tracking-tight mb-2">
-          Activate your membership
+          Complete Your Order
         </h1>
         <p className="text-muted-foreground">
-          Complete your payment to list your business on Heapspark.
+          Complete your payment securely on Heapspark.
         </p>
       </div>
       {creditBalance != null && creditBalance > 0 && (

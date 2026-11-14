@@ -32,7 +32,7 @@ import {
   HowItWorksSection,
 } from "@/components/advertise/ForBusinessesSections";
 import { FourPlanCards } from "@/components/FourPlanCards";
-import { ArrowRight, Upload, X } from "lucide-react";
+import { ArrowRight, Lock, LogIn, Upload, UserPlus, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { createBusiness } from "@/lib/businesses.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
@@ -55,8 +55,9 @@ function getTrackingSessionId(): string {
 
 export default function ForBusinesses() {
   const navigate = useNavigate();
-  const { user } = useAuthSession();
+  const { user, loading: authLoading } = useAuthSession();
   const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [locality, setLocality] = useState("");
   const [district, setDistrict] = useState("");
@@ -322,7 +323,7 @@ export default function ForBusinesses() {
       <AuthDialog
         open={authOpen}
         onOpenChange={setAuthOpen}
-        defaultMode="signin"
+        defaultMode={authMode}
       />
 
       {/* Hero */}
@@ -353,6 +354,46 @@ export default function ForBusinesses() {
               prepare your NFC/QR Review Stand.
             </p>
 
+            {!user && !authLoading ? (
+              <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-8 text-center my-4 space-y-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                  <Lock className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold">Sign In or Create an Account</h3>
+                  <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
+                    Please log in or sign up first to access the listing form and register your business on Heapspark.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-full sm:w-auto bg-primary text-primary-foreground font-semibold"
+                    onClick={() => {
+                      setAuthMode("signup");
+                      setAuthOpen(true);
+                    }}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Sign up to list business
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    onClick={() => {
+                      setAuthMode("signin");
+                      setAuthOpen(true);
+                    }}
+                  >
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Already have an account? Sign in
+                  </Button>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -583,6 +624,7 @@ export default function ForBusinesses() {
                 membership and listing.
               </p>
             </form>
+            )}
           </CardContent>
         </Card>
       </section>
