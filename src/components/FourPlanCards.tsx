@@ -146,7 +146,7 @@ export function FourPlanCards({
           { icon: CheckCircle2, text: "Direct enquiries" },
           { icon: CheckCircle2, text: "SEO-friendly profile" },
           { icon: MessageSquare, text: "Reply to customer reviews" },
-          { icon: Briefcase, text: "Post unlimited jobs" },
+          { icon: Briefcase, text: "Post 1 job per month" },
         ],
       };
     }

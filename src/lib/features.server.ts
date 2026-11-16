@@ -90,7 +90,7 @@ export const DEFAULT_PLAN_FEATURES: Record<PlanName, PlanFeatures> = {
     showcase_count: 6,
     showcase_max_picks: 10,
     business_limit: 1,
-    job_postings: 10,
+    job_postings: 1,
     sale_listings: 2,
     launches: 0,
     smart_website_included: false,
