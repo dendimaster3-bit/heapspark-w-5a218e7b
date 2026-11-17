@@ -57,30 +57,45 @@ export async function createSaleListing(
   const slug = uniqueSlug(slugify(input.title));
   const fee = await getSaleListingFee();
 
-  // Resolve the sale-listing entitlement. Prefer the linked business; if
-  // none is linked, fall back to the seller's own businesses.
-  let businessIdForEntitlement = input.business_id ?? null;
-  if (!businessIdForEntitlement) {
-    const { data: owned } = await db
-      .from("businesses")
-      .select("id")
-      .eq("owner_id", sellerId)
-      .order("created_at", { ascending: false })
-      .limit(10);
-    const ownedIds = ((owned ?? []) as { id: string }[]).map((b) => b.id);
-    if (ownedIds.length > 0) businessIdForEntitlement = ownedIds[0];
+  // Resolve the sale-listing entitlement across ANY business owned by the seller.
+  // Prefer the linked business if provided; otherwise check all businesses owned
+  // by this seller. If ANY business has Blaze (sale_listings = null / unlimited),
+  // the fee is waived!
+  let waiveFee = false;
+
+  const { data: ownedBusinesses } = await db
+    .from("businesses")
+    .select("id")
+    .eq("owner_id", sellerId);
+
+  const candidateBizIds: string[] = [];
+  if (input.business_id) candidateBizIds.push(input.business_id);
+  if (ownedBusinesses) {
+    for (const b of ownedBusinesses as { id: string }[]) {
+      if (!candidateBizIds.includes(b.id)) candidateBizIds.push(b.id);
+    }
   }
 
-  let waiveFee = false;
-  if (businessIdForEntitlement) {
-    const allowed = await canUse(businessIdForEntitlement, "sale_listings");
-    if (!allowed) {
-      throw new Error(
-        "Your plan does not include business-for-sale listings. Upgrade to list a business for sale.",
-      );
+  for (const bizId of candidateBizIds) {
+    const saleLimit = await limit(bizId, "sale_listings");
+    if (saleLimit === null) {
+      // Blaze / unlimited found!
+      waiveFee = true;
+      break;
     }
-    const saleLimit = await limit(businessIdForEntitlement, "sale_listings");
-    waiveFee = saleLimit === null; // null = unlimited
+  }
+
+  // If not waived, verify if at least one candidate business can use sale listings
+  if (!waiveFee && candidateBizIds.length > 0) {
+    let anyAllowed = false;
+    for (const bizId of candidateBizIds) {
+      const allowed = await canUse(bizId, "sale_listings");
+      if (allowed) {
+        anyAllowed = true;
+        break;
+      }
+    }
+    // If no business owned by seller has sale_listings, allow them to create and pay the fee
   }
 
   const status = waiveFee ? "pending_review" : "pending_payment";

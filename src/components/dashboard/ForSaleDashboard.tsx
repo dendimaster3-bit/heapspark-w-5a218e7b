@@ -133,6 +133,12 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
                     token: res.callbackToken,
                   }),
                 );
+                // Set the correct product price ID for Sale Listing in checkout
+                const SALE_LISTING_PRICE_ID = "6af21bab7b51a9daf63e45f3";
+                localStorage.setItem(
+                  "vibe.checkout.selection.v1",
+                  JSON.stringify({ items: [{ priceId: SALE_LISTING_PRICE_ID, quantity: 1 }] }),
+                );
                 toast.success("Listing created — redirecting to payment.");
                 setTimeout(() => {
                   window.location.href = "/checkout";
@@ -286,6 +292,11 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
                               paymentId: listing.payment_id,
                               token: "",
                             }),
+                          );
+                          const SALE_LISTING_PRICE_ID = "6af21bab7b51a9daf63e45f3";
+                          localStorage.setItem(
+                            "vibe.checkout.selection.v1",
+                            JSON.stringify({ items: [{ priceId: SALE_LISTING_PRICE_ID, quantity: 1 }] }),
                           );
                           window.location.href = "/checkout";
                         }
