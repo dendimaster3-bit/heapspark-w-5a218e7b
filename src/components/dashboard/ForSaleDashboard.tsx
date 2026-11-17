@@ -137,13 +137,18 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
                 const SALE_LISTING_PRICE_ID = "6af21bab7b51a9daf63e45f3";
                 localStorage.setItem(
                   "vibe.checkout.selection.v1",
-                  JSON.stringify({ items: [{ priceId: SALE_LISTING_PRICE_ID, quantity: 1 }] }),
+                  JSON.stringify({
+                    items: [{ priceId: SALE_LISTING_PRICE_ID, quantity: 1 }],
+                  }),
                 );
                 toast.success("Listing created — redirecting to payment.");
                 setTimeout(() => {
                   window.location.href = "/checkout";
                 }, 800);
               } else {
+                // Blaze / unlimited — no payment needed. Clear any stale checkout selection.
+                localStorage.removeItem("vibe.checkout.selection.v1");
+                localStorage.removeItem("vibe.pending_payment.v1");
                 toast.success("Listing created — pending review.");
               }
             }}
@@ -293,10 +298,15 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
                               token: "",
                             }),
                           );
-                          const SALE_LISTING_PRICE_ID = "6af21bab7b51a9daf63e45f3";
+                          const SALE_LISTING_PRICE_ID =
+                            "6af21bab7b51a9daf63e45f3";
                           localStorage.setItem(
                             "vibe.checkout.selection.v1",
-                            JSON.stringify({ items: [{ priceId: SALE_LISTING_PRICE_ID, quantity: 1 }] }),
+                            JSON.stringify({
+                              items: [
+                                { priceId: SALE_LISTING_PRICE_ID, quantity: 1 },
+                              ],
+                            }),
                           );
                           window.location.href = "/checkout";
                         }

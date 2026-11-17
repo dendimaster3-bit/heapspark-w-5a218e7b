@@ -6,7 +6,6 @@
  */
 import { adminClient, slugify } from "./sale.reads";
 import { makeCallbackToken } from "./businesses-crypto.server";
-import { canUse, limit } from "./features.server";
 import type {
   SaleListingRow,
   CreateSaleListingInput,
@@ -58,11 +57,9 @@ export async function createSaleListing(
   const fee = await getSaleListingFee();
 
   // Resolve the sale-listing entitlement across ANY business owned by the seller.
-  // Prefer the linked business if provided; otherwise check all businesses owned
-  // by this seller. If ANY business has Blaze (sale_listings = null / unlimited),
-  // the fee is waived!
-  let waiveFee = false;
-
+  // Query the membership + plan_features DIRECTLY with the admin client so a
+  // Blaze member (sale_listings = null / unlimited) is never charged, even when
+  // the listing isn't linked to a Heapspark business.
   const { data: ownedBusinesses } = await db
     .from("businesses")
     .select("id")
@@ -76,26 +73,49 @@ export async function createSaleListing(
     }
   }
 
+  // Read plan_features once (admin client bypasses RLS on settings).
+  const { data: settingsRow } = await db
+    .from("settings")
+    .select("plan_features")
+    .eq("id", 1)
+    .maybeSingle();
+  const matrix = ((
+    settingsRow as {
+      plan_features?: Record<string, Record<string, unknown>>;
+    } | null
+  )?.plan_features ?? {}) as Record<string, Record<string, unknown>>;
+
+  let waiveFee = false;
+
   for (const bizId of candidateBizIds) {
-    const saleLimit = await limit(bizId, "sale_listings");
-    if (saleLimit === null) {
-      // Blaze / unlimited found!
+    // Query the active membership directly (admin client bypasses RLS).
+    const { data: membership } = await db
+      .from("memberships")
+      .select("plan, status, expires_at")
+      .eq("business_id", bizId)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const m = membership as { plan?: string; expires_at?: string } | null;
+    if (!m) continue;
+
+    // Skip expired memberships.
+    if (m.expires_at && new Date(m.expires_at).getTime() < Date.now()) continue;
+
+    const raw = (m.plan ?? "free").toLowerCase();
+    let planKey = "free";
+    if (raw === "spark" || raw === "basic") planKey = "spark";
+    else if (raw === "blaze" || raw === "pro" || raw === "premium")
+      planKey = "blaze";
+
+    const saleListingsVal = matrix[planKey]?.sale_listings;
+    // null = unlimited → Blaze → waive the fee.
+    if (saleListingsVal === null || saleListingsVal === undefined) {
       waiveFee = true;
       break;
     }
-  }
-
-  // If not waived, verify if at least one candidate business can use sale listings
-  if (!waiveFee && candidateBizIds.length > 0) {
-    let anyAllowed = false;
-    for (const bizId of candidateBizIds) {
-      const allowed = await canUse(bizId, "sale_listings");
-      if (allowed) {
-        anyAllowed = true;
-        break;
-      }
-    }
-    // If no business owned by seller has sale_listings, allow them to create and pay the fee
   }
 
   const status = waiveFee ? "pending_review" : "pending_payment";
