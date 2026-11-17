@@ -2,9 +2,11 @@
  * Phase 6 businesses-for-sale — write helpers (admin client + manual ownership).
  * Create/update listings, create enquiry, update enquiry status, save/unsave.
  * The one-time publishing fee comes from settings.sale_listing_rs (never hard-coded).
+ * Blaze (sale_listings = null / unlimited) has the fee waived.
  */
 import { adminClient, slugify } from "./sale.reads";
 import { makeCallbackToken } from "./businesses-crypto.server";
+import { canUse, limit } from "./features.server";
 import type {
   SaleListingRow,
   CreateSaleListingInput,
@@ -40,7 +42,9 @@ export interface CreateSaleResult {
   requiresPayment: boolean;
 }
 
-/** Create a draft listing. Payment is taken next (pending_payment). */
+/** Create a draft listing. Payment is taken next (pending_payment).
+ *  Blaze (sale_listings = null / unlimited) has the fee waived and goes
+ *  straight to pending_review. Plans with a numeric limit still pay. */
 export async function createSaleListing(
   sellerId: string,
   input: CreateSaleListingInput,
@@ -48,6 +52,22 @@ export async function createSaleListing(
   const db = await adminClient();
   const slug = uniqueSlug(slugify(input.title));
   const fee = await getSaleListingFee();
+
+  // Resolve the linked business's sale-listing entitlement so we know
+  // whether to charge. Blaze → sale_listings = null (unlimited) → waive.
+  let waiveFee = false;
+  if (input.business_id) {
+    const allowed = await canUse(input.business_id, "sale_listings");
+    if (!allowed) {
+      throw new Error(
+        "Your plan does not include business-for-sale listings. Upgrade to list a business for sale.",
+      );
+    }
+    const saleLimit = await limit(input.business_id, "sale_listings");
+    waiveFee = saleLimit === null; // null = unlimited
+  }
+
+  const status = waiveFee ? "pending_review" : "pending_payment";
 
   const { data, error } = await db
     .from("business_sales")
@@ -66,7 +86,7 @@ export async function createSaleListing(
       description: input.description ?? null,
       photos: input.photos ?? [],
       is_confidential: input.is_confidential ?? false,
-      status: "pending_payment",
+      status,
     })
     .select(SALE_SELECT_FULL)
     .single();
@@ -75,6 +95,18 @@ export async function createSaleListing(
     throw new Error(`Failed to create listing: ${error?.message}`);
   }
   const listing = data as unknown as SaleListingRow;
+
+  if (waiveFee) {
+    // Blaze (unlimited sale listings): no payment required.
+    return {
+      listingId: listing.id,
+      slug: listing.slug,
+      paymentId: null,
+      callbackToken: null,
+      amountRs: 0,
+      requiresPayment: false,
+    };
+  }
 
   // Create a payment row (pending) for the one-time publishing fee.
   const { data: payment, error: pErr } = await db

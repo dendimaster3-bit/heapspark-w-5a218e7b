@@ -232,9 +232,7 @@ export async function getBusinessBillingInfo(businessId: string) {
 
   const { data: membership } = await db
     .from("memberships")
-    .select(
-      "id, plan, billing_cycle, started_at, expires_at, status",
-    )
+    .select("id, plan, billing_cycle, started_at, expires_at, status")
     .eq("business_id", businessId)
     .eq("status", "active")
     .order("created_at", { ascending: false })

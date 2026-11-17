@@ -549,9 +549,7 @@ export async function fetchBusinessesByPlan(): Promise<BusinessWithPlan[]> {
   const db = await adminClient();
   const { data, error } = await db
     .from("memberships")
-    .select(
-      "business_id, plan, billing_cycle, status, started_at, expires_at",
-    )
+    .select("business_id, plan, billing_cycle, status, started_at, expires_at")
     .order("created_at", { ascending: false });
   if (error) return [];
 

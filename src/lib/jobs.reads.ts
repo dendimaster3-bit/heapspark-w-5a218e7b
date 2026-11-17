@@ -40,10 +40,14 @@ async function adminClient(): Promise<SupabaseClient<any>> {
 export const JOB_SELECT =
   "id, business_id, title, slug, description, job_type, category_slug, district_slug, salary_min_rs, salary_max_rs, salary_visible, status, featured_until, created_at, updated_at";
 
-/** Business IDs with an active, non-expired paid membership. */
+/** Business IDs with an active, non-expired paid membership.
+ *  Uses the admin (service_role) client because the memberships table's
+ *  anon RLS policy only exposes founding memberships — a publishable/anon
+ *  read returns empty for normal Blaze/Spark members, which would silently
+ *  hide all their jobs from the public listing. */
 export async function activePaidBusinessIds(): Promise<Set<string>> {
-  const supabase = makePublishableClient();
-  const { data } = await supabase
+  const db = await adminClient();
+  const { data } = await db
     .from("memberships")
     .select("business_id, plan, expires_at, status")
     .eq("status", "active")
