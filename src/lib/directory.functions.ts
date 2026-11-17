@@ -11,7 +11,6 @@ import {
   fetchBusinessBySlug,
   fetchCategories,
   fetchFeaturedBusinesses,
-  fetchFoundingCount,
   fetchPublishedReviewCount,
   fetchSettings,
   type BusinessRow,
@@ -44,11 +43,6 @@ export const getBusinessBySlug = createServerFn({ method: "GET" })
 /** Featured active businesses (public). */
 export const getFeaturedBusinesses = createServerFn({ method: "GET" }).handler(
   async () => fetchFeaturedBusinesses(),
-);
-
-/** Founding count (public — for the counter). */
-export const getFoundingCount = createServerFn({ method: "GET" }).handler(
-  async () => fetchFoundingCount(),
 );
 
 /** Settings (public — prices are public). */

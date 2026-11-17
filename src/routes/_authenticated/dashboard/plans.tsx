@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/plans")({
       { title: "Plans (Admin) | Heapspark Dashboard" },
       {
         name: "description",
-        content: "Manage business plans, Founding status and credits.",
+        content: "Manage business plans and credits.",
       },
     ],
   }),

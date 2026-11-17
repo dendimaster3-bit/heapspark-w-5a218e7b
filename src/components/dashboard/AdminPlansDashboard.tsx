@@ -17,7 +17,6 @@ import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState"
 import {
   adminGetBusinessesByPlan,
   adminChangePlan,
-  adminSetFounding,
   adminAddCredits,
 } from "@/lib/admin.functions";
 import { toast } from "sonner";
@@ -27,7 +26,6 @@ const PLANS = ["free", "spark", "blaze"];
 export function AdminPlansDashboard() {
   const fetchByPlan = useServerFn(adminGetBusinessesByPlan);
   const changePlanFn = useServerFn(adminChangePlan);
-  const foundingFn = useServerFn(adminSetFounding);
   const creditsFn = useServerFn(adminAddCredits);
   const queryClient = useQueryClient();
   const [planFilter, setPlanFilter] = useState("all");
@@ -54,15 +52,6 @@ export function AdminPlansDashboard() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const foundingMutation = useMutation({
-    mutationFn: (p: { business_id: string; is_founding: boolean }) =>
-      foundingFn({ data: p }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-businesses-by-plan"] });
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   return (
     <div className="space-y-6">
       <div>
@@ -70,8 +59,7 @@ export function AdminPlansDashboard() {
           <Layers className="w-5 h-5 text-primary" /> Plans
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          List businesses by plan, change plans, grant Founding status and add
-          credits.
+          List businesses by plan, change plans and add credits.
         </p>
       </div>
 
@@ -115,11 +103,6 @@ export function AdminPlansDashboard() {
                       >
                         {b.plan}
                       </Badge>
-                      {b.is_founding && (
-                        <Badge variant="outline" className="text-[10px]">
-                          Founding
-                        </Badge>
-                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 capitalize">
                       {b.billing_cycle ?? "—"} · {b.status}
@@ -146,19 +129,6 @@ export function AdminPlansDashboard() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <Button
-                      variant={b.is_founding ? "outline" : "default"}
-                      size="sm"
-                      disabled={foundingMutation.isPending}
-                      onClick={() =>
-                        foundingMutation.mutate({
-                          business_id: b.business_id,
-                          is_founding: !b.is_founding,
-                        })
-                      }
-                    >
-                      {b.is_founding ? "Remove founding" : "Grant founding"}
-                    </Button>
                   </div>
                 </div>
                 <CreditButtons

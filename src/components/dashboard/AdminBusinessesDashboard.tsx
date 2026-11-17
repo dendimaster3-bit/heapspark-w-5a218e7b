@@ -208,11 +208,6 @@ export function AdminBusinessesDashboard() {
                       >
                         {b.status}
                       </span>
-                      {b.is_founding_member && (
-                        <Badge variant="secondary" className="text-[10px]">
-                          Founding
-                        </Badge>
-                      )}
                       {!b.is_claimed && (
                         <Badge variant="outline" className="text-[10px]">
                           Unclaimed

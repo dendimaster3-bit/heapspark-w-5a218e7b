@@ -1,6 +1,6 @@
 /**
  * Server-only directory data access helpers.
- * Reads active businesses / categories / founding counts from Cloud (public RLS).
+ * Reads active businesses / categories from Cloud (public RLS).
  * Used by the directory.functions.ts wrappers and loaders.
  */
 import { createClient } from "@supabase/supabase-js";
@@ -54,7 +54,6 @@ export interface SettingsRow {
   spark_annual_rs: number;
   blaze_monthly_rs: number;
   blaze_annual_rs: number;
-  founding_spots: number;
   sale_listing_rs: number;
   launch_rs: number;
   ad_spot_rs: number;
@@ -236,21 +235,6 @@ export async function fetchFeaturedBusinesses(): Promise<BusinessRow[]> {
   return (data ?? []) as unknown as BusinessRow[];
 }
 
-/** Count active founding memberships (for the founding counter). */
-export async function fetchFoundingCount(): Promise<number> {
-  const supabase = makePublishableClient();
-  const { count, error } = await supabase
-    .from("memberships")
-    .select("id", { count: "exact", head: true })
-    .eq("is_founding", true)
-    .eq("status", "active");
-  if (error) {
-    console.error("[directory] fetchFoundingCount", error.message);
-    return 0;
-  }
-  return count ?? 0;
-}
-
 /** Count active businesses (for homepage live stats). */
 export async function fetchActiveBusinessCount(): Promise<number> {
   const supabase = makePublishableClient();
@@ -285,7 +269,7 @@ export async function fetchSettings(): Promise<SettingsRow | null> {
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "spark_monthly_rs, spark_annual_rs, blaze_monthly_rs, blaze_annual_rs, founding_spots, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
+      "spark_monthly_rs, spark_annual_rs, blaze_monthly_rs, blaze_annual_rs, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
     )
     .eq("id", 1)
     .maybeSingle();

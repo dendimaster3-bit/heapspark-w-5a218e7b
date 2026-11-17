@@ -503,7 +503,6 @@ export interface SettingsUpdateInput {
   pro_annual_rs?: number;
   premium_monthly_rs?: number;
   premium_annual_rs?: number;
-  founding_spots?: number;
   sale_listing_rs?: number;
   launch_rs?: number;
   ad_spot_rs?: number;
@@ -542,7 +541,6 @@ export interface BusinessWithPlan {
   plan: string;
   billing_cycle: string | null;
   status: string;
-  is_founding: boolean;
   started_at: string;
   expires_at: string | null;
 }
@@ -552,7 +550,7 @@ export async function fetchBusinessesByPlan(): Promise<BusinessWithPlan[]> {
   const { data, error } = await db
     .from("memberships")
     .select(
-      "business_id, plan, billing_cycle, status, is_founding, started_at, expires_at",
+      "business_id, plan, billing_cycle, status, started_at, expires_at",
     )
     .order("created_at", { ascending: false });
   if (error) return [];
@@ -589,22 +587,6 @@ export async function changeBusinessPlan(
     .update({ plan, billing_cycle: billingCycle })
     .eq("business_id", businessId)
     .eq("status", "active");
-}
-
-export async function setFoundingStatus(
-  businessId: string,
-  isFounding: boolean,
-): Promise<void> {
-  const db = await adminClient();
-  await db
-    .from("memberships")
-    .update({ is_founding: isFounding })
-    .eq("business_id", businessId)
-    .eq("status", "active");
-  await db
-    .from("businesses")
-    .update({ is_founding_member: isFounding })
-    .eq("id", businessId);
 }
 
 export async function addCredits(

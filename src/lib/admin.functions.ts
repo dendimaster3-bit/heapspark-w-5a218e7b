@@ -21,7 +21,6 @@ import {
   setBusinessFeatured,
   setBusinessStandCode,
   setBusinessStatus,
-  setFoundingStatus,
   setUserBanned,
   setUserRole,
   transferBusinessOwnership,
@@ -273,7 +272,6 @@ const settingsSchema = z.object({
   pro_annual_rs: z.number().optional(),
   premium_monthly_rs: z.number().optional(),
   premium_annual_rs: z.number().optional(),
-  founding_spots: z.number().optional(),
   sale_listing_rs: z.number().optional(),
   launch_rs: z.number().optional(),
   ad_spot_rs: z.number().optional(),
@@ -332,26 +330,6 @@ export const adminChangePlan = createServerFn({ method: "POST" })
       "business",
       data.business_id,
       { plan: data.plan, billing_cycle: data.billing_cycle },
-    );
-    return { ok: true };
-  });
-
-const foundingSchema = z.object({
-  business_id: z.string().uuid(),
-  is_founding: z.boolean(),
-});
-
-export const adminSetFounding = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((d) => foundingSchema.parse(d))
-  .handler(async ({ context, data }) => {
-    await requireSuperadmin(context.userId);
-    await setFoundingStatus(data.business_id, data.is_founding);
-    await writeAudit(
-      context.userId,
-      data.is_founding ? "grant_founding" : "remove_founding",
-      "business",
-      data.business_id,
     );
     return { ok: true };
   });

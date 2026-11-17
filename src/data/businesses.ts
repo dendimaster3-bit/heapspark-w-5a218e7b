@@ -37,7 +37,6 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday", hours: "10:00 - 12:00" },
     ],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "shimmi-nailies",
@@ -67,7 +66,6 @@ export const BUSINESSES_LIST: Business[] = [
     ],
     hours: [{ day: "Monday - Sunday", hours: "10:00 - 16:00" }],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "floreal-beauty-parlour-spa",
@@ -96,7 +94,6 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday", hours: "Closed" },
     ],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "blissful-beauty-spa",
@@ -125,7 +122,6 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday", hours: "Closed" },
     ],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "hs-beauty-corner",
@@ -159,7 +155,6 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday", hours: "Closed" },
     ],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "velvet-touch-spa",
@@ -188,7 +183,6 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday", hours: "Closed" },
     ],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "tranquil-time-wellness",
@@ -222,7 +216,6 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday & Public Holidays", hours: "09:30 - 17:00" },
     ],
     featured: false,
-    foundingMember: false,
   },
   {
     slug: "s-treats-bites",
@@ -270,6 +263,5 @@ export const BUSINESSES_LIST: Business[] = [
       { day: "Sunday", hours: "Closed" },
     ],
     featured: false,
-    foundingMember: false,
   },
 ];

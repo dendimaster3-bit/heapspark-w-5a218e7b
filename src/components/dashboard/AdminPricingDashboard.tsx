@@ -17,7 +17,6 @@ const PRICE_FIELDS: { key: string; label: string }[] = [
   { key: "spark_annual_rs", label: "Spark annual (Rs)" },
   { key: "blaze_monthly_rs", label: "Blaze monthly (Rs)" },
   { key: "blaze_annual_rs", label: "Blaze annual (Rs)" },
-  { key: "founding_spots", label: "Founding spots" },
   { key: "sale_listing_rs", label: "For-sale listing (Rs)" },
   { key: "launch_rs", label: "Launchpad (Rs)" },
   { key: "ad_spot_rs", label: "Main ad spot (Rs)" },
@@ -98,7 +97,7 @@ export function AdminPricingDashboard() {
           <Textarea
             value={announcement}
             onChange={(e) => setAnnouncement(e.target.value)}
-            placeholder="e.g. Founding membership — 100 spots only"
+            placeholder="e.g. New businesses get a free profile today"
             maxLength={500}
             rows={2}
           />

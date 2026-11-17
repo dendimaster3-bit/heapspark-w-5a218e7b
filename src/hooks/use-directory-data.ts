@@ -1,6 +1,6 @@
 /**
  * Client hook that fetches live directory data (categories, businesses,
- * founding count, settings) from Cloud via server functions. Replaces the
+ * settings) from Cloud via server functions. Replaces the
  * hard-coded src/data/directory.ts arrays on consumer pages.
  */
 import { useQuery } from "@tanstack/react-query";
@@ -9,7 +9,6 @@ import {
   getActiveBusinesses,
   getCategories,
   getFeaturedBusinesses,
-  getFoundingCount,
   getSettings,
   type BusinessRow,
   type CategoryRow,
@@ -40,15 +39,6 @@ export function useFeaturedBusinesses() {
     queryKey: ["businesses", "featured"],
     queryFn: () => fn(),
     staleTime: 1000 * 60 * 5,
-  });
-}
-
-export function useFoundingCount() {
-  const fn = useServerFn(getFoundingCount);
-  return useQuery({
-    queryKey: ["founding-count"],
-    queryFn: () => fn(),
-    staleTime: 1000 * 60 * 2,
   });
 }
 

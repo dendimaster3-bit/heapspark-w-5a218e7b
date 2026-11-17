@@ -41,7 +41,6 @@ export const mapBusinessRow = (b: BusinessRow): Business => ({
   promoOffer: b.promo_offer ?? undefined,
   hours: (b.hours as { day: string; hours: string }[]) ?? undefined,
   featured: b.is_featured,
-  foundingMember: b.is_founding_member,
   foundingPartnerCategory: b.founding_partner_category ?? undefined,
   rating: b.rating != null ? Number(b.rating) : undefined,
   reviewCount: b.review_count ?? undefined,
@@ -96,29 +95,15 @@ export interface Business {
   promoOffer?: string;
   hours?: BusinessHours[];
   featured?: boolean;
-  foundingMember?: boolean; // true for the first 100 activated memberships
   foundingPartnerCategory?: string; // category slug claimed by a Founding Partner (one per category)
   rating?: number; // only if real data exists
   reviewCount?: number;
   standCode?: string; // 5-character admin-set stand code
-  isFounding?: boolean;
   isFeatured?: boolean;
   claimed?: boolean;
   createdAt?: string;
   source?: "nfc" | "qr" | "organic";
 }
-
-/* ── Founding Membership Control ─────────────────────────── */
-export const FOUNDING_MEMBER_LIMIT = 100;
-
-export const getFoundingMemberCount = (): number =>
-  BUSINESSES.filter((b) => b.foundingMember).length;
-
-export const isFoundingAvailable = (): boolean =>
-  getFoundingMemberCount() < FOUNDING_MEMBER_LIMIT;
-
-export const foundingSlotsLeft = (): number =>
-  Math.max(0, FOUNDING_MEMBER_LIMIT - getFoundingMemberCount());
 
 export interface Category {
   slug: string;

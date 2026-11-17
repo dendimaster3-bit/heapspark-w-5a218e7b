@@ -4,7 +4,6 @@ import {
   getActiveBusinesses,
   getCategories,
   getFeaturedBusinesses,
-  getFoundingCount,
   getSettings,
 } from "@/lib/directory.functions";
 import { getHomepageData } from "@/lib/homepage.functions";
@@ -21,11 +20,6 @@ export const Route = createFileRoute("/")({
         queryKey: ["businesses", "featured"],
         queryFn: () => getFeaturedBusinesses(),
         staleTime: 1000 * 60 * 5,
-      }),
-      context.queryClient.ensureQueryData({
-        queryKey: ["founding-count"],
-        queryFn: () => getFoundingCount(),
-        staleTime: 1000 * 60 * 2,
       }),
       context.queryClient.ensureQueryData({
         queryKey: ["settings"],

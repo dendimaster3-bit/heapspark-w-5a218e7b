@@ -6,11 +6,11 @@ export interface FaqItem {
 export const BUSINESS_FAQS: FaqItem[] = [
   {
     q: "How much does it cost to list my business?",
-    a: "The first 100 qualifying businesses can join for Rs 250/month or Rs 2,500/year, locked for life. After the founding allocation is filled, membership is Rs 250/month or Rs 2,500/year.",
+    a: "The Free plan costs nothing and includes a full profile, reviews, and a review stand. Spark is Rs 250/month or Rs 2,500/year, and Blaze is Rs 1,500/month or Rs 15,000/year.",
   },
   {
     q: "Is there a free listing?",
-    a: "No. Heapspark is a membership-based business directory. Every active listing requires an active Heapspark membership.",
+    a: "Yes. The Free plan costs nothing and includes a full profile, reviews, and a review stand. Paid plans add more photos, review insights, jobs, and ads.",
   },
   {
     q: "Is the NFC/QR Review Stand included?",
@@ -27,10 +27,6 @@ export const BUSINESS_FAQS: FaqItem[] = [
 ];
 
 /**
- * Maps founding membership plan values to real Payments price IDs. Founding
- * pricing is locked at Rs 250/month or Rs 2,500/year for life.
+ * Maps membership plan values to real Payments price IDs.
  */
-export const PLAN_PRICE_IDS: Record<string, string> = {
-  "founding-monthly": "6ac914bcad26af42ead2af20",
-  "founding-yearly": "6ac91936d444536f78038bdf",
-};
+export const PLAN_PRICE_IDS: Record<string, string> = {};

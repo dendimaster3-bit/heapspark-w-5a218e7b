@@ -20,8 +20,8 @@ const FAQS = [
     a: "Customers leave verified reviews via your profile, the embeddable widget, or your in-store NFC/QR stand. You can reply but never delete a review.",
   },
   {
-    q: "What is a Founding Partner?",
-    a: "Founding Partners are early businesses who joined Heapspark to help grow the local directory. They get a Founding badge on their profile.",
+    q: "Can I cancel anytime?",
+    a: "Yes. You can cancel your membership anytime. Your business stays listed with its reviews, and you keep your account. Paid features like jobs and ads pause until you reactivate.",
   },
   {
     q: "Can I post jobs?",

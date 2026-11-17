@@ -175,7 +175,6 @@ export const createBusiness = createServerFn({ method: "POST" })
       business_id: business.id,
       plan: data.plan,
       billing_cycle: data.billing_cycle ?? null,
-      is_founding: false,
       status: "pending",
     });
     if (mErr) {
@@ -311,7 +310,6 @@ export const adminCreateUnclaimedBusiness = createServerFn({ method: "POST" })
       business_id: business.id,
       plan: "free",
       status: "active",
-      is_founding: false,
     });
 
     return {

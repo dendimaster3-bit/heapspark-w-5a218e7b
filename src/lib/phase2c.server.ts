@@ -1,5 +1,5 @@
 /**
- * Phase 2C server helpers: claims, staff, branches, credits, billing, founding logic.
+ * Phase 2C server helpers: claims, staff, branches, credits, billing.
  */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -221,21 +221,19 @@ export async function getCreditLedger(
   return data as unknown as CreditLedgerRow[];
 }
 
-/** Get current active membership info for a business (including founding status & renewal). */
+/** Get current active membership info for a business (including renewal). */
 export async function getBusinessBillingInfo(businessId: string) {
   const db = await adminClient();
   const { data: bus } = await db
     .from("businesses")
-    .select(
-      "id, name, is_founding_member, locked_price_rs, locked_billing_cycle",
-    )
+    .select("id, name")
     .eq("id", businessId)
     .single();
 
   const { data: membership } = await db
     .from("memberships")
     .select(
-      "id, plan, billing_cycle, started_at, expires_at, status, is_founding, locked_price_rs",
+      "id, plan, billing_cycle, started_at, expires_at, status",
     )
     .eq("business_id", businessId)
     .eq("status", "active")
@@ -259,7 +257,6 @@ export async function getBusinessBillingInfo(businessId: string) {
       status: "active",
       billing_cycle: null,
       expires_at: null,
-      is_founding: false,
     },
     payments: payments ?? [],
     credits,
@@ -267,60 +264,17 @@ export async function getBusinessBillingInfo(businessId: string) {
   };
 }
 
-/** Helper called during payment callback to apply founding status & Blaze perks. */
+/** Helper called during payment callback to apply Blaze perks. */
 export async function processPaidMembershipPerks(
   businessId: string,
   plan: string,
   billingCycle: string,
-  amountRs: number,
+  _amountRs: number,
 ) {
   const db = await adminClient();
-
-  // 1. Check founding eligibility — first 100 paid Spark members.
-  const { count: foundingCount } = await db
-    .from("memberships")
-    .select("id", { count: "exact", head: true })
-    .eq("is_founding", true)
-    .eq("status", "active");
-
-  const { data: settings } = await db
-    .from("settings")
-    .select("founding_spots")
-    .eq("id", 1)
-    .single();
-
-  const foundingLimit = settings?.founding_spots ?? 100;
-  let isFounding = false;
-
-  // First 100 paid Spark (or Blaze if already founding) get founding status.
   const normalizedPlan = plan.toLowerCase();
-  if (
-    (foundingCount ?? 0) < foundingLimit &&
-    (normalizedPlan === "spark" || normalizedPlan === "basic")
-  ) {
-    isFounding = true;
-    await db
-      .from("businesses")
-      .update({
-        is_founding_member: true,
-        locked_price_rs: amountRs,
-        locked_billing_cycle: billingCycle,
-      })
-      .eq("id", businessId);
 
-    await db
-      .from("memberships")
-      .update({
-        is_founding: true,
-        locked_price_rs: amountRs,
-        locked_billing_cycle: billingCycle,
-        amount_rs: amountRs,
-      })
-      .eq("business_id", businessId)
-      .eq("status", "active");
-  }
-
-  // 2. Blaze perks: auto-create Featured Business ad booking + grant 1 launch + 1 audit credit per year
+  // Blaze perks: auto-create Featured Business ad booking + grant 1 launch + 1 audit credit per year
   if (normalizedPlan === "blaze" || normalizedPlan === "premium") {
     const expiresAt = new Date();
     if (billingCycle === "yearly") {
@@ -356,33 +310,5 @@ export async function processPaidMembershipPerks(
     ]);
   }
 
-  // 3. Sweep expired founding memberships (>30 days expired)
-  const thirtyDaysAgo = new Date(
-    Date.now() - 30 * 24 * 60 * 60 * 1000,
-  ).toISOString();
-  const { data: lapsedFounding } = await db
-    .from("memberships")
-    .select("business_id")
-    .eq("is_founding", true)
-    .lt("expires_at", thirtyDaysAgo);
-
-  if (lapsedFounding && lapsedFounding.length > 0) {
-    for (const item of lapsedFounding) {
-      await db
-        .from("businesses")
-        .update({
-          is_founding_member: false,
-          locked_price_rs: null,
-          locked_billing_cycle: null,
-        })
-        .eq("id", item.business_id);
-
-      await db
-        .from("memberships")
-        .update({ is_founding: false })
-        .eq("business_id", item.business_id);
-    }
-  }
-
-  return { isFounding };
+  return { isFounding: false };
 }
