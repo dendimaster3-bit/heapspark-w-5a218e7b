@@ -44,7 +44,11 @@ export interface CreateSaleResult {
 
 /** Create a draft listing. Payment is taken next (pending_payment).
  *  Blaze (sale_listings = null / unlimited) has the fee waived and goes
- *  straight to pending_review. Plans with a numeric limit still pay. */
+ *  straight to pending_review. Plans with a numeric limit still pay.
+ *  The entitlement is resolved from the linked business when one is provided,
+ *  otherwise from any of the seller's businesses that has an active paid
+ *  membership with unlimited sale listings (so a Blaze member is never
+ *  charged even when the listing isn't linked to a Heapspark business). */
 export async function createSaleListing(
   sellerId: string,
   input: CreateSaleListingInput,
@@ -53,17 +57,29 @@ export async function createSaleListing(
   const slug = uniqueSlug(slugify(input.title));
   const fee = await getSaleListingFee();
 
-  // Resolve the linked business's sale-listing entitlement so we know
-  // whether to charge. Blaze → sale_listings = null (unlimited) → waive.
+  // Resolve the sale-listing entitlement. Prefer the linked business; if
+  // none is linked, fall back to the seller's own businesses.
+  let businessIdForEntitlement = input.business_id ?? null;
+  if (!businessIdForEntitlement) {
+    const { data: owned } = await db
+      .from("businesses")
+      .select("id")
+      .eq("owner_id", sellerId)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    const ownedIds = ((owned ?? []) as { id: string }[]).map((b) => b.id);
+    if (ownedIds.length > 0) businessIdForEntitlement = ownedIds[0];
+  }
+
   let waiveFee = false;
-  if (input.business_id) {
-    const allowed = await canUse(input.business_id, "sale_listings");
+  if (businessIdForEntitlement) {
+    const allowed = await canUse(businessIdForEntitlement, "sale_listings");
     if (!allowed) {
       throw new Error(
         "Your plan does not include business-for-sale listings. Upgrade to list a business for sale.",
       );
     }
-    const saleLimit = await limit(input.business_id, "sale_listings");
+    const saleLimit = await limit(businessIdForEntitlement, "sale_listings");
     waiveFee = saleLimit === null; // null = unlimited
   }
 
