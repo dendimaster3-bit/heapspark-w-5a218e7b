@@ -135,6 +135,21 @@ function makePublishableClient() {
   });
 }
 
+/**
+ * Admin (service_role) client for server-side plan lookups. The memberships
+ * table's anon RLS policy only exposes founding memberships, so the
+ * publishable client returns 'free' for every normal paid Blaze/Spark
+ * membership — which silently breaks canUse()/limit() for jobs, launches,
+ * etc. Server-side feature checks must read through the admin client.
+ */
+async function makeAdminClient(): Promise<
+  import("@supabase/supabase-js").SupabaseClient<Database>
+> {
+  const { supabaseAdmin } =
+    await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<Database>;
+}
+
 /** Read the plan_features JSON from settings (id=1). */
 export async function getPlanFeaturesMatrix(): Promise<
   Record<PlanName, PlanFeatures>
@@ -158,14 +173,15 @@ export async function getPlanFeaturesMatrix(): Promise<
  * Lookup active membership plan for a business. Returns 'free' if no active
  * unexpired membership. Accepts an optional caller-supplied client so the
  * authed context.supabase (RLS-scoped to the caller) can be used when
- * available — the publishable/anon client can only see founding memberships
- * via RLS and returns 'free' for normal paid memberships.
+ * available; otherwise defaults to the admin (service_role) client, because
+ * the publishable/anon client can only see founding memberships via RLS and
+ * returns 'free' for normal paid memberships.
  */
 export async function getActivePlanForBusiness(
   businessId: string,
   client?: import("@supabase/supabase-js").SupabaseClient,
 ): Promise<PlanName> {
-  const supabase = client ?? makePublishableClient();
+  const supabase = client ?? (await makeAdminClient());
   const { data, error } = await supabase
     .from("memberships")
     .select("plan, expires_at, status")

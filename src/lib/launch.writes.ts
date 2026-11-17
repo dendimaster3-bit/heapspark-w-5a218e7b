@@ -5,6 +5,7 @@
  */
 import { adminClient, slugify } from "./launch.reads";
 import { makeCallbackToken } from "./businesses-crypto.server";
+import { canUse, limit } from "./features.server";
 import type {
   LaunchRow,
   CreateLaunchInput,
@@ -39,7 +40,13 @@ export interface CreateLaunchResult {
   requiresPayment: boolean;
 }
 
-/** Create a launch in pending_payment status + a pending payment row. */
+/**
+ * Create a launch. When the maker links a business whose plan includes
+ * unlimited launches (Blaze → `launches` = null), the one-time launch fee
+ * is waived and the launch goes straight to pending_review (no payment row).
+ * Plans with a numeric `launches` limit (e.g. Spark) still pay the fee per
+ * launch; Free (launches = 0) is blocked entirely.
+ */
 export async function createLaunch(
   makerId: string,
   input: CreateLaunchInput,
@@ -48,7 +55,10 @@ export async function createLaunch(
   const slug = uniqueSlug(slugify(input.name));
   const fee = await getLaunchFee();
 
-  // Validate linked business ownership if provided.
+  // Validate linked business ownership if provided, and resolve the plan's
+  // launch entitlement so we know whether to charge.
+  let launchesLimit: number | null = 0; // null = unlimited
+  let linkedBusinessId: string | null = null;
   if (input.business_id) {
     const { data: bus } = await db
       .from("businesses")
@@ -59,13 +69,25 @@ export async function createLaunch(
     if (!b || b.owner_id !== makerId) {
       throw new Error("Unauthorized: you do not own this business.");
     }
+    linkedBusinessId = input.business_id;
+    const allowed = await canUse(input.business_id, "launches");
+    if (!allowed) {
+      throw new Error(
+        "Your plan does not include launches. Upgrade to post a launch.",
+      );
+    }
+    launchesLimit = await limit(input.business_id, "launches");
   }
+
+  // null limit = unlimited launches included → no fee. Otherwise charge.
+  const waiveFee = launchesLimit === null;
+  const status = waiveFee ? "pending_review" : "pending_payment";
 
   const { data, error } = await db
     .from("launches")
     .insert({
       maker_user_id: makerId,
-      business_id: input.business_id ?? null,
+      business_id: linkedBusinessId ?? null,
       slug,
       name: input.name.trim(),
       tagline: input.tagline.trim(),
@@ -74,7 +96,7 @@ export async function createLaunch(
       logo: input.logo ?? null,
       images: input.images ?? [],
       launch_date: input.launch_date,
-      status: "pending_payment",
+      status,
     })
     .select("id, slug")
     .single();
@@ -83,6 +105,18 @@ export async function createLaunch(
     throw new Error(`Failed to create launch: ${error?.message}`);
   }
   const launch = data as { id: string; slug: string };
+
+  if (waiveFee) {
+    // Blaze (unlimited launches): no payment required.
+    return {
+      launchId: launch.id,
+      slug: launch.slug,
+      paymentId: null,
+      callbackToken: null,
+      amountRs: 0,
+      requiresPayment: false,
+    };
+  }
 
   // Create a payment row (pending) for the one-time launch fee.
   const { data: payment, error: pErr } = await db
