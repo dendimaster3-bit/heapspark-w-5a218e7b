@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { PaymentCheckoutBlock } from "@/integrations/payments";
 import { toast } from "sonner";
 import { Wallet } from "lucide-react";
 import { getMyCreditBalance } from "@/lib/credit.functions";
 
 export const Route = createFileRoute("/checkout")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    payment: (search.payment as string) || undefined,
+    token: (search.token as string) || undefined,
+    price: (search.price as string) || undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Checkout — Heapspark Business Membership" },
@@ -32,6 +37,36 @@ export const Route = createFileRoute("/checkout")({
 
 function CheckoutPage() {
   const [creditBalance, setCreditBalance] = useState<number | null>(null);
+  const search = useSearch({ from: "/checkout" }) as {
+    payment?: string;
+    token?: string;
+    price?: string;
+  };
+
+  // When a partner payment link is used (?payment=&token=&price=),
+  // store the pending payment + checkout selection before the block mounts.
+  useEffect(() => {
+    if (search.payment && search.token) {
+      try {
+        localStorage.setItem(
+          "vibe.pending_payment.v1",
+          JSON.stringify({
+            paymentId: search.payment,
+            token: search.token,
+          }),
+        );
+        if (search.price) {
+          localStorage.setItem(
+            "vibe.checkout.selection.v1",
+            JSON.stringify({ items: [{ priceId: search.price, quantity: 1 }] }),
+          );
+        }
+      } catch {
+        /* ignore storage issues */
+      }
+    }
+  }, [search.payment, search.token, search.price]);
+
   useEffect(() => {
     let active = true;
     getMyCreditBalance()

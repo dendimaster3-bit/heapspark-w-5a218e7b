@@ -272,8 +272,14 @@ export async function processPaidMembershipPerks(
   const db = await adminClient();
   const normalizedPlan = plan.toLowerCase();
 
-  // Blaze perks: auto-create Featured Business ad booking + grant 1 launch + 1 audit credit per year
-  if (normalizedPlan === "blaze" || normalizedPlan === "premium") {
+  // Blaze & Partner perks: auto-create Featured Business ad booking + grant
+  // 1 launch + 1 audit credit per membership year. Partner includes all Blaze
+  // features (plan override "partner") per Phase 12 §8.
+  if (
+    normalizedPlan === "blaze" ||
+    normalizedPlan === "premium" ||
+    normalizedPlan === "partner"
+  ) {
     const expiresAt = new Date();
     if (billingCycle === "yearly") {
       expiresAt.setFullYear(expiresAt.getFullYear() + 1);

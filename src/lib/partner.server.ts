@@ -337,10 +337,13 @@ export async function getPartnerAdminDataServer(): Promise<PartnerAdminData> {
   };
 }
 
+/** Catalog price ID for the Partner product (from Payments config). */
+export const PARTNER_PRICE_ID = "6afdbd5c028879f6bfeecdf4";
+
 export async function approvePartnerApplicationServer(
   applicationId: string,
   _adminUserId: string,
-): Promise<{ success: boolean }> {
+): Promise<{ success: boolean; checkoutUrl?: string }> {
   const admin = getAdminClient();
 
   const { data: app } = await admin
@@ -350,6 +353,14 @@ export async function approvePartnerApplicationServer(
     .single();
 
   if (!app) throw new Error("Application not found");
+
+  // Read partner price from settings
+  const { data: settingsRow } = await admin
+    .from("settings")
+    .select("partner_price_rs")
+    .eq("id", 1)
+    .maybeSingle();
+  const partnerPrice = Number(settingsRow?.partner_price_rs ?? 5000);
 
   // If new subcategory, ensure subcategory & slot exist
   let slotId = app.slot_id;
@@ -433,7 +444,58 @@ export async function approvePartnerApplicationServer(
       .eq("id", app.business_id);
   }
 
-  return { success: true };
+  // Create a pending payment + membership so the partner can pay via checkout.
+  // A payment link is sent only on Approve (per Phase 12 §6).
+  let checkoutUrl: string | undefined;
+  const businessId = app.business_id as string | null;
+  const userId = app.user_id as string | null;
+
+  if (businessId && userId) {
+    // Insert a pending membership (plan "partner")
+    await admin.from("memberships").insert({
+      business_id: businessId,
+      plan: "partner",
+      billing_cycle: "monthly",
+      status: "pending",
+    });
+
+    // Insert a pending payment row
+    const { data: payment, error: payErr } = await admin
+      .from("payments")
+      .insert({
+        business_id: businessId,
+        user_id: userId,
+        product_type: "membership",
+        product_ref: {
+          plan: "partner",
+          billing_cycle: "monthly",
+          business_name: app.business_name,
+        },
+        amount_rs: partnerPrice,
+        status: "pending",
+        provider: "CRM",
+      })
+      .select("id")
+      .single();
+
+    if (!payErr && payment) {
+      // Build a callback token so the checkout page can mark it paid
+      const { makeCallbackToken } = await import("./businesses-crypto.server");
+      const token = makeCallbackToken(payment.id);
+      if (token) {
+        // The checkout link carries the payment id + token so the partner's
+        // PaymentCheckoutBlock selection is pre-set to the Partner product.
+        const params = new URLSearchParams({
+          payment: payment.id,
+          token,
+          price: PARTNER_PRICE_ID,
+        });
+        checkoutUrl = `/checkout?${params.toString()}`;
+      }
+    }
+  }
+
+  return { success: true, checkoutUrl };
 }
 
 export async function waitlistPartnerApplicationServer(

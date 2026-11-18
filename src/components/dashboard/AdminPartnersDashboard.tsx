@@ -62,10 +62,20 @@ export function AdminPartnersDashboard() {
   const approveAppMutation = useMutation({
     mutationFn: (applicationId: string) =>
       approvePartnerApplication({ data: { applicationId } }),
-    onSuccess: () => {
-      toast.success(
-        "Application approved! Partner slot assigned and payment link created.",
-      );
+    onSuccess: (result: { success: boolean; checkoutUrl?: string }) => {
+      if (result.checkoutUrl) {
+        toast.success(
+          "Application approved! Payment link created — send it to the partner.",
+        );
+        // Copy the checkout link to clipboard for the admin to share
+        const fullUrl = `${window.location.origin}${result.checkoutUrl}`;
+        navigator.clipboard?.writeText(fullUrl).catch(() => {});
+        toast(`Checkout link copied: ${fullUrl}`, {
+          description: "Share this with the partner to complete payment.",
+        });
+      } else {
+        toast.success("Application approved! Partner slot assigned.");
+      }
       queryClient.invalidateQueries({ queryKey: ["admin-partners-data"] });
     },
     onError: (err: Error) =>
