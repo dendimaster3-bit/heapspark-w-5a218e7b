@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import {
   Users2,
   Store,
@@ -14,6 +15,8 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { adminGetOverview, type OverviewStats } from "@/lib/admin.functions";
+import { getAdminTasks } from "@/lib/tasks.functions";
+import { DashboardTasksCard } from "@/components/dashboard/DashboardTasksCard";
 
 const PRODUCT_LABELS: Record<string, string> = {
   membership: "Memberships",
@@ -26,11 +29,21 @@ const PRODUCT_LABELS: Record<string, string> = {
 
 export function AdminOverviewDashboard() {
   const fetchOverview = useServerFn(adminGetOverview);
+  const fetchTasks = useServerFn(getAdminTasks);
+  const { user } = useAuthSession();
 
   const { data, isLoading } = useQuery<OverviewStats>({
     queryKey: ["admin-overview"],
     queryFn: () => fetchOverview(),
     staleTime: 1000 * 30,
+  });
+
+  const { data: tasksData, isLoading: tasksLoading } = useQuery({
+    queryKey: ["admin-tasks", user?.id],
+    queryFn: () =>
+      user?.id ? fetchTasks({ data: { userId: user.id } }) : null,
+    enabled: !!user?.id,
+    refetchInterval: 30000,
   });
 
   if (isLoading || !data) {
@@ -73,6 +86,12 @@ export function AdminOverviewDashboard() {
 
   return (
     <div className="space-y-6">
+      <DashboardTasksCard
+        tasks={tasksData?.tasks ?? []}
+        total={tasksData?.total ?? 0}
+        isLoading={tasksLoading}
+      />
+
       <div>
         <h1 className="text-2xl font-bold">Overview</h1>
         <p className="text-sm text-muted-foreground mt-1">

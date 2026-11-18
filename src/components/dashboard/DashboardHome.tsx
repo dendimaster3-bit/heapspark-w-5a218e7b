@@ -6,6 +6,8 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 import { Link } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { getBusinessTasks } from "@/lib/tasks.functions";
+import { DashboardTasksCard } from "@/components/dashboard/DashboardTasksCard";
 import {
   Plus,
   Store,
@@ -21,12 +23,14 @@ export function DashboardHome() {
   const fetchMine = useServerFn(getMyBusinesses);
   const fetchPlan = useServerFn(getMyActivePlan);
   const fetchFeatures = useServerFn(getPlanFeatures);
+  const fetchTasks = useServerFn(getBusinessTasks);
   const { user } = useAuthSession();
 
   const { data: businesses, isLoading } = useQuery({
     queryKey: ["my-businesses"],
     queryFn: () => fetchMine(),
   });
+
   const { data: myPlan } = useQuery({
     queryKey: ["my-active-plan"],
     queryFn: () => fetchPlan(),
@@ -37,6 +41,19 @@ export function DashboardHome() {
     queryKey: ["plan-features"],
     queryFn: () => fetchFeatures(),
     staleTime: 1000 * 60 * 10,
+  });
+
+  const selectedBizId = businesses?.[0]?.id;
+  const { data: tasksData, isLoading: tasksLoading } = useQuery({
+    queryKey: ["business-tasks", user?.id, selectedBizId],
+    queryFn: () =>
+      user?.id
+        ? fetchTasks({
+            data: { userId: user.id, businessId: selectedBizId ?? null },
+          })
+        : null,
+    enabled: !!user?.id,
+    refetchInterval: 30000,
   });
 
   if (isLoading) {
@@ -95,6 +112,11 @@ export function DashboardHome() {
   if (!list.length) {
     return (
       <div className="space-y-6">
+        <DashboardTasksCard
+          tasks={tasksData?.tasks ?? []}
+          total={tasksData?.total ?? 0}
+          isLoading={tasksLoading}
+        />
         {planBanner}
         <Card>
           <CardContent className="p-8 text-center">
@@ -118,7 +140,13 @@ export function DashboardHome() {
 
   return (
     <div className="space-y-6">
+      <DashboardTasksCard
+        tasks={tasksData?.tasks ?? []}
+        total={tasksData?.total ?? 0}
+        isLoading={tasksLoading}
+      />
       {planBanner}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Your Businesses</h1>
