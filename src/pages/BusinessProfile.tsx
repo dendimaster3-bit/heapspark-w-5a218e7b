@@ -276,8 +276,16 @@ export default function BusinessProfile() {
               </div>
             )}
             <div className="flex-1">
-              <h1 className="text-3xl font-bold">{business.name}</h1>
-              <p className="text-muted-foreground">{category?.name}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-3xl font-bold">{business.name}</h1>
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-950/60 text-orange-400 border border-orange-500/20">
+                  Heapspark member
+                </span>
+              </div>
+              <p className="text-muted-foreground mt-0.5">
+                {category?.name}
+                {business.locality ? ` · ${business.locality}` : ""}
+              </p>
               <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                 <MapPin className="w-4 h-4" /> {locName}, {district?.name}
               </p>

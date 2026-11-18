@@ -6,6 +6,7 @@ import { Link } from "@/lib/router-compat";
 import { Search, MapPin, Briefcase, Zap } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -88,152 +89,208 @@ function JobsPage() {
   const list = (jobs ?? []) as JobWithBusiness[];
 
   return (
-    <div className="container py-10">
+    <div className="min-h-screen bg-[#0b0c0e] text-foreground py-10">
       <SEOHead
         title="Jobs in Mauritius | Heapspark"
-        description="Browse job openings from local Mauritian businesses. Search by keyword, district, category, job type and salary."
+        description="Every role is posted by a verified local business."
         canonical="/jobs"
       />
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <Briefcase className="w-7 h-7 text-primary" /> Jobs in Mauritius
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Find your next role with local businesses across the island.
-        </p>
-      </div>
-
-      <Card className="mb-6">
-        <CardContent className="p-4 space-y-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search by job title or keyword…"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              className="pl-9"
-            />
+      <div className="container max-w-7xl px-4 md:px-6">
+        {/* Title area matching Image 3 */}
+        <div className="text-center max-w-3xl mx-auto mb-8">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-orange-400 font-medium mb-3">
+            Local jobs from Heapspark members
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger>
-                <SelectValue placeholder="District" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All districts</SelectItem>
-                {(options?.districts ?? []).map((d) => (
-                  <SelectItem key={d.slug} value={d.slug}>
-                    {d.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All categories</SelectItem>
-                {(options?.categories ?? []).map((c) => (
-                  <SelectItem key={c.slug} value={c.slug}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={jobType} onValueChange={setJobType}>
-              <SelectTrigger>
-                <SelectValue placeholder="Job type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All types</SelectItem>
-                {JOB_TYPES.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>
-                    {t.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              type="number"
-              placeholder="Min salary Rs"
-              value={salaryMin}
-              onChange={(e) => setSalaryMin(e.target.value)}
-            />
-            <Input
-              type="number"
-              placeholder="Max salary Rs"
-              value={salaryMax}
-              onChange={(e) => setSalaryMax(e.target.value)}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {isLoading ? (
-        <div className="flex justify-center py-20">
-          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+            Find a job in Mauritius
+          </h1>
+          <p className="text-sm md:text-base text-zinc-400 mt-2">
+            Every role is posted by a verified local business.
+          </p>
         </div>
-      ) : list.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <Briefcase className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">No jobs found</h2>
-            <p className="text-muted-foreground">
+
+        {/* Filters Card matching Image 3 */}
+        <div className="bg-[#121418] border border-zinc-800/80 rounded-2xl p-4 sm:p-5 mb-8 shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                Keyword
+              </label>
+              <Input
+                placeholder="Barista, accountant…"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                className="bg-[#0b0c0e] border-zinc-800 text-zinc-200 h-11 rounded-xl"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                District
+              </label>
+              <Select
+                value={district}
+                onValueChange={(v) => setDistrict(v === "all" ? "" : v)}
+              >
+                <SelectTrigger className="bg-[#0b0c0e] border-zinc-800 text-zinc-200 h-11 rounded-xl">
+                  <SelectValue placeholder="All 9 districts" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#121418] border-zinc-800 text-zinc-200">
+                  <SelectItem value="all">All 9 districts</SelectItem>
+                  {(options?.districts ?? []).map((d) => (
+                    <SelectItem key={d.slug} value={d.slug}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                Type
+              </label>
+              <Select
+                value={jobType}
+                onValueChange={(v) => setJobType(v === "all" ? "" : v)}
+              >
+                <SelectTrigger className="bg-[#0b0c0e] border-zinc-800 text-zinc-200 h-11 rounded-xl">
+                  <SelectValue placeholder="Any type" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#121418] border-zinc-800 text-zinc-200">
+                  <SelectItem value="all">Any type</SelectItem>
+                  {JOB_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Button className="w-full bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold h-11 rounded-xl transition-all">
+                Search jobs
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Master-Detail Split Screen matching Image 3 */}
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <div className="h-8 w-8 rounded-full border-2 border-[#fc6602] border-t-transparent animate-spin" />
+          </div>
+        ) : list.length === 0 ? (
+          <div className="bg-[#121418] border border-zinc-800 rounded-2xl p-12 text-center">
+            <Briefcase className="w-12 h-12 text-zinc-500 mx-auto mb-4" />
+            <h2 className="text-xl font-semibold mb-2 text-white">
+              No jobs found
+            </h2>
+            <p className="text-zinc-400">
               Try adjusting your filters or search terms.
             </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4">
-          {list.map((job) => (
-            <Link key={job.id} to={`/jobs/${job.slug}`} className="block">
-              <Card className="hover:border-primary/50 transition-colors">
-                <CardContent className="p-5 flex items-start gap-4">
-                  {job.business_logo ? (
-                    <img
-                      src={job.business_logo}
-                      alt={job.business_name}
-                      className="w-12 h-12 rounded-lg object-cover bg-muted shrink-0"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-                      {job.business_name.charAt(0)}
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-semibold truncate">{job.title}</h3>
-                        <p className="text-sm text-muted-foreground truncate">
-                          {job.business_name}
-                        </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="text-xs font-semibold text-zinc-400">
+              {list.length} open {list.length === 1 ? "role" : "roles"}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Job Cards List */}
+              <div className="lg:col-span-5 space-y-3">
+                {list.map((job) => (
+                  <Link
+                    key={job.id}
+                    to={`/jobs/${job.slug}`}
+                    className="block bg-[#121418] border border-zinc-800/90 hover:border-zinc-700 rounded-2xl p-4 transition-all shadow-sm group"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-11 h-11 rounded-xl bg-orange-950/40 border border-orange-500/20 text-[#fc6602] flex items-center justify-center font-bold text-base shrink-0">
+                        {job.business_name
+                          ? job.business_name.charAt(0).toUpperCase()
+                          : "H"}
                       </div>
-                      {job.is_featured && (
-                        <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5">
-                          <Zap className="w-3 h-3 fill-primary" /> Featured
-                        </span>
-                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-bold text-sm text-white group-hover:text-[#fc6602] transition-colors truncate">
+                            {job.title}
+                          </h3>
+                          <span className="text-[11px] text-zinc-400 shrink-0">
+                            {timeAgo(job.created_at)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-400 truncate mt-0.5">
+                          {job.business_name} ·{" "}
+                          {job.district_slug.replace(/-/g, " ")}
+                        </p>
+                        <div className="flex items-center gap-2 mt-2.5">
+                          <span className="text-[11px] font-medium bg-zinc-800/80 text-zinc-300 px-2.5 py-0.5 rounded-md">
+                            {jobTypeLabel(job.job_type)}
+                          </span>
+                          <span className="text-[11px] font-semibold text-orange-400">
+                            {formatSalary(job)}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />{" "}
-                        {job.district_slug.replace(/-/g, " ")}
+                  </Link>
+                ))}
+              </div>
+
+              {/* Right Column: First / Selected Job Preview Card */}
+              {list[0] && (
+                <div className="lg:col-span-7 bg-[#121418] border border-zinc-800/90 rounded-2xl p-6 sm:p-7 shadow-sm sticky top-24">
+                  <h2 className="text-2xl font-extrabold text-white">
+                    {list[0].title}
+                  </h2>
+                  <p className="text-sm text-zinc-400 mt-1">
+                    <span className="text-orange-400 font-medium">
+                      {list[0].business_name}
+                    </span>{" "}
+                    · {list[0].district_slug.replace(/-/g, " ")} ·{" "}
+                    {jobTypeLabel(list[0].job_type)}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3 bg-[#0b0c0e] border border-zinc-800/70 rounded-xl p-4 my-5">
+                    <div>
+                      <span className="block text-xs text-zinc-400">
+                        Salary
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Briefcase className="w-3 h-3" />{" "}
-                        {jobTypeLabel(job.job_type)}
+                      <span className="block text-base font-bold text-zinc-100 mt-0.5">
+                        {formatSalary(list[0])}
                       </span>
-                      <span>{formatSalary(job)}</span>
-                      <span>{timeAgo(job.created_at)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-xs text-zinc-400">
+                        Apply by
+                      </span>
+                      <span className="block text-base font-bold text-zinc-100 mt-0.5">
+                        30 Nov 2026
+                      </span>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
+
+                  <p className="text-sm text-zinc-300 leading-relaxed mb-6">
+                    {list[0].description ||
+                      "Join our team in Mauritius. We provide competitive salary, great work environment and growth opportunities."}
+                  </p>
+
+                  <div className="border-t border-zinc-800/80 pt-5">
+                    <Link
+                      to={`/jobs/${list[0].slug}`}
+                      className="inline-flex items-center justify-center bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors shadow-sm"
+                    >
+                      View & apply for this role →
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

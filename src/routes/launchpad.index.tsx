@@ -111,115 +111,153 @@ function LaunchpadPage() {
   const list = (launches ?? []) as PublicLaunch[];
 
   return (
-    <div className="container py-10">
+    <div className="min-h-screen bg-[#0b0c0e] text-foreground py-10">
       <SEOHead
         title="Launchpad — Mauritius Product Launches | Heapspark"
-        description="Discover and upvote the newest products and services launching in Mauritius."
+        description="New local products, services and businesses. Upvote the ones you like."
         canonical="/launchpad"
       />
-      <div className="mb-8 flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Rocket className="w-7 h-7 text-primary" /> Launchpad
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Discover and upvote the newest products launching in Mauritius.
-          </p>
-        </div>
-        <Button asChild>
-          <Link to="/dashboard/launchpad">
-            <Plus className="w-4 h-4 mr-2" /> Submit a launch
-          </Link>
-        </Button>
-      </div>
-
-      <div className="inline-flex items-center rounded-xl border bg-muted p-1 mb-6">
-        {TABS.map((t) => (
-          <button
-            key={t.value}
-            onClick={() => setTab(t.value)}
-            className={`px-4 py-1.5 text-sm rounded-lg font-semibold transition-colors ${
-              tab === t.value
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <div className="flex justify-center py-20">
-          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        </div>
-      ) : list.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <Rocket className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">No launches yet</h2>
-            <p className="text-muted-foreground">
-              Be the first to launch a product on the Heapspark Launchpad.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4">
-          {list.map((launch) => (
-            <Link
-              key={launch.id}
-              to={`/launchpad/${launch.slug}`}
-              className="block"
+      <div className="container max-w-4xl px-4 md:px-6">
+        {/* Header matching Image 4 */}
+        <div className="mb-8">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-orange-400 font-medium mb-3">
+            Made in Mauritius
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                Launchpad
+              </h1>
+              <p className="text-sm md:text-base text-zinc-400 mt-2">
+                New local products, services and businesses. Upvote the ones you
+                like.
+              </p>
+            </div>
+            <Button
+              asChild
+              className="bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold px-5 py-2.5 rounded-lg shrink-0 shadow-sm transition-all"
             >
-              <Card className="hover:border-primary/50 transition-colors">
-                <CardContent className="p-5 flex items-center gap-4">
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      upvoteMutation.mutate(launch);
-                    }}
-                    className={`flex flex-col items-center justify-center w-14 shrink-0 rounded-lg border-2 py-2 transition-colors ${
-                      launch.has_upvoted
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border hover:border-primary/50 text-muted-foreground hover:text-primary"
-                    }`}
-                    aria-label={launch.has_upvoted ? "Remove upvote" : "Upvote"}
-                  >
-                    <ArrowUp className="w-5 h-5" />
-                    <span className="text-sm font-bold">
-                      {launch.upvote_count}
-                    </span>
-                  </button>
-                  {launch.logo ? (
-                    <img
-                      src={launch.logo}
-                      alt={launch.name}
-                      className="w-12 h-12 rounded-lg object-cover bg-muted shrink-0"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-                      {launch.name.charAt(0)}
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold truncate">{launch.name}</h3>
-                    <p className="text-sm text-muted-foreground truncate">
-                      {launch.tagline}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      by {launch.maker_name ?? "Anonymous"}
-                      {launch.business_name ? ` · ${launch.business_name}` : ""}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+              <Link to="/dashboard/launchpad">Launch yours · Rs 500</Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* Time Tabs matching Image 4 */}
+        <div className="inline-flex items-center rounded-xl bg-[#121418] border border-zinc-800/80 p-1 mb-6">
+          {TABS.map((t) => (
+            <button
+              key={t.value}
+              onClick={() => setTab(t.value)}
+              className={`px-4 py-1.5 text-xs sm:text-sm rounded-lg font-semibold transition-colors ${
+                tab === t.value
+                  ? "bg-[#fc6602] text-white shadow-sm"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {t.label}
+            </button>
           ))}
         </div>
-      )}
 
-      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+        {/* Launchpad items list matching Image 4 */}
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <div className="h-8 w-8 rounded-full border-2 border-[#fc6602] border-t-transparent animate-spin" />
+          </div>
+        ) : list.length === 0 ? (
+          <div className="bg-[#121418] border border-zinc-800 rounded-2xl p-12 text-center">
+            <Rocket className="w-12 h-12 text-zinc-500 mx-auto mb-4" />
+            <h2 className="text-xl font-semibold mb-2 text-white">
+              No launches yet
+            </h2>
+            <p className="text-zinc-400">
+              Be the first to launch a product on the Heapspark Launchpad.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {list.map((launch, index) => (
+              <div
+                key={launch.id}
+                className="bg-[#121418] border border-zinc-800/90 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-zinc-700 transition-all shadow-sm"
+              >
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  {/* Rank number */}
+                  <span className="text-sm font-bold text-zinc-400 w-4 text-center shrink-0">
+                    {index + 1}
+                  </span>
+
+                  {/* Logo or Initials Avatar */}
+                  <div className="w-12 h-12 rounded-xl bg-orange-950/40 border border-orange-500/20 text-[#fc6602] flex items-center justify-center font-bold text-base shrink-0">
+                    {launch.logo ? (
+                      <img
+                        src={launch.logo}
+                        alt={launch.name}
+                        className="w-full h-full rounded-xl object-cover"
+                      />
+                    ) : (
+                      launch.name.charAt(0).toUpperCase()
+                    )}
+                  </div>
+
+                  {/* Text details */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Link
+                        to={`/launchpad/${launch.slug}`}
+                        className="font-bold text-base text-white hover:text-[#fc6602] transition-colors truncate"
+                      >
+                        {launch.name}
+                      </Link>
+                      {launch.business_name && (
+                        <span className="text-[11px] font-medium bg-zinc-800/80 text-orange-400/90 px-2.5 py-0.5 rounded-full border border-zinc-800">
+                          Heapspark member
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-zinc-400 mt-1 line-clamp-1">
+                      {launch.tagline}
+                    </p>
+                    <p className="text-[11px] text-zinc-400 mt-1">
+                      {launch.maker_name
+                        ? `by ${launch.maker_name}`
+                        : "Product"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Orange Upvote Box matching Image 4 */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    upvoteMutation.mutate(launch);
+                  }}
+                  className={`w-16 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 transition-transform active:scale-95 shadow-sm ${
+                    launch.has_upvoted
+                      ? "bg-[#e05a02] text-white"
+                      : "bg-[#fc6602] hover:bg-[#e05a02] text-white"
+                  }`}
+                  aria-label="Upvote launch"
+                >
+                  <ArrowUp className="w-4 h-4 stroke-[3]" />
+                  <span className="text-xs font-extrabold mt-0.5">
+                    {launch.upvote_count}
+                  </span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <p className="text-xs text-zinc-400 text-center mt-8">
+          One upvote per account. Makers can't upvote their own launch. Upvotes
+          show in Dashboard &gt; My launches &amp; upvotes.
+        </p>
+
+        <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+      </div>
     </div>
   );
 }

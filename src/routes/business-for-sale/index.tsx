@@ -114,133 +114,205 @@ function ForSalePage() {
   const list = (sales ?? []) as PublicSaleListing[];
 
   return (
-    <div className="container py-10">
+    <div className="min-h-screen bg-[#0b0c0e] text-foreground py-10">
       <SEOHead
         title="Businesses for Sale in Mauritius | Heapspark"
-        description="Buy and sell businesses across Mauritius. Browse listings by industry, district and price."
+        description="Buy an established Mauritian business, or list yours for a one-time Rs 1,000."
         canonical="/business-for-sale"
       />
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <ShoppingBag className="w-7 h-7 text-primary" /> Businesses for Sale
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Buy or sell a business across Mauritius.
-        </p>
-      </div>
-
-      <Card className="mb-6">
-        <CardContent className="p-4 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <Select value={industry} onValueChange={setIndustry}>
-              <SelectTrigger>
-                <SelectValue placeholder="Industry" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All industries</SelectItem>
-                {(options?.industries ?? []).map((i) => (
-                  <SelectItem key={i} value={i}>
-                    {i}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger>
-                <SelectValue placeholder="District" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All districts</SelectItem>
-                {(options?.districts ?? []).map((d) => (
-                  <SelectItem key={d.slug} value={d.slug}>
-                    {d.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              type="number"
-              placeholder="Min price Rs"
-              value={priceMin}
-              onChange={(e) => setPriceMin(e.target.value)}
-            />
-            <Input
-              type="number"
-              placeholder="Max price Rs"
-              value={priceMax}
-              onChange={(e) => setPriceMax(e.target.value)}
-            />
+      <div className="container max-w-7xl px-4 md:px-6">
+        {/* Header matching Image 1 */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+              Businesses for sale
+            </h1>
+            <p className="text-sm md:text-base text-zinc-400 mt-2">
+              Buy an established Mauritian business, or list yours for a
+              one-time Rs 1,000.
+            </p>
           </div>
-        </CardContent>
-      </Card>
-
-      {isLoading ? (
-        <div className="flex justify-center py-20">
-          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <Button
+            asChild
+            className="bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold px-5 py-2.5 rounded-lg shrink-0 shadow-sm transition-all"
+          >
+            <Link to="/dashboard/for-sale">Sell my business · Rs 1,000</Link>
+          </Button>
         </div>
-      ) : list.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <ShoppingBag className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">
+
+        {/* Filters Card matching Image 1 */}
+        <div className="bg-[#121418] border border-zinc-800/80 rounded-2xl p-4 sm:p-5 mb-8 shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                Industry
+              </label>
+              <Select
+                value={industry}
+                onValueChange={(v) => setIndustry(v === "all" ? "" : v)}
+              >
+                <SelectTrigger className="bg-[#0b0c0e] border-zinc-800 text-zinc-200 h-11 rounded-xl">
+                  <SelectValue placeholder="All industries" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#121418] border-zinc-800 text-zinc-200">
+                  <SelectItem value="all">All industries</SelectItem>
+                  {(options?.industries ?? []).map((i) => (
+                    <SelectItem key={i} value={i}>
+                      {i}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                District
+              </label>
+              <Select
+                value={district}
+                onValueChange={(v) => setDistrict(v === "all" ? "" : v)}
+              >
+                <SelectTrigger className="bg-[#0b0c0e] border-zinc-800 text-zinc-200 h-11 rounded-xl">
+                  <SelectValue placeholder="All 9 districts" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#121418] border-zinc-800 text-zinc-200">
+                  <SelectItem value="all">All 9 districts</SelectItem>
+                  {(options?.districts ?? []).map((d) => (
+                    <SelectItem key={d.slug} value={d.slug}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                Max price (Rs)
+              </label>
+              <Select
+                value={priceMax}
+                onValueChange={(v) => setPriceMax(v === "any" ? "" : v)}
+              >
+                <SelectTrigger className="bg-[#0b0c0e] border-zinc-800 text-zinc-200 h-11 rounded-xl">
+                  <SelectValue placeholder="Any price" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#121418] border-zinc-800 text-zinc-200">
+                  <SelectItem value="any">Any price</SelectItem>
+                  <SelectItem value="1000000">Up to Rs 1,000,000</SelectItem>
+                  <SelectItem value="2500000">Up to Rs 2,500,000</SelectItem>
+                  <SelectItem value="5000000">Up to Rs 5,000,000</SelectItem>
+                  <SelectItem value="10000000">Up to Rs 10,000,000</SelectItem>
+                  <SelectItem value="20000000">Up to Rs 20,000,000</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        {/* Listings Grid */}
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <div className="h-8 w-8 rounded-full border-2 border-[#fc6602] border-t-transparent animate-spin" />
+          </div>
+        ) : list.length === 0 ? (
+          <div className="bg-[#121418] border border-zinc-800 rounded-2xl p-12 text-center">
+            <ShoppingBag className="w-12 h-12 text-zinc-500 mx-auto mb-4" />
+            <h2 className="text-xl font-semibold mb-2 text-white">
               No businesses for sale
             </h2>
-            <p className="text-muted-foreground">
-              No listings match your filters yet. Check back soon.
+            <p className="text-zinc-400">
+              No listings match your filters yet. Check back soon or list your
+              business.
             </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((listing) => (
-            <Link
-              key={listing.id}
-              to={`/business-for-sale/${listing.slug}`}
-              className="block"
-            >
-              <Card className="hover:border-primary/50 transition-colors h-full">
-                <CardContent className="p-5 flex flex-col h-full">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="min-w-0">
-                      <h3 className="font-semibold truncate flex items-center gap-1.5">
-                        {listing.is_confidential && (
-                          <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        )}
-                        {listing.display_title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground truncate">
-                        {listing.industry}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 text-xs px-2 py-0.5 rounded-full ${
-                        SALE_STATUS_COLORS[listing.status] ??
-                        "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {SALE_STATUS_LABELS[listing.status] ?? listing.status}
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {list.map((listing) => (
+              <div
+                key={listing.id}
+                className="bg-[#121418] border border-zinc-800/90 rounded-2xl p-5 flex flex-col justify-between hover:border-zinc-700 transition-all shadow-sm"
+              >
+                <div>
+                  {/* Badges row matching Image 1 */}
+                  <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                    <span className="text-[11px] font-medium bg-zinc-800/80 text-zinc-300 px-2.5 py-0.5 rounded-full">
+                      {listing.industry || "General"}
                     </span>
-                  </div>
-                  <div className="text-2xl font-bold text-primary mb-2">
-                    {formatRs(listing.asking_price_rs)}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mt-auto">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />{" "}
-                      {listing.display_district.replace(/-/g, " ")}
-                    </span>
-                    {listing.annual_revenue_rs != null && (
-                      <span>Revenue {formatRs(listing.annual_revenue_rs)}</span>
+                    {listing.is_confidential && (
+                      <span className="text-[11px] font-medium bg-zinc-800/80 text-zinc-300 px-2.5 py-0.5 rounded-full">
+                        Confidential
+                      </span>
+                    )}
+                    {listing.status === "under_offer" && (
+                      <span className="text-[11px] font-medium bg-amber-950/60 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
+                        Under offer
+                      </span>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
 
-      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+                  {/* Title & District */}
+                  <Link
+                    to={`/business-for-sale/${listing.slug}`}
+                    className="block font-bold text-base text-white hover:text-[#fc6602] transition-colors line-clamp-2 min-h-[48px]"
+                  >
+                    {listing.display_title}
+                  </Link>
+
+                  <p className="text-xs text-zinc-400 mt-1 mb-4">
+                    {listing.display_district
+                      ? listing.display_district.replace(/-/g, " ")
+                      : "Mauritius"}
+                  </p>
+
+                  {/* Financial stats box */}
+                  <div className="grid grid-cols-2 gap-2 bg-[#0b0c0e] border border-zinc-800/70 rounded-xl p-3 mb-5">
+                    <div>
+                      <span className="block text-[11px] text-zinc-400">
+                        Asking
+                      </span>
+                      <span className="block text-sm font-bold text-[#fc6602] mt-0.5">
+                        {formatRs(listing.asking_price_rs)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] text-zinc-400">
+                        Revenue / yr
+                      </span>
+                      <span className="block text-sm font-bold text-zinc-100 mt-0.5 truncate">
+                        {listing.annual_revenue_rs != null
+                          ? formatRs(listing.annual_revenue_rs)
+                          : "Undisclosed"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Action buttons */}
+                <div className="flex items-center gap-2 pt-2">
+                  <Link
+                    to={`/business-for-sale/${listing.slug}`}
+                    className="flex-1 bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold text-xs py-2.5 px-3 rounded-lg text-center transition-colors"
+                  >
+                    Enquire
+                  </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => saveMutation.mutate(listing.id)}
+                    className="border-zinc-800 bg-[#121418] hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs h-9 px-3 rounded-lg transition-colors"
+                  >
+                    Save
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+      </div>
     </div>
   );
 }
