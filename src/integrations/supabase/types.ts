@@ -2229,6 +2229,54 @@ export type Database = {
         }
         Relationships: []
       }
+      task_snoozes: {
+        Row: {
+          dismissed: boolean
+          id: string
+          snoozed_until: string | null
+          task_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          dismissed?: boolean
+          id?: string
+          snoozed_until?: string | null
+          task_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          dismissed?: boolean
+          id?: string
+          snoozed_until?: string | null
+          task_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      task_stats: {
+        Row: {
+          completed_count: number
+          last_total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_count?: number
+          last_total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_count?: number
+          last_total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       upvotes: {
         Row: {
           created_at: string

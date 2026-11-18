@@ -4,6 +4,7 @@ import { Link } from "@/lib/router-compat";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { getCustomerTasks } from "@/lib/tasks.functions";
 import { DashboardTasksCard } from "@/components/dashboard/DashboardTasksCard";
+import { useTaskPrefs } from "@/hooks/use-task-prefs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,8 @@ export function CustomerDashboardHome() {
   const fetchTasks = useServerFn(getCustomerTasks);
   const saveMode = useServerFn(setActiveMode);
   const queryClient = useQueryClient();
+  const { snoozes, onSnooze, onDismiss, onRestore, onTotalChange } =
+    useTaskPrefs("customer");
 
   const { data: tasksData, isLoading: tasksLoading } = useQuery({
     queryKey: ["customer-tasks", user?.id],
@@ -49,6 +52,11 @@ export function CustomerDashboardHome() {
         tasks={tasksData?.tasks ?? []}
         total={tasksData?.total ?? 0}
         isLoading={tasksLoading}
+        snoozes={snoozes}
+        onSnooze={onSnooze}
+        onDismiss={onDismiss}
+        onRestore={onRestore}
+        onTotalChange={onTotalChange}
       />
 
       {/* Welcome Banner matching screenshot */}

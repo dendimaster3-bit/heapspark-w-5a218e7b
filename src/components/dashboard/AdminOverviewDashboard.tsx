@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { adminGetOverview, type OverviewStats } from "@/lib/admin.functions";
 import { getAdminTasks } from "@/lib/tasks.functions";
 import { DashboardTasksCard } from "@/components/dashboard/DashboardTasksCard";
+import { useTaskPrefs } from "@/hooks/use-task-prefs";
 
 const PRODUCT_LABELS: Record<string, string> = {
   membership: "Memberships",
@@ -31,6 +32,8 @@ export function AdminOverviewDashboard() {
   const fetchOverview = useServerFn(adminGetOverview);
   const fetchTasks = useServerFn(getAdminTasks);
   const { user } = useAuthSession();
+  const { snoozes, onSnooze, onDismiss, onRestore, onTotalChange } =
+    useTaskPrefs("admin");
 
   const { data, isLoading } = useQuery<OverviewStats>({
     queryKey: ["admin-overview"],
@@ -90,6 +93,11 @@ export function AdminOverviewDashboard() {
         tasks={tasksData?.tasks ?? []}
         total={tasksData?.total ?? 0}
         isLoading={tasksLoading}
+        snoozes={snoozes}
+        onSnooze={onSnooze}
+        onDismiss={onDismiss}
+        onRestore={onRestore}
+        onTotalChange={onTotalChange}
       />
 
       <div>

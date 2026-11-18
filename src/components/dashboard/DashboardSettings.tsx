@@ -13,6 +13,8 @@ import {
   updateEmailPrefs,
   getMyNotifications,
 } from "@/lib/notifications.functions";
+import { getTaskPrefs, restoreTask } from "@/lib/task-prefs.functions";
+import { TaskAchievements } from "@/components/dashboard/TaskAchievements";
 
 /**
  * Account settings — edit display name, phone and avatar. role is read-only.
@@ -22,6 +24,8 @@ export function DashboardSettings() {
   const updateProfile = useServerFn(updateMyProfile);
   const savePrefsFn = useServerFn(updateEmailPrefs);
   const fetchNotifs = useServerFn(getMyNotifications);
+  const fetchTaskPrefs = useServerFn(getTaskPrefs);
+  const restoreTaskFn = useServerFn(restoreTask);
   const queryClient = useQueryClient();
 
   const { data: profile } = useQuery({
@@ -32,6 +36,12 @@ export function DashboardSettings() {
     queryKey: ["my-notifications"],
     queryFn: () => fetchNotifs(),
   });
+  const { data: taskPrefs } = useQuery({
+    queryKey: ["profile-task-prefs"],
+    queryFn: () => fetchTaskPrefs(),
+  });
+
+  const dismissedTasks = (taskPrefs?.snoozes ?? []).filter((s) => s.dismissed);
 
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
@@ -150,6 +160,56 @@ export function DashboardSettings() {
                       }
                     }}
                   />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Task achievements */}
+      <div className="mt-6">
+        <TaskAchievements />
+      </div>
+
+      {/* Restore dismissed tasks */}
+      {dismissedTasks.length > 0 && (
+        <Card className="mt-6">
+          <CardContent className="p-6 space-y-3">
+            <div>
+              <h3 className="font-semibold text-sm">Dismissed tasks</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                Restore tasks you dismissed so they reappear on your dashboard.
+              </p>
+            </div>
+            <div className="space-y-2">
+              {dismissedTasks.map((t) => (
+                <div
+                  key={t.taskId}
+                  className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2.5"
+                >
+                  <span className="text-sm font-medium capitalize">
+                    {t.taskId
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c) => c.toUpperCase())}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      try {
+                        await restoreTaskFn({ data: { taskId: t.taskId } });
+                        queryClient.invalidateQueries({
+                          queryKey: ["profile-task-prefs"],
+                        });
+                        toast.success("Task restored");
+                      } catch {
+                        toast.error("Failed to restore task");
+                      }
+                    }}
+                  >
+                    Restore
+                  </Button>
                 </div>
               ))}
             </div>

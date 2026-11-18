@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getBusinessTasks } from "@/lib/tasks.functions";
 import { DashboardTasksCard } from "@/components/dashboard/DashboardTasksCard";
+import { useTaskPrefs } from "@/hooks/use-task-prefs";
 import {
   Plus,
   Store,
@@ -25,6 +26,8 @@ export function DashboardHome() {
   const fetchFeatures = useServerFn(getPlanFeatures);
   const fetchTasks = useServerFn(getBusinessTasks);
   const { user } = useAuthSession();
+  const { snoozes, onSnooze, onDismiss, onRestore, onTotalChange } =
+    useTaskPrefs("business");
 
   const { data: businesses, isLoading } = useQuery({
     queryKey: ["my-businesses"],
@@ -116,6 +119,11 @@ export function DashboardHome() {
           tasks={tasksData?.tasks ?? []}
           total={tasksData?.total ?? 0}
           isLoading={tasksLoading}
+          snoozes={snoozes}
+          onSnooze={onSnooze}
+          onDismiss={onDismiss}
+          onRestore={onRestore}
+          onTotalChange={onTotalChange}
         />
         {planBanner}
         <Card>
@@ -144,6 +152,11 @@ export function DashboardHome() {
         tasks={tasksData?.tasks ?? []}
         total={tasksData?.total ?? 0}
         isLoading={tasksLoading}
+        snoozes={snoozes}
+        onSnooze={onSnooze}
+        onDismiss={onDismiss}
+        onRestore={onRestore}
+        onTotalChange={onTotalChange}
       />
       {planBanner}
 
