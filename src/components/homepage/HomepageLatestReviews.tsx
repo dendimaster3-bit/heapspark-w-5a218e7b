@@ -21,10 +21,15 @@ export function HomepageLatestReviews({
               Latest reviews from Mauritians
             </h2>
             <p className="text-xs md:text-sm text-muted-foreground mt-0.5">
-              Every review comes from a signed-in customer. Owners can reply, never delete.
+              Every review comes from a signed-in customer. Owners can reply,
+              never delete.
             </p>
           </div>
-          <Button size="sm" asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9">
+          <Button
+            size="sm"
+            asChild
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9"
+          >
             <Link to="/write-a-review">Write a review</Link>
           </Button>
         </div>

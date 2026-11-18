@@ -127,7 +127,8 @@ export function HomepageHero() {
             <span className="text-primary">trust</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl">
-            Real reviews from real customers. Search 17 categories across all 9 districts, and call or WhatsApp in one tap.
+            Real reviews from real customers. Search 17 categories across all 9
+            districts, and call or WhatsApp in one tap.
           </p>
         </div>
 
@@ -207,13 +208,20 @@ export function HomepageHero() {
               ))}
             </SelectContent>
           </Select>
-          <Button type="submit" size="lg" className="h-12 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+          <Button
+            type="submit"
+            size="lg"
+            className="h-12 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+          >
             Search
           </Button>
         </form>
 
         {/* Mobile search bar matching screenshot */}
-        <form onSubmit={handleSearch} className="md:hidden max-w-md mx-auto space-y-3">
+        <form
+          onSubmit={handleSearch}
+          className="md:hidden max-w-md mx-auto space-y-3"
+        >
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input

@@ -39,7 +39,11 @@ export function HomepageBusinessTabs({
   const topRatedList = useMemo(() => {
     return [...allBusinesses]
       .filter((b) => (b.rating ?? 0) > 0 || (b.reviewCount ?? 0) > 0)
-      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0))
+      .sort(
+        (a, b) =>
+          (b.rating ?? 0) - (a.rating ?? 0) ||
+          (b.reviewCount ?? 0) - (a.reviewCount ?? 0),
+      )
       .slice(0, 4);
   }, [allBusinesses]);
 
@@ -67,7 +71,9 @@ export function HomepageBusinessTabs({
     const fallbacks = [...newestList, ...featuredList].filter(
       (b, idx, arr) => arr.findIndex((x) => x.slug === b.slug) === idx,
     );
-    return (current && current.length > 0 ? [...current, ...fallbacks] : fallbacks)
+    return (
+      current && current.length > 0 ? [...current, ...fallbacks] : fallbacks
+    )
       .filter((b, idx, arr) => arr.findIndex((x) => x.slug === b.slug) === idx)
       .slice(0, 4);
   }, [tab, lists, newestList, featuredList]);
@@ -134,13 +140,14 @@ export function HomepageBusinessTabs({
         {displayList.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {displayList.map((b) => {
-              const initials = b.name
-                .split(" ")
-                .filter(Boolean)
-                .slice(0, 2)
-                .map((w) => w[0])
-                .join("")
-                .toUpperCase() || "HS";
+              const initials =
+                b.name
+                  .split(" ")
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0])
+                  .join("")
+                  .toUpperCase() || "HS";
 
               const telUrl = buildTelUrl(b.phone);
               const waUrl = buildWhatsAppUrl(b.whatsapp || b.phone);
@@ -167,7 +174,8 @@ export function HomepageBusinessTabs({
                           {b.name}
                         </Link>
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
-                          {b.locality ? `${b.locality}, ` : ""}{b.district}
+                          {b.locality ? `${b.locality}, ` : ""}
+                          {b.district}
                         </p>
                       </div>
                     </div>

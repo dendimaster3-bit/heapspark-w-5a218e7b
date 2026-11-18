@@ -38,6 +38,7 @@ export interface HomepageReview {
   business_id: string;
   business_name: string;
   business_slug: string;
+  verified: boolean;
 }
 
 export interface HomepageJob {
@@ -159,6 +160,7 @@ export async function fetchHomepageReviews(
     business_id: r.business_id,
     business_name: bizMap.get(r.business_id)?.name ?? "Business",
     business_slug: bizMap.get(r.business_id)?.slug ?? "",
+    verified: r.source === "stand",
   }));
 }
 
