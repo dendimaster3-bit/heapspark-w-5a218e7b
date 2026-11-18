@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyBusinesses } from "@/lib/directory.functions";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import { toast } from "sonner";
 import { DISTRICTS, localityName } from "@/data/directory";
 import { useCategories } from "@/hooks/use-directory-data";
 import { Link } from "@/lib/router-compat";
-import { Store, Plus, Tag, Copy } from "lucide-react";
+import { Store, Plus, Tag, Copy, ImagePlus, X } from "lucide-react";
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/business-profile",
@@ -31,6 +32,7 @@ export const Route = createFileRoute(
 function BusinessProfileEditor() {
   const queryClient = useQueryClient();
   const fetchMine = useServerFn(getMyBusinesses);
+  const { user } = useAuthSession();
 
   const { data: categoriesData } = useCategories();
   const CATEGORIES = categoriesData ?? [];
@@ -54,7 +56,10 @@ function BusinessProfileEditor() {
   const [district, setDistrict] = useState("");
   const [locality, setLocality] = useState("");
   const [category, setCategory] = useState("");
+  const [logo, setLogo] = useState<string | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
   const [saving, setBusy] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (business) {
@@ -70,8 +75,33 @@ function BusinessProfileEditor() {
       setDistrict(business.district_slug || "");
       setLocality(business.locality_slug || "");
       setCategory(business.category_slug || "");
+      setLogo(business.logo || null);
     }
   }, [business]);
+
+  const handleLogoUpload = async (file: File) => {
+    if (!business || !user) return;
+    setLogoUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "png";
+      const path = `${user.id}/logo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { data: uploadRes, error: uploadErr } = await supabase.storage
+        .from("business-photos")
+        .upload(path, file);
+      if (uploadErr) throw uploadErr;
+      const { data: pub } = supabase.storage
+        .from("business-photos")
+        .getPublicUrl(uploadRes.path);
+      if (pub?.publicUrl) {
+        setLogo(pub.publicUrl);
+        toast.success("Logo uploaded. Save changes to apply.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Logo upload failed.");
+    } finally {
+      setLogoUploading(false);
+    }
+  };
 
   const activeDistrict = DISTRICTS.find((d) => d.slug === district);
 
@@ -122,6 +152,7 @@ function BusinessProfileEditor() {
           district_slug: district,
           locality_slug: locality,
           category_slug: category,
+          logo: logo || null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", business.id);
@@ -171,6 +202,63 @@ function BusinessProfileEditor() {
                 onChange={(e) => setName(e.target.value)}
                 required
               />
+            </div>
+
+            {/* Business logo upload */}
+            <div className="space-y-2">
+              <Label>Business Logo</Label>
+              <div className="flex items-center gap-4">
+                {logo ? (
+                  <div className="relative w-20 h-20 rounded-xl overflow-hidden border bg-muted shrink-0">
+                    <img
+                      src={logo}
+                      alt="Business logo"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setLogo(null)}
+                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black"
+                      aria-label="Remove logo"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-xl border-2 border-dashed border-muted-foreground/30 flex items-center justify-center bg-muted/40 shrink-0">
+                    <ImagePlus className="w-7 h-7 text-muted-foreground/50" />
+                  </div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleLogoUpload(file);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={logoUploading}
+                    onClick={() => logoInputRef.current?.click()}
+                  >
+                    {logoUploading
+                      ? "Uploading…"
+                      : logo
+                        ? "Change logo"
+                        : "Upload logo"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Square image, shown on your profile and in directory cards.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
