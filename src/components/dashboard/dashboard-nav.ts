@@ -20,6 +20,7 @@ import {
   Layers,
   Map,
   Gift,
+  Handshake,
   type LucideIcon,
 } from "lucide-react";
 
@@ -74,6 +75,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "For sale", to: "/dashboard/admin-for-sale", icon: ShoppingBag },
   { label: "Launchpad", to: "/dashboard/admin-launchpad", icon: Rocket },
   { label: "Referrals", to: "/dashboard/admin-referrals", icon: Gift },
+  { label: "Partners", to: "/dashboard/admin-partners", icon: Handshake },
   { label: "Ad spots", to: "/dashboard/admin-ad-spots", icon: Megaphone },
   { label: "Payments", to: "/dashboard/payments", icon: CreditCard },
   {

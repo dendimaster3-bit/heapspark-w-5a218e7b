@@ -50,6 +50,7 @@ import { Route as AuthenticatedDashboardAdminAdSpotsRouteImport } from './routes
 import { Route as AuthenticatedDashboardAdminForSaleRouteImport } from './routes/_authenticated/dashboard/admin-for-sale'
 import { Route as AuthenticatedDashboardAdminJobsRouteImport } from './routes/_authenticated/dashboard/admin-jobs'
 import { Route as AuthenticatedDashboardAdminLaunchpadRouteImport } from './routes/_authenticated/dashboard/admin-launchpad'
+import { Route as AuthenticatedDashboardAdminPartnersRouteImport } from './routes/_authenticated/dashboard/admin-partners'
 import { Route as AuthenticatedDashboardAdminReferralsRouteImport } from './routes/_authenticated/dashboard/admin-referrals'
 import { Route as AuthenticatedDashboardAuditLogRouteImport } from './routes/_authenticated/dashboard/audit-log'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard/billing'
@@ -298,6 +299,12 @@ const AuthenticatedDashboardAdminLaunchpadRoute =
     path: '/admin-launchpad',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardAdminPartnersRoute =
+  AuthenticatedDashboardAdminPartnersRouteImport.update({
+    id: '/admin-partners',
+    path: '/admin-partners',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardAdminReferralsRoute =
   AuthenticatedDashboardAdminReferralsRouteImport.update({
     id: '/admin-referrals',
@@ -543,6 +550,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
   '/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
   '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
@@ -618,6 +626,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
   '/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
   '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
@@ -697,6 +706,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
   '/_authenticated/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/_authenticated/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
+  '/_authenticated/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
   '/_authenticated/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
   '/_authenticated/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
@@ -776,6 +786,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin-for-sale'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
+    | '/dashboard/admin-partners'
     | '/dashboard/admin-referrals'
     | '/dashboard/audit-log'
     | '/dashboard/billing'
@@ -851,6 +862,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin-for-sale'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
+    | '/dashboard/admin-partners'
     | '/dashboard/admin-referrals'
     | '/dashboard/audit-log'
     | '/dashboard/billing'
@@ -929,6 +941,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin-for-sale'
     | '/_authenticated/dashboard/admin-jobs'
     | '/_authenticated/dashboard/admin-launchpad'
+    | '/_authenticated/dashboard/admin-partners'
     | '/_authenticated/dashboard/admin-referrals'
     | '/_authenticated/dashboard/audit-log'
     | '/_authenticated/dashboard/billing'
@@ -1296,6 +1309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAdminLaunchpadRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/admin-partners': {
+      id: '/_authenticated/dashboard/admin-partners'
+      path: '/admin-partners'
+      fullPath: '/dashboard/admin-partners'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminPartnersRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/admin-referrals': {
       id: '/_authenticated/dashboard/admin-referrals'
       path: '/admin-referrals'
@@ -1550,6 +1570,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardAdminForSaleRoute: typeof AuthenticatedDashboardAdminForSaleRoute
   AuthenticatedDashboardAdminJobsRoute: typeof AuthenticatedDashboardAdminJobsRoute
   AuthenticatedDashboardAdminLaunchpadRoute: typeof AuthenticatedDashboardAdminLaunchpadRoute
+  AuthenticatedDashboardAdminPartnersRoute: typeof AuthenticatedDashboardAdminPartnersRoute
   AuthenticatedDashboardAdminReferralsRoute: typeof AuthenticatedDashboardAdminReferralsRoute
   AuthenticatedDashboardAuditLogRoute: typeof AuthenticatedDashboardAuditLogRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
@@ -1589,6 +1610,8 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardAdminJobsRoute: AuthenticatedDashboardAdminJobsRoute,
     AuthenticatedDashboardAdminLaunchpadRoute:
       AuthenticatedDashboardAdminLaunchpadRoute,
+    AuthenticatedDashboardAdminPartnersRoute:
+      AuthenticatedDashboardAdminPartnersRoute,
     AuthenticatedDashboardAdminReferralsRoute:
       AuthenticatedDashboardAdminReferralsRoute,
     AuthenticatedDashboardAuditLogRoute: AuthenticatedDashboardAuditLogRoute,
