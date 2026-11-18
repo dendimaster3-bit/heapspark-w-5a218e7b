@@ -181,6 +181,98 @@ export type Database = {
         }
         Relationships: []
       }
+      barter_deals: {
+        Row: {
+          agreed_value_rs: number | null
+          applicant_name: string
+          business_name: string
+          created_at: string | null
+          email: string
+          estimated_value_rs: number
+          frequency: string
+          id: string
+          notes: string | null
+          offer_desc: string
+          phone: string
+          requested_perks: string
+          status: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          agreed_value_rs?: number | null
+          applicant_name: string
+          business_name: string
+          created_at?: string | null
+          email: string
+          estimated_value_rs?: number
+          frequency?: string
+          id?: string
+          notes?: string | null
+          offer_desc: string
+          phone: string
+          requested_perks: string
+          status?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          agreed_value_rs?: number | null
+          applicant_name?: string
+          business_name?: string
+          created_at?: string | null
+          email?: string
+          estimated_value_rs?: number
+          frequency?: string
+          id?: string
+          notes?: string | null
+          offer_desc?: string
+          phone?: string
+          requested_perks?: string
+          status?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      barter_deliveries: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string | null
+          credit_rs: number
+          deal_id: string
+          id: string
+          notes: string | null
+          period_label: string
+        }
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string | null
+          credit_rs: number
+          deal_id: string
+          id?: string
+          notes?: string | null
+          period_label: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string | null
+          credit_rs?: number
+          deal_id?: string
+          id?: string
+          notes?: string | null
+          period_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barter_deliveries_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "barter_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_claims: {
         Row: {
           business_id: string
@@ -1073,6 +1165,141 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      partner_deliverables: {
+        Row: {
+          ad_spend_rs: number | null
+          business_id: string | null
+          community_members: number | null
+          community_status: string | null
+          created_at: string | null
+          id: string
+          month_year: string
+          notes: string | null
+          payment_status: string | null
+          posts_count: number | null
+          report_sent: boolean | null
+          slot_id: string
+          updated_at: string | null
+          website_status: string | null
+        }
+        Insert: {
+          ad_spend_rs?: number | null
+          business_id?: string | null
+          community_members?: number | null
+          community_status?: string | null
+          created_at?: string | null
+          id?: string
+          month_year: string
+          notes?: string | null
+          payment_status?: string | null
+          posts_count?: number | null
+          report_sent?: boolean | null
+          slot_id: string
+          updated_at?: string | null
+          website_status?: string | null
+        }
+        Update: {
+          ad_spend_rs?: number | null
+          business_id?: string | null
+          community_members?: number | null
+          community_status?: string | null
+          created_at?: string | null
+          id?: string
+          month_year?: string
+          notes?: string | null
+          payment_status?: string | null
+          posts_count?: number | null
+          report_sent?: boolean | null
+          slot_id?: string
+          updated_at?: string | null
+          website_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_deliverables_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_deliverables_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "partner_slots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_slots: {
+        Row: {
+          business_id: string | null
+          category_slug: string
+          created_at: string | null
+          id: string
+          partner_email: string | null
+          partner_name: string | null
+          partner_phone: string | null
+          renews_at: string | null
+          since: string | null
+          status: string
+          subcategory_id: string | null
+          subcategory_name: string
+          subcategory_slug: string
+          updated_at: string | null
+          waitlist_count: number | null
+        }
+        Insert: {
+          business_id?: string | null
+          category_slug: string
+          created_at?: string | null
+          id?: string
+          partner_email?: string | null
+          partner_name?: string | null
+          partner_phone?: string | null
+          renews_at?: string | null
+          since?: string | null
+          status?: string
+          subcategory_id?: string | null
+          subcategory_name: string
+          subcategory_slug: string
+          updated_at?: string | null
+          waitlist_count?: number | null
+        }
+        Update: {
+          business_id?: string | null
+          category_slug?: string
+          created_at?: string | null
+          id?: string
+          partner_email?: string | null
+          partner_name?: string | null
+          partner_phone?: string | null
+          renews_at?: string | null
+          since?: string | null
+          status?: string
+          subcategory_id?: string | null
+          subcategory_name?: string
+          subcategory_slug?: string
+          updated_at?: string | null
+          waitlist_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_slots_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_slots_subcategory_id_fkey"
+            columns: ["subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "subcategories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -1971,6 +2198,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subcategories: {
+        Row: {
+          category_slug: string
+          created_at: string | null
+          id: string
+          is_hidden: boolean | null
+          name: string
+          slug: string
+          sort_order: number | null
+        }
+        Insert: {
+          category_slug: string
+          created_at?: string | null
+          id?: string
+          is_hidden?: boolean | null
+          name: string
+          slug: string
+          sort_order?: number | null
+        }
+        Update: {
+          category_slug?: string
+          created_at?: string | null
+          id?: string
+          is_hidden?: boolean | null
+          name?: string
+          slug?: string
+          sort_order?: number | null
+        }
+        Relationships: []
       }
       upvotes: {
         Row: {
