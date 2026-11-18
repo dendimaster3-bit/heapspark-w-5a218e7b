@@ -19,13 +19,11 @@ export function MauritiusFlag({ className }: { className?: string }) {
 
 export const POPULAR_SEARCHES = [
   "Restaurants",
-  "Salon",
-  "Plumber",
-  "Dentist",
-  "Hotel",
-  "Real estate",
-  "Mechanic",
-  "Gym",
+  "Beauty salons",
+  "Spas & massage",
+  "Mechanics",
+  "Plumbers",
+  "Gyms",
 ];
 
 export const HOMEPAGE_FAQS = [

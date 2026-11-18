@@ -115,27 +115,26 @@ export function HomepageHero() {
   };
 
   return (
-    <section className="relative py-16 lg:py-24 overflow-hidden bg-gradient-to-b from-primary/15 via-background to-background">
+    <section className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-b from-primary/15 via-background to-background">
       <div className="container px-4 md:px-6 relative z-10">
-        <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold mb-6">
+        <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-6 md:mb-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold mb-4 md:mb-6">
             <MauritiusFlag className="w-4 h-2.5 rounded-sm" />
-            <span>
-              Mauritius' local business directory &amp; growth platform
-            </span>
+            <span>Mauritius' local directory &amp; growth platform</span>
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-3 md:mb-4">
             Find local businesses Mauritians{" "}
             <span className="text-primary">trust</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground">
-            Search businesses, services and professionals across the island.
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl">
+            Real reviews from real customers. Search 17 categories across all 9 districts, and call or WhatsApp in one tap.
           </p>
         </div>
 
+        {/* Desktop search bar */}
         <form
           onSubmit={handleSearch}
-          className="max-w-4xl mx-auto bg-card border rounded-2xl p-3 md:p-4 shadow-lg grid gap-3 md:grid-cols-[1fr_auto_auto]"
+          className="hidden md:grid max-w-4xl mx-auto bg-card border rounded-2xl p-2.5 lg:p-3 shadow-lg gap-2 grid-cols-[1fr_auto_auto]"
         >
           <div className="relative" ref={wrapRef}>
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -148,7 +147,7 @@ export function HomepageHero() {
               }}
               onFocus={() => query && setShowSuggest(true)}
               onKeyDown={onInputKeyDown}
-              placeholder="Restaurant, plumber, salon, dentist…"
+              placeholder="Salon, plumber, dholl puri, mechanic…"
               className="pl-9 h-12"
               autoComplete="off"
               aria-autocomplete="list"
@@ -196,11 +195,11 @@ export function HomepageHero() {
             )}
           </div>
           <Select value={district} onValueChange={setDistrict}>
-            <SelectTrigger className="h-12 w-full md:w-[180px]">
-              <SelectValue placeholder="District" />
+            <SelectTrigger className="h-12 w-[180px]">
+              <SelectValue placeholder="All of Mauritius" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All districts</SelectItem>
+              <SelectItem value="all">All of Mauritius</SelectItem>
               {DISTRICTS.map((d) => (
                 <SelectItem key={d.slug} value={d.slug}>
                   {d.name}
@@ -208,24 +207,45 @@ export function HomepageHero() {
               ))}
             </SelectContent>
           </Select>
-          <div className="flex gap-2">
+          <Button type="submit" size="lg" className="h-12 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+            Search
+          </Button>
+        </form>
+
+        {/* Mobile search bar matching screenshot */}
+        <form onSubmit={handleSearch} className="md:hidden max-w-md mx-auto space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Salon, plumber, dholl puri…"
+              className="pl-10 h-12 bg-card border-border rounded-xl text-sm"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
             <Button
               type="button"
               variant="outline"
               size="lg"
-              className="h-12"
+              className="h-12 rounded-xl text-sm font-medium border-border"
               onClick={handleNearMe}
             >
-              <LocateFixed className="w-4 h-4 mr-1" /> Near me
+              <LocateFixed className="w-4 h-4 mr-1.5 text-primary" /> Near me
             </Button>
-            <Button type="submit" size="lg" className="h-12 md:px-8">
-              <Search className="w-4 h-4 mr-1" /> Search
+            <Button
+              type="submit"
+              size="lg"
+              className="h-12 rounded-xl text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              Search
             </Button>
           </div>
         </form>
 
-        <div className="flex flex-wrap items-center justify-center gap-2 mt-5">
-          <span className="text-xs text-muted-foreground font-medium">
+        {/* Popular chips */}
+        <div className="flex items-center justify-start md:justify-center gap-2 mt-5 overflow-x-auto no-scrollbar pb-1">
+          <span className="text-xs text-muted-foreground font-medium shrink-0">
             Popular:
           </span>
           {POPULAR_SEARCHES.map((term) => (
@@ -234,14 +254,15 @@ export function HomepageHero() {
               onClick={() =>
                 navigate(`/directory?q=${encodeURIComponent(term)}`)
               }
-              className="text-xs rounded-full border border-border bg-card px-3 py-1 hover:border-primary/50 hover:text-primary transition-colors"
+              className="text-xs rounded-full border border-border bg-card px-3.5 py-1.5 hover:border-primary/50 hover:text-primary transition-colors whitespace-nowrap shrink-0"
             >
               {term}
             </button>
           ))}
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-3 mt-8 max-w-3xl mx-auto">
+        {/* Trust points */}
+        <div className="hidden sm:grid sm:grid-cols-3 gap-3 mt-8 max-w-3xl mx-auto">
           {[
             {
               icon: ShieldCheck,
@@ -252,7 +273,7 @@ export function HomepageHero() {
           ].map((t) => (
             <div
               key={t.text}
-              className="flex items-center gap-2 text-sm text-muted-foreground justify-center sm:justify-start"
+              className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground justify-center sm:justify-start"
             >
               <t.icon className="w-4 h-4 text-primary shrink-0" />
               <span>{t.text}</span>
