@@ -59,6 +59,7 @@ export async function createLaunch(
   // launch entitlement so we know whether to charge.
   let launchesLimit: number | null = 0; // null = unlimited
   let linkedBusinessId: string | null = null;
+  let hasLaunchCredit = false;
   if (input.business_id) {
     const { data: bus } = await db
       .from("businesses")
@@ -77,10 +78,37 @@ export async function createLaunch(
       );
     }
     launchesLimit = await limit(input.business_id, "launches");
+
+    // Check if the business has an unused launch credit (Blaze grants 1/mo).
+    const { data: creditRows } = await db
+      .from("credits")
+      .select("id, kind, amount")
+      .eq("business_id", input.business_id)
+      .eq("kind", "launch");
+    let launchCredits = 0;
+    let launchCreditId: string | null = null;
+    if (creditRows) {
+      for (const r of creditRows as { id: string; amount: number }[]) {
+        launchCredits += r.amount;
+        if (r.amount > 0 && !launchCreditId) launchCreditId = r.id;
+      }
+    }
+    if (launchCredits > 0) {
+      hasLaunchCredit = true;
+      // Consume one launch credit: decrement the first positive credit row.
+      if (launchCreditId) {
+        await db
+          .from("credits")
+          .update({ amount: 0, reason: "launch_credit_used" })
+          .eq("id", launchCreditId);
+      }
+    }
   }
 
-  // null limit = unlimited launches included → no fee. Otherwise charge.
-  const waiveFee = launchesLimit === null;
+  // null limit = unlimited launches included → no fee.
+  // Otherwise, if the business has a launch credit (Blaze), waive the fee and
+  // consume the credit. If no credit and a numeric limit, charge the fee.
+  const waiveFee = launchesLimit === null || hasLaunchCredit;
   const status = waiveFee ? "pending_review" : "pending_payment";
 
   const { data, error } = await db

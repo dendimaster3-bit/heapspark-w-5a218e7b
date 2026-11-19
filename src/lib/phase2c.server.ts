@@ -273,8 +273,8 @@ export async function processPaidMembershipPerks(
   const normalizedPlan = plan.toLowerCase();
 
   // Blaze & Partner perks: auto-create Featured Business ad booking + grant
-  // 1 launch + 1 audit credit per membership year. Partner includes all Blaze
-  // features (plan override "partner") per Phase 12 §8.
+  // launch & audit credits (1 per month → 1 for monthly, 12 for yearly).
+  // Partner includes all Blaze features (plan override "partner") per Phase 12 §8.
   if (
     normalizedPlan === "blaze" ||
     normalizedPlan === "premium" ||
@@ -297,18 +297,19 @@ export async function processPaidMembershipPerks(
       creative: { badge: "Blaze Included" },
     });
 
-    // Grant 1 launch credit & 1 audit credit (per membership year)
+    // Grant launch & audit credits: 1 per month (12 for yearly, 1 for monthly)
+    const creditsToGrant = billingCycle === "yearly" ? 12 : 1;
     await db.from("credits").insert([
       {
         business_id: businessId,
         kind: "launch",
-        amount: 1,
+        amount: creditsToGrant,
         reason: "blaze_included",
       },
       {
         business_id: businessId,
         kind: "audit",
-        amount: 1,
+        amount: creditsToGrant,
         reason: "blaze_included",
       },
     ]);

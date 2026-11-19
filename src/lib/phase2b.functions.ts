@@ -209,6 +209,7 @@ export const createServiceOrder = createServerFn({ method: "POST" })
 
     // price: website -> service_plans (monthly + setup first month); audit -> ad_products
     let amountRs = 0;
+    let usedAuditCredit = false;
     if (data.kind === "website") {
       const { data: plan, error: plErr } = await supabase
         .from("service_plans")
@@ -220,15 +221,45 @@ export const createServiceOrder = createServerFn({ method: "POST" })
       }
       amountRs = Number(plan.monthly_rs) + Number(plan.setup_rs);
     } else {
-      const { data: prod, error: prErr } = await supabase
-        .from("ad_products")
-        .select("price_rs")
-        .eq("slug", "audit_business")
-        .maybeSingle();
-      if (prErr || !prod) {
-        throw new Error("Audit product not found.");
+      // Audit: check if the linked business has an unused audit credit
+      // (Blaze grants 1 per month). If so, consume it and waive the fee.
+      if (data.business_id) {
+        const { supabaseAdmin } =
+          await import("@/integrations/supabase/client.server");
+        const db = supabaseAdmin as unknown as typeof supabase;
+        const { data: creditRows } = await db
+          .from("credits")
+          .select("id, amount")
+          .eq("business_id", data.business_id)
+          .eq("kind", "audit");
+        let auditCredits = 0;
+        let auditCreditId: string | null = null;
+        if (creditRows) {
+          for (const r of creditRows as { id: string; amount: number }[]) {
+            auditCredits += r.amount;
+            if (r.amount > 0 && !auditCreditId) auditCreditId = r.id;
+          }
+        }
+        if (auditCredits > 0 && auditCreditId) {
+          usedAuditCredit = true;
+          await db
+            .from("credits")
+            .update({ amount: 0, reason: "audit_credit_used" })
+            .eq("id", auditCreditId);
+        }
       }
-      amountRs = Number(prod.price_rs);
+
+      if (!usedAuditCredit) {
+        const { data: prod, error: prErr } = await supabase
+          .from("ad_products")
+          .select("price_rs")
+          .eq("slug", "audit_business")
+          .maybeSingle();
+        if (prErr || !prod) {
+          throw new Error("Audit product not found.");
+        }
+        amountRs = Number(prod.price_rs);
+      }
     }
 
     const { data: order, error: oErr } = await supabase
@@ -248,6 +279,20 @@ export const createServiceOrder = createServerFn({ method: "POST" })
       .single();
     if (oErr || !order) {
       throw new Error(`Failed to create order: ${oErr?.message}`);
+    }
+
+    // When an audit credit is used, mark the order as paid (no checkout needed).
+    if (usedAuditCredit) {
+      await supabase
+        .from("service_orders")
+        .update({ status: "paid", payment_id: null })
+        .eq("id", order.id);
+      return {
+        orderId: order.id,
+        paymentId: null,
+        callbackToken: null,
+        amountRs: 0,
+      } satisfies CreateServiceOrderResult;
     }
 
     const { data: payment, error: payErr } = await supabase

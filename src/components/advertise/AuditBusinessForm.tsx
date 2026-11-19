@@ -135,7 +135,13 @@ export function AuditBusinessForm() {
           window.location.href = "/checkout";
         }, 800);
       } else {
-        toast.success("Audit requested — we'll be in touch.");
+        // Audit credit used (Blaze) — no payment needed.
+        try {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        } catch {}
+        toast.success(
+          "Audit requested — your Blaze audit credit was applied. We'll be in touch.",
+        );
       }
 
       setForm({
