@@ -424,10 +424,12 @@ export type Database = {
           description: string | null
           district_slug: string
           email: string | null
+          extra_hardware_count: number
           founding_partner_category: string | null
           gallery: string[] | null
           google_maps_url: string | null
           google_review_link: string | null
+          hardware_choice: string | null
           hours: Json | null
           id: string
           is_claimed: boolean
@@ -463,10 +465,12 @@ export type Database = {
           description?: string | null
           district_slug: string
           email?: string | null
+          extra_hardware_count?: number
           founding_partner_category?: string | null
           gallery?: string[] | null
           google_maps_url?: string | null
           google_review_link?: string | null
+          hardware_choice?: string | null
           hours?: Json | null
           id?: string
           is_claimed?: boolean
@@ -502,10 +506,12 @@ export type Database = {
           description?: string | null
           district_slug?: string
           email?: string | null
+          extra_hardware_count?: number
           founding_partner_category?: string | null
           gallery?: string[] | null
           google_maps_url?: string | null
           google_review_link?: string | null
+          hardware_choice?: string | null
           hours?: Json | null
           id?: string
           is_claimed?: boolean

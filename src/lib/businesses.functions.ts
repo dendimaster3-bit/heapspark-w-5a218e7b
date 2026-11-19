@@ -47,6 +47,8 @@ const createBusinessSchema = z.object({
   plan: z.enum(["free", "spark", "blaze"]),
   billing_cycle: z.enum(["monthly", "yearly"]).optional(),
   referral_code: z.string().max(20).optional(),
+  hardware_choice: z.enum(["plate-orange", "plate-black", "stand"]).optional(),
+  extra_hardware_count: z.number().int().min(0).max(50).optional(),
 });
 
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
@@ -59,6 +61,9 @@ export type CreateBusinessResult = {
   amountRs: number;
   requiresPayment: boolean;
 };
+
+/** Price per extra review stand/plate ordered beyond the one included. */
+const EXTRA_HARDWARE_UNIT_RS = 250;
 
 /** Map a plan+cycle to the settings price column. */
 function planPriceKey(
@@ -119,10 +124,16 @@ export const createBusiness = createServerFn({ method: "POST" })
     }
 
     const priceKey = planPriceKey(data.plan, data.billing_cycle);
-    const amountRs = priceKey
+    const baseAmount = priceKey
       ? Number((settings as Record<string, unknown>)[priceKey] as string)
       : 0;
-    const requiresPayment = data.plan !== "free" && amountRs > 0;
+    // Extra review stands/plates cost Rs 250 each, added to the membership
+    // payment so everything is charged together in one checkout.
+    const extras = Math.max(0, data.extra_hardware_count ?? 0);
+    const extrasCost = extras * EXTRA_HARDWARE_UNIT_RS;
+    const amountRs = baseAmount + extrasCost;
+    const requiresPayment =
+      (data.plan !== "free" && baseAmount > 0) || extrasCost > 0;
 
     // ── build a unique slug ──
     const base = slugify(data.name);
@@ -163,6 +174,8 @@ export const createBusiness = createServerFn({ method: "POST" })
         gallery: data.photos ?? null,
         status: "pending",
         is_claimed: true,
+        hardware_choice: data.hardware_choice ?? null,
+        extra_hardware_count: extras,
       })
       .select("id, slug")
       .single();
@@ -197,6 +210,9 @@ export const createBusiness = createServerFn({ method: "POST" })
             billing_cycle: data.billing_cycle,
             business_slug: business.slug,
             business_name: data.name,
+            hardware_choice: data.hardware_choice ?? null,
+            extra_hardware_count: extras,
+            extra_hardware_cost_rs: extrasCost,
           },
           amount_rs: amountRs,
           status: "pending",

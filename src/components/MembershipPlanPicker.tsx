@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Rocket, Check, Sparkles, Wallet } from "lucide-react";
+import { Rocket, Check, Sparkles, Wallet, Plus, Minus } from "lucide-react";
 import { useSettings } from "@/hooks/use-directory-data";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +11,9 @@ export type PlanKey = "free" | "spark" | "blaze";
 export type CycleKey = "monthly" | "yearly";
 export type HardwareOption = "plate-orange" | "plate-black" | "stand";
 
+/** Price per extra review stand/plate beyond the one included with the plan. */
+export const EXTRA_HARDWARE_UNIT_RS = 250;
+
 const TIER_ORDER: Record<PlanKey, number> = { free: 0, spark: 1, blaze: 2 };
 
 interface MembershipPlanPickerProps {
@@ -18,6 +21,8 @@ interface MembershipPlanPickerProps {
   onChange: (value: string) => void;
   hardwareChoice?: HardwareOption;
   onHardwareChange?: (choice: HardwareOption) => void;
+  extraHardwareCount?: number;
+  onExtraHardwareChange?: (count: number) => void;
 }
 
 /** Catalog price IDs (from Payments config) keyed by plan + cycle. */
@@ -66,14 +71,24 @@ export default function MembershipPlanPicker({
   onChange,
   hardwareChoice: externalHardware,
   onHardwareChange,
+  extraHardwareCount: externalExtra,
+  onExtraHardwareChange,
 }: MembershipPlanPickerProps) {
   const [internalHardware, setInternalHardware] =
     useState<HardwareOption>("plate-orange");
   const hardware = externalHardware ?? internalHardware;
+  const [internalExtra, setInternalExtra] = useState(0);
+  const extraCount = externalExtra ?? internalExtra;
 
   const setHardware = (choice: HardwareOption) => {
     setInternalHardware(choice);
     onHardwareChange?.(choice);
+  };
+
+  const setExtra = (n: number) => {
+    const clamped = Math.max(0, Math.min(50, n));
+    setInternalExtra(clamped);
+    onExtraHardwareChange?.(clamped);
   };
 
   const { data: settings } = useSettings();
@@ -298,8 +313,9 @@ export default function MembershipPlanPicker({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Included free with your membership. Tap with phone or scan the
-                QR code in store.
+                One included free with your membership. Need more for multiple
+                counters or branches? Add extras at Rs {EXTRA_HARDWARE_UNIT_RS}{" "}
+                each.
               </p>
             </div>
             <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
@@ -418,6 +434,47 @@ export default function MembershipPlanPicker({
                 </span>
               )}
             </label>
+          </div>
+
+          {/* Extra hardware stepper */}
+          <div className="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-border/60">
+            <div>
+              <span className="text-sm font-semibold">
+                Add extra {hardware === "stand" ? "stands" : "plates"}
+              </span>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Rs {EXTRA_HARDWARE_UNIT_RS} each · charged with your membership
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center rounded-lg border bg-muted">
+                <button
+                  type="button"
+                  onClick={() => setExtra(extraCount - 1)}
+                  disabled={extraCount <= 0}
+                  className="p-2 text-muted-foreground hover:text-foreground disabled:opacity-40"
+                  aria-label="Decrease extra hardware"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span className="w-8 text-center text-sm font-bold tabular-nums">
+                  {extraCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setExtra(extraCount + 1)}
+                  className="p-2 text-muted-foreground hover:text-foreground"
+                  aria-label="Increase extra hardware"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              {extraCount > 0 && (
+                <span className="text-sm font-semibold text-primary">
+                  +Rs {(extraCount * EXTRA_HARDWARE_UNIT_RS).toLocaleString()}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}

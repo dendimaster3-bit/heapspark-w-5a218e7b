@@ -76,6 +76,7 @@ export default function ForBusinesses() {
   const [hardwareChoice, setHardwareChoice] = useState<
     "plate-orange" | "plate-black" | "stand"
   >("plate-orange");
+  const [extraHardwareCount, setExtraHardwareCount] = useState(0);
   const [workPhotos, setWorkPhotos] = useState<File[]>([]);
   const [workPhotoPreviews, setWorkPhotoPreviews] = useState<string[]>([]);
   const [referralCode, setReferralCode] = useState("");
@@ -194,6 +195,8 @@ export default function ForBusinesses() {
           plan: mappedPlan,
           billing_cycle: cycle,
           referral_code: referralCode || undefined,
+          hardware_choice: hardwareChoice,
+          extra_hardware_count: extraHardwareCount,
         },
       });
 
@@ -215,6 +218,7 @@ export default function ForBusinesses() {
           "contact.business_locality": locality,
           "contact.membership_plan": plan,
           "contact.hardware_choice": hardwareChoice,
+          "contact.extra_hardware_count": extraHardwareCount,
           "contact.business_id": result.businessId,
           "contact.payment_id": result.paymentId,
         },
@@ -229,6 +233,7 @@ export default function ForBusinesses() {
           "contact.business_locality": "Locality",
           "contact.membership_plan": "Plan",
           "contact.hardware_choice": "Hardware Choice",
+          "contact.extra_hardware_count": "Extra Hardware Count",
         },
         url: window.location.href,
         title: document.title,
@@ -484,6 +489,8 @@ export default function ForBusinesses() {
                   onChange={setPlan}
                   hardwareChoice={hardwareChoice}
                   onHardwareChange={setHardwareChoice}
+                  extraHardwareCount={extraHardwareCount}
+                  onExtraHardwareChange={setExtraHardwareCount}
                 />
 
                 <div className="grid sm:grid-cols-2 gap-4">
