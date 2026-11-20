@@ -51,8 +51,27 @@ async function normalizeCatastrophicSsrResponse(
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      let req = request;
+      try {
+        const url = new URL(request.url);
+        const host = url.hostname.toLowerCase();
+        // Serve the creator area on creator.heapspark.com: the root rewrites
+        // internally to /creator so the landing page renders while the browser
+        // URL stays on the creator subdomain. Subpaths (/creator/signup etc.)
+        // already resolve correctly under the same host.
+        if (
+          (host === "creator.heapspark.com" || host.startsWith("creator.")) &&
+          url.pathname === "/"
+        ) {
+          const rewritten = new URL(request.url);
+          rewritten.pathname = "/creator";
+          req = new Request(rewritten, request);
+        }
+      } catch {
+        // ignore URL parse errors — fall through to the normal handler
+      }
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const response = await handler.fetch(req, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);
