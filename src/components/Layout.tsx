@@ -151,6 +151,9 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                         <ListItem to="/partner" title="Partner Network">
                           Become a Heapspark partner.
                         </ListItem>
+                        <ListItem to="/creator" title="Creator Program">
+                          Get paid to create for local businesses.
+                        </ListItem>
                         <ListItem
                           to="/referral-program"
                           title="Referral Program"
@@ -293,6 +296,13 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
                       Partner Network
+                    </Link>
+                    <Link
+                      to="/creator"
+                      onClick={() => setIsOpen(false)}
+                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
+                    >
+                      Creator Program
                     </Link>
                     <Link
                       to="/referral-program"
@@ -475,6 +485,14 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                   className="hover:text-white transition-colors"
                 >
                   Heapspark AI
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/creator"
+                  className="hover:text-white transition-colors"
+                >
+                  Creator Program
                 </Link>
               </li>
               <li>
