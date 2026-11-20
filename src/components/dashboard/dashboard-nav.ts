@@ -21,6 +21,7 @@ import {
   Map,
   Gift,
   Handshake,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,6 +35,7 @@ export type NavItem = {
 
 export const CUSTOMER_NAV: NavItem[] = [
   { label: "Home", to: "/dashboard", icon: Home },
+  { label: "Creator dashboard", to: "/dashboard/creator", icon: Sparkles },
   { label: "My reviews", to: "/dashboard/my-reviews", icon: Star },
   { label: "My feedback", to: "/dashboard/my-feedback", icon: MessageSquare },
   {
@@ -70,6 +72,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
   { label: "Users", to: "/dashboard/users", icon: Users },
   { label: "Businesses", to: "/dashboard/businesses", icon: Store },
+  { label: "Creators", to: "/dashboard/admin-creators", icon: Sparkles },
   { label: "Moderation", to: "/dashboard/moderation", icon: Shield },
   { label: "Jobs", to: "/dashboard/admin-jobs", icon: Briefcase },
   { label: "For sale", to: "/dashboard/admin-for-sale", icon: ShoppingBag },

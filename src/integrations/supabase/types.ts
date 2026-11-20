@@ -609,6 +609,357 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_challenges: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          month: string
+          prize_rs: number
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          month: string
+          prize_rs?: number
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          month?: string
+          prize_rs?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      creator_profiles: {
+        Row: {
+          accepted_terms: boolean
+          approved_count: number
+          avg_quality: number
+          created_at: string
+          date_of_birth: string
+          display_name: string
+          district_slug: string | null
+          follower_counts: Json
+          follower_proof: Json | null
+          id: string
+          is_banned: boolean
+          is_paused: boolean
+          is_verified: boolean
+          languages: string[]
+          level: string
+          niche: string
+          phone: string | null
+          portfolio_links: string[]
+          social_handles: Json
+          strikes: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accepted_terms?: boolean
+          approved_count?: number
+          avg_quality?: number
+          created_at?: string
+          date_of_birth: string
+          display_name: string
+          district_slug?: string | null
+          follower_counts?: Json
+          follower_proof?: Json | null
+          id?: string
+          is_banned?: boolean
+          is_paused?: boolean
+          is_verified?: boolean
+          languages?: string[]
+          level?: string
+          niche: string
+          phone?: string | null
+          portfolio_links?: string[]
+          social_handles?: Json
+          strikes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accepted_terms?: boolean
+          approved_count?: number
+          avg_quality?: number
+          created_at?: string
+          date_of_birth?: string
+          display_name?: string
+          district_slug?: string | null
+          follower_counts?: Json
+          follower_proof?: Json | null
+          id?: string
+          is_banned?: boolean
+          is_paused?: boolean
+          is_verified?: boolean
+          languages?: string[]
+          level?: string
+          niche?: string
+          phone?: string | null
+          portfolio_links?: string[]
+          social_handles?: Json
+          strikes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      creator_strikes: {
+        Row: {
+          created_at: string
+          creator_id: string
+          id: string
+          reason: string
+          task_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          id?: string
+          reason: string
+          task_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          id?: string
+          reason?: string
+          task_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_strikes_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_strikes_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "creator_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_submissions: {
+        Row: {
+          changes_round: number
+          claim_id: string
+          creator_id: string
+          disclosure_confirmed: boolean
+          file_hash: string | null
+          file_path: string | null
+          id: string
+          post_url: string | null
+          quality_score: number | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rights_confirmed: boolean
+          screenshot_path: string | null
+          status: string
+          submitted_at: string
+          task_id: string
+        }
+        Insert: {
+          changes_round?: number
+          claim_id: string
+          creator_id: string
+          disclosure_confirmed?: boolean
+          file_hash?: string | null
+          file_path?: string | null
+          id?: string
+          post_url?: string | null
+          quality_score?: number | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rights_confirmed?: boolean
+          screenshot_path?: string | null
+          status?: string
+          submitted_at?: string
+          task_id: string
+        }
+        Update: {
+          changes_round?: number
+          claim_id?: string
+          creator_id?: string
+          disclosure_confirmed?: boolean
+          file_hash?: string | null
+          file_path?: string | null
+          id?: string
+          post_url?: string | null
+          quality_score?: number | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rights_confirmed?: boolean
+          screenshot_path?: string | null
+          status?: string
+          submitted_at?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_submissions_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "creator_task_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_submissions_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_submissions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "creator_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_task_claims: {
+        Row: {
+          created_at: string
+          creator_id: string
+          deadline: string | null
+          id: string
+          kind: string
+          pitch: string | null
+          status: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          deadline?: string | null
+          id?: string
+          kind?: string
+          pitch?: string | null
+          status?: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          deadline?: string | null
+          id?: string
+          kind?: string
+          pitch?: string | null
+          status?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_task_claims_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_task_claims_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "creator_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_tasks: {
+        Row: {
+          bonus_rules: Json | null
+          brief: string
+          brief_approved: boolean
+          created_at: string
+          deadline: string
+          funded_by_business_id: string | null
+          id: string
+          is_open: boolean
+          is_pick: boolean
+          min_followers: number
+          min_level: string
+          niche: string | null
+          platform: string
+          reward_rs: number
+          slots_taken: number
+          slots_total: number
+          task_type: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          bonus_rules?: Json | null
+          brief: string
+          brief_approved?: boolean
+          created_at?: string
+          deadline: string
+          funded_by_business_id?: string | null
+          id?: string
+          is_open?: boolean
+          is_pick?: boolean
+          min_followers?: number
+          min_level?: string
+          niche?: string | null
+          platform: string
+          reward_rs?: number
+          slots_taken?: number
+          slots_total?: number
+          task_type: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          bonus_rules?: Json | null
+          brief?: string
+          brief_approved?: boolean
+          created_at?: string
+          deadline?: string
+          funded_by_business_id?: string | null
+          id?: string
+          is_open?: boolean
+          is_pick?: boolean
+          min_followers?: number
+          min_level?: string
+          niche?: string | null
+          platform?: string
+          reward_rs?: number
+          slots_taken?: number
+          slots_total?: number
+          task_type?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_tasks_funded_by_business_id_fkey"
+            columns: ["funded_by_business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credits: {
         Row: {
           amount: number
@@ -1475,6 +1826,7 @@ export type Database = {
           billing_cycle: string | null
           business_id: string | null
           cancel_reason: string | null
+          claim_id: string | null
           created_at: string
           id: string
           payment_id: string | null
@@ -1483,7 +1835,9 @@ export type Database = {
           plan: string | null
           referral_id: string | null
           referrer_user_id: string | null
+          source: string
           status: string
+          task_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1492,6 +1846,7 @@ export type Database = {
           billing_cycle?: string | null
           business_id?: string | null
           cancel_reason?: string | null
+          claim_id?: string | null
           created_at?: string
           id?: string
           payment_id?: string | null
@@ -1500,7 +1855,9 @@ export type Database = {
           plan?: string | null
           referral_id?: string | null
           referrer_user_id?: string | null
+          source?: string
           status?: string
+          task_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1509,6 +1866,7 @@ export type Database = {
           billing_cycle?: string | null
           business_id?: string | null
           cancel_reason?: string | null
+          claim_id?: string | null
           created_at?: string
           id?: string
           payment_id?: string | null
@@ -1517,7 +1875,9 @@ export type Database = {
           plan?: string | null
           referral_id?: string | null
           referrer_user_id?: string | null
+          source?: string
           status?: string
+          task_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2048,6 +2408,17 @@ export type Database = {
           blaze_annual_rs: number | null
           blaze_monthly_rs: number | null
           category_spot_rs: number
+          creator_business_autoapprove_days: number
+          creator_changes_rounds: number
+          creator_credit_bonus_pct: number
+          creator_hold_days: number
+          creator_level_rules: Json
+          creator_min_payout_rs: number
+          creator_review_block_days: number
+          creator_strikes_pause: number
+          creator_task_fee_pct: number
+          creator_task_plans: Json
+          creator_upload_max_mb: number
           credit_expiry_months: number | null
           email_notifications: boolean | null
           email_notifications_enabled: boolean
@@ -2091,6 +2462,17 @@ export type Database = {
           blaze_annual_rs?: number | null
           blaze_monthly_rs?: number | null
           category_spot_rs?: number
+          creator_business_autoapprove_days?: number
+          creator_changes_rounds?: number
+          creator_credit_bonus_pct?: number
+          creator_hold_days?: number
+          creator_level_rules?: Json
+          creator_min_payout_rs?: number
+          creator_review_block_days?: number
+          creator_strikes_pause?: number
+          creator_task_fee_pct?: number
+          creator_task_plans?: Json
+          creator_upload_max_mb?: number
           credit_expiry_months?: number | null
           email_notifications?: boolean | null
           email_notifications_enabled?: boolean
@@ -2134,6 +2516,17 @@ export type Database = {
           blaze_annual_rs?: number | null
           blaze_monthly_rs?: number | null
           category_spot_rs?: number
+          creator_business_autoapprove_days?: number
+          creator_changes_rounds?: number
+          creator_credit_bonus_pct?: number
+          creator_hold_days?: number
+          creator_level_rules?: Json
+          creator_min_payout_rs?: number
+          creator_review_block_days?: number
+          creator_strikes_pause?: number
+          creator_task_fee_pct?: number
+          creator_task_plans?: Json
+          creator_upload_max_mb?: number
           credit_expiry_months?: number | null
           email_notifications?: boolean | null
           email_notifications_enabled?: boolean
