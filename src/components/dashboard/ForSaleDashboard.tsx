@@ -34,6 +34,8 @@ import {
   type SaleListingRow,
   type SaleEnquiryWithBuyer,
 } from "@/lib/sale.functions";
+import { getMyBusinesses } from "@/lib/directory.functions";
+import { getMyActivePlan } from "@/lib/features.functions";
 import {
   formatRs,
   SALE_STATUS_LABELS,
@@ -52,6 +54,8 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
   const queryClient = useQueryClient();
   const fetchSales = useServerFn(getOwnerSales);
   const fetchEnquiries = useServerFn(getEnquiriesForListing);
+  const fetchMyBusinesses = useServerFn(getMyBusinesses);
+  const fetchMyActivePlan = useServerFn(getMyActivePlan);
   const createFn = useServerFn(createSaleListingFn);
   const updateFn = useServerFn(updateSaleListingFn);
   const statusFn = useServerFn(setSaleListingStatusFn);
@@ -60,6 +64,20 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<SaleListingRow | null>(null);
   const [enquiriesFor, setEnquiriesFor] = useState<string | null>(null);
+
+  const { data: myBusinesses } = useQuery({
+    queryKey: ["my-businesses-forsale"],
+    queryFn: () => fetchMyBusinesses(),
+    staleTime: 1000 * 60,
+  });
+
+  const { data: activePlanData } = useQuery({
+    queryKey: ["my-active-plan-forsale"],
+    queryFn: () => fetchMyActivePlan(),
+    staleTime: 1000 * 60,
+  });
+
+  const isBlazeMember = activePlanData?.plan === "blaze";
 
   const { data: sales, isLoading } = useQuery({
     queryKey: ["owner-sales"],
@@ -109,8 +127,9 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
         <div>
           <h1 className="text-2xl font-bold">For sale listing</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            List a business for sale. Publishing costs a one-time fee from your
-            settings; after payment the listing goes to superadmin review.
+            {isBlazeMember
+              ? "List a business for sale. Included free with your Blaze membership — no listing fee required."
+              : "List a business for sale. Publishing costs a one-time fee from your settings; after payment the listing goes to superadmin review."}
           </p>
         </div>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -121,6 +140,11 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
           </DialogTrigger>
           <SaleForm
             districts={districts}
+            isBlaze={isBlazeMember}
+            businesses={(myBusinesses ?? []).map((b) => ({
+              id: b.id,
+              name: b.name,
+            }))}
             onSubmit={async (vals) => {
               const res = await createFn({ data: vals });
               invalidate();
