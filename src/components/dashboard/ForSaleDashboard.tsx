@@ -422,10 +422,14 @@ export function ForSaleDashboard({ districts }: { districts: DistrictLite[] }) {
 function SaleForm({
   districts,
   listing,
+  isBlaze,
+  businesses,
   onSubmit,
 }: {
   districts: DistrictLite[];
   listing?: SaleListingRow;
+  isBlaze?: boolean;
+  businesses?: { id: string; name: string }[];
   onSubmit: (vals: Record<string, unknown>) => Promise<void>;
 }) {
   const [title, setTitle] = useState(listing?.title ?? "");
