@@ -8,8 +8,6 @@ import {
   Copy,
   Trash2,
   Users,
-  Lock,
-  Download,
   Briefcase,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +31,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
+import { ApplicantList } from "@/components/dashboard/ApplicantList";
 import { getMyBusinesses } from "@/lib/directory.functions";
 import {
   getOwnerJobs,
@@ -45,6 +44,7 @@ import {
   updateApplicationStatusFn,
   jobTypeLabel,
   type JobRow,
+  type ApplicantRow,
 } from "@/lib/jobs.functions";
 import { toast } from "sonner";
 
@@ -335,64 +335,15 @@ export function JobsDashboard() {
                 Close
               </Button>
             </div>
-            {(applicants ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground py-4 text-center">
-                No applications yet.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {(applicants ?? []).map((a) => (
-                  <div
-                    key={a.id}
-                    className="rounded-lg border p-3 flex items-start justify-between gap-3 flex-wrap"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <p className="font-medium text-sm">
-                        {a.applicant_name ?? "Applicant"}
-                      </p>
-                      {a.note && (
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {a.note}
-                        </p>
-                      )}
-                      {a.cv_url && (
-                        <a
-                          href={a.cv_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                        >
-                          <Download className="w-3 h-3" /> Download CV
-                        </a>
-                      )}
-                    </div>
-                    <Select
-                      value={a.status}
-                      onValueChange={(v) =>
-                        statusMutation.mutate({
-                          application_id: a.id,
-                          status: v,
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-36 h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {APP_STATUSES.map((s) => (
-                          <SelectItem key={s} value={s}>
-                            <span
-                              className={`inline-block w-2 h-2 rounded-full mr-1.5 ${STATUS_COLORS[s]}`}
-                            />
-                            {s.charAt(0).toUpperCase() + s.slice(1)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ))}
-              </div>
-            )}
+            <ApplicantList
+              applicants={(applicants ?? []) as unknown as ApplicantRow[]}
+              onStatusChange={(applicationId, status) =>
+                statusMutation.mutate({
+                  application_id: applicationId,
+                  status,
+                })
+              }
+            />
           </CardContent>
         </Card>
       )}

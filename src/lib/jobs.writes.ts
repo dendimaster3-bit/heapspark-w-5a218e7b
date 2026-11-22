@@ -205,6 +205,7 @@ export async function applyToJob(
   jobId: string,
   note: string | null,
   cvPath: string,
+  whatsappNumber?: string | null,
 ): Promise<JobApplicationRow> {
   const db = await adminClient();
   const { data: job } = await db
@@ -228,10 +229,11 @@ export async function applyToJob(
       user_id: userId,
       note: note?.trim() || null,
       cv_path: cvPath,
+      whatsapp_number: whatsappNumber?.trim() || null,
       status: "new",
     })
     .select(
-      "id, job_id, user_id, note, cv_path, status, created_at, updated_at",
+      "id, job_id, user_id, note, cv_path, whatsapp_number, status, created_at, updated_at",
     )
     .single();
 

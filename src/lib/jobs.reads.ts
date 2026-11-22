@@ -321,7 +321,7 @@ export async function fetchApplicantsForJob(
   const { data: apps, error } = await db
     .from("job_applications")
     .select(
-      "id, job_id, user_id, note, cv_path, status, created_at, updated_at",
+      "id, job_id, user_id, note, cv_path, whatsapp_number, status, created_at, updated_at",
     )
     .eq("job_id", jobId)
     .order("created_at", { ascending: false });
@@ -333,13 +333,17 @@ export async function fetchApplicantsForJob(
   const userIds = [...new Set(rows.map((a) => a.user_id))];
   const { data: profiles } = await db
     .from("profiles")
-    .select("id, full_name")
+    .select("id, full_name, email, phone")
     .in("id", userIds);
-  const nameMap = new Map(
-    (profiles ?? []).map((p: { id: string; full_name: string | null }) => [
-      p.id,
-      p.full_name,
-    ]),
+  const profileMap = new Map(
+    (profiles ?? []).map(
+      (p: {
+        id: string;
+        full_name: string | null;
+        email?: string | null;
+        phone?: string | null;
+      }) => [p.id, p],
+    ),
   );
 
   const result: ApplicantRow[] = [];
@@ -351,10 +355,13 @@ export async function fetchApplicantsForJob(
         .createSignedUrl(a.cv_path, 3600);
       cvUrl = signed?.signedUrl ?? null;
     }
+    const prof = profileMap.get(a.user_id);
     result.push({
       ...a,
-      applicant_name: nameMap.get(a.user_id) ?? null,
-      applicant_email: null,
+      applicant_name: prof?.full_name ?? null,
+      applicant_email: prof?.email ?? null,
+      applicant_phone: prof?.phone ?? null,
+      whatsapp_number: a.whatsapp_number ?? null,
       cv_url: cvUrl,
       job_title: (job as { title: string }).title,
     });

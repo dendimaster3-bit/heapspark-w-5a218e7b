@@ -162,13 +162,20 @@ const applySchema = z.object({
   job_id: z.string().uuid(),
   note: z.string().max(2000).optional(),
   cv_path: z.string().min(1).max(500),
+  whatsapp_number: z.string().max(30).optional(),
 });
 
 export const applyToJobFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => applySchema.parse(d))
   .handler(async ({ context, data }) =>
-    applyToJob(context.userId, data.job_id, data.note ?? null, data.cv_path),
+    applyToJob(
+      context.userId,
+      data.job_id,
+      data.note ?? null,
+      data.cv_path,
+      data.whatsapp_number ?? null,
+    ),
   );
 
 export const getMyApplications = createServerFn({ method: "GET" })

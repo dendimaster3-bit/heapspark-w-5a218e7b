@@ -40,6 +40,7 @@ function JobDetailPage() {
   const apply = useServerFn(applyToJobFn);
   const fileRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -70,13 +71,19 @@ function JobDetailPage() {
       if (upErr) throw new Error(`CV upload failed: ${upErr.message}`);
 
       return apply({
-        data: { job_id: job.id, note: note || undefined, cv_path: path },
+        data: {
+          job_id: job.id,
+          note: note || undefined,
+          cv_path: path,
+          whatsapp_number: whatsappNumber.trim() || undefined,
+        },
       });
     },
     onSuccess: () => {
       toast.success("Application submitted!");
       setSelectedFile(null);
       setNote("");
+      setWhatsappNumber("");
       if (fileRef.current) fileRef.current.value = "";
       queryClient.invalidateQueries({ queryKey: ["job", jobSlug] });
     },
@@ -230,6 +237,21 @@ function JobDetailPage() {
                       }
                       className="text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:font-medium file:cursor-pointer"
                     />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">
+                      WhatsApp number (optional)
+                    </label>
+                    <input
+                      type="tel"
+                      value={whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value)}
+                      placeholder="e.g. +230 5123 4567"
+                      className="w-full px-3 py-2 text-sm rounded-md border border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Allows the employer to reach out to you directly via WhatsApp regarding your application.
+                    </p>
                   </div>
                   <div>
                     <label className="text-sm font-medium mb-1.5 block">

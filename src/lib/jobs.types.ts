@@ -32,6 +32,7 @@ export interface JobApplicationRow {
   user_id: string;
   note: string | null;
   cv_path: string;
+  whatsapp_number?: string | null;
   status: string;
   created_at: string;
   updated_at: string;
@@ -47,6 +48,8 @@ export interface MyApplication extends JobApplicationRow {
 export interface ApplicantRow extends JobApplicationRow {
   applicant_name: string | null;
   applicant_email: string | null;
+  applicant_phone?: string | null;
+  whatsapp_number?: string | null;
   cv_url: string | null;
   job_title: string;
 }
