@@ -2,7 +2,6 @@ import { useState } from "react";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
-import { Link } from "@/lib/router-compat";
 import {
   Accordion,
   AccordionContent,
@@ -36,13 +35,7 @@ function getTrackingSessionId(): string {
   return crypto.randomUUID();
 }
 
-function OrderForm({
-  planName,
-  onClose,
-}: {
-  planName: string;
-  onClose: () => void;
-}) {
+function OrderForm({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
 
@@ -53,12 +46,12 @@ function OrderForm({
       const trackingPayload = {
         type: "external_form_submission",
         timestamp: Date.now(),
-        formId: `${planName} Form`,
+        formId: "smart_website_form",
         formData: {
           first_name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          "contact.plan": planName,
+          "contact.plan": "Smart Website",
         },
         formLabels: {
           first_name: "Name",
@@ -80,7 +73,7 @@ function OrderForm({
             : "desktop",
           source: "ai_studio",
           projectId: PROJECT_ID,
-          formName: `${planName} Form`,
+          formName: "Smart Website Form",
         },
       };
 
@@ -109,9 +102,9 @@ function OrderForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 pt-4">
       <div className="space-y-2">
-        <Label htmlFor={`name-${planName}`}>Full Name</Label>
+        <Label htmlFor="name">Full Name</Label>
         <Input
-          id={`name-${planName}`}
+          id="name"
           required
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -119,9 +112,9 @@ function OrderForm({
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`email-${planName}`}>Email</Label>
+        <Label htmlFor="email">Email</Label>
         <Input
-          id={`email-${planName}`}
+          id="email"
           type="email"
           required
           value={formData.email}
@@ -130,9 +123,9 @@ function OrderForm({
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`phone-${planName}`}>Mobile/WhatsApp Number</Label>
+        <Label htmlFor="phone">Mobile/WhatsApp Number</Label>
         <Input
-          id={`phone-${planName}`}
+          id="phone"
           type="tel"
           required
           value={formData.phone}
@@ -152,14 +145,13 @@ function OrderForm({
 }
 
 export default function SmartWebsite() {
-  const [openPlan1, setOpenPlan1] = useState(false);
-  const [openPlan2, setOpenPlan2] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="flex flex-col min-h-screen">
       <SEOHead
-        title="Smart Website Offer"
-        description="Beautiful website design - Modern, Responsive, and Conversion-Focused Websites"
+        title="Smart Website — Rs 1,500/month, free setup, unlimited pages"
+        description="Smart Website for your Mauritius business: unlimited pages, domain, hosting and maintenance included. Free setup, Rs 1,500 per month."
         canonical="/offer/smart-website"
       />
 
@@ -168,11 +160,17 @@ export default function SmartWebsite() {
         <div className="container px-4 md:px-6">
           <div className="text-center max-w-4xl mx-auto space-y-6">
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-yellow-400 uppercase">
-              Beautiful Website Design
+              Smart Website
             </h1>
             <p className="text-xl md:text-2xl font-medium">
-              Modern, Responsive, and Conversion-Focused Websites
+              Unlimited pages. Domain, hosting &amp; maintenance included.
             </p>
+            <div className="inline-flex flex-col items-center gap-1 rounded-2xl border border-white/20 bg-white/10 px-8 py-5">
+              <span className="text-4xl font-extrabold">Rs 1,500</span>
+              <span className="text-sm font-medium opacity-90">
+                /month · Free setup
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -216,11 +214,11 @@ export default function SmartWebsite() {
                 <CheckCircle2 className="w-6 h-6 text-yellow-500 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-foreground">
-                    Modern UI/UX –{" "}
+                    Unlimited Pages –{" "}
                   </span>
                   <span className="text-muted-foreground">
-                    Beautifully designed interfaces that enhance user experience
-                    and engagement.
+                    Build as many pages as your business needs. No page limits,
+                    ever.
                   </span>
                 </div>
               </li>
@@ -228,10 +226,47 @@ export default function SmartWebsite() {
                 <CheckCircle2 className="w-6 h-6 text-yellow-500 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-foreground">
-                    Fast & Responsive –{" "}
+                    Domain &amp; Hosting Included –{" "}
                   </span>
                   <span className="text-muted-foreground">
-                    Optimized for speed and performance across all devices.
+                    Domain registration, secure and fast hosting, all covered by
+                    your monthly subscription.
+                  </span>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="w-6 h-6 text-yellow-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-foreground">
+                    Ongoing Maintenance –{" "}
+                  </span>
+                  <span className="text-muted-foreground">
+                    We keep your site up to date, secure and running smoothly
+                    month after month.
+                  </span>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="w-6 h-6 text-yellow-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-foreground">
+                    Free Setup Fee –{" "}
+                  </span>
+                  <span className="text-muted-foreground">
+                    No upfront cost to get started. Rs 1,500 a month covers
+                    everything.
+                  </span>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="w-6 h-6 text-yellow-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-foreground">
+                    Modern UI/UX –{" "}
+                  </span>
+                  <span className="text-muted-foreground">
+                    Beautifully designed, responsive interfaces that enhance
+                    user experience across every device.
                   </span>
                 </div>
               </li>
@@ -242,20 +277,7 @@ export default function SmartWebsite() {
                     Conversion-Focused –{" "}
                   </span>
                   <span className="text-muted-foreground">
-                    Strategically designed layouts to maximize sales and lead
-                    generation.
-                  </span>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-6 h-6 text-yellow-500 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-foreground">
-                    Custom Branding –{" "}
-                  </span>
-                  <span className="text-muted-foreground">
-                    Tailored design that reflects your brand's identity and
-                    vision.
+                    Strategically designed layouts to maximize leads and sales.
                   </span>
                 </div>
               </li>
@@ -272,8 +294,7 @@ export default function SmartWebsite() {
               Frequently Asked Questions
             </h2>
             <p className="text-xl text-muted-foreground">
-              Everything you need to know about our web design process and
-              timelines.
+              Everything you need to know about our Smart Website.
             </p>
           </div>
 
@@ -282,7 +303,7 @@ export default function SmartWebsite() {
               {
                 question: "How long does it take to build my website?",
                 answer:
-                  "Typically, a 1-page website takes about 3-5 business days, while a 5-page website takes 7-10 business days from the moment we receive all your content and requirements.",
+                  "Typically, a new Smart Website takes about 5-10 business days from the moment we receive all your content and requirements, depending on how many pages you need.",
               },
               {
                 question: "Do I need to provide the images and text?",
@@ -293,17 +314,17 @@ export default function SmartWebsite() {
                 question:
                   "What happens if I need changes after the website is live?",
                 answer:
-                  "Both our plans include monthly website edits. The 1-page plan includes 3 edits per month, and the 5-page plan includes unlimited edits to keep your site fresh.",
+                  "Your subscription includes ongoing maintenance. Request edits any time and we'll keep your site fresh and up to date.",
               },
               {
                 question: "Is domain hosting included?",
                 answer:
-                  "Yes! Both plans include domain registration and secure, fast hosting as part of your monthly subscription.",
+                  "Yes! Your Smart Website subscription includes domain registration and secure, fast hosting as part of your monthly subscription, along with ongoing maintenance.",
               },
               {
-                question: "Can I upgrade my plan later?",
+                question: "Is there a limit on the number of pages?",
                 answer:
-                  "Absolutely. You can start with the 1-page website and upgrade to the 5-page plan whenever your business is ready to expand.",
+                  "No. Smart Website includes unlimited pages — build as many as your business needs at no extra cost.",
               },
             ].map((faq, index) => (
               <AccordionItem key={index} value={`item-${index}`}>
@@ -324,56 +345,66 @@ export default function SmartWebsite() {
         <div className="container px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Choose Your Plan
+              One Simple Plan
             </h2>
             <p className="text-xl text-muted-foreground">
-              Select the best website package for your business needs.
+              Everything your business needs online, with no setup fee and no
+              page limits.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* Pricing 1 */}
-            <div className="relative group overflow-hidden rounded-2xl border bg-card p-8 hover:border-primary/50 transition-all flex flex-col">
+          <div className="grid md:grid-cols-1 gap-8 max-w-2xl mx-auto">
+            <div className="relative group overflow-hidden rounded-2xl border-2 border-primary bg-card p-8 hover:shadow-lg transition-all flex flex-col">
+              <div className="absolute top-0 inset-x-0 h-1 bg-primary"></div>
+              <div className="inline-flex absolute top-4 right-4 items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold bg-primary text-primary-foreground">
+                Free Setup
+              </div>
               <div className="mb-6">
-                <h3 className="text-2xl font-bold">1-Page Website</h3>
+                <h3 className="text-2xl font-bold">Smart Website</h3>
                 <div className="mt-4 flex items-baseline text-4xl font-extrabold">
-                  Rs 1000
+                  Rs 1,500
                   <span className="ml-1 text-xl font-medium text-muted-foreground">
                     /mo
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-2">
-                  + Rs 1000 Setup Fee
+                  No setup fee · cancel anytime
                 </p>
               </div>
               <ul className="space-y-3 mb-8 flex-1">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Desktop and
-                  Mobile Friendly Site
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> On-Page
-                  Website SEO
+                <li className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> Unlimited
+                  pages
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary" /> Domain
                   included
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Contact Form
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> Secure, fast
+                  hosting
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Chat Widget
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> Ongoing
+                  maintenance
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Mobile App
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> Desktop
+                  &amp; mobile friendly
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> 3 Website
-                  Edits per month
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> On-page SEO
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> Contact form
+                  &amp; chat widget
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" /> Monthly
+                  website edits
                 </li>
               </ul>
-              <Dialog open={openPlan1} onOpenChange={setOpenPlan1}>
+              <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                   <Button className="w-full" size="lg">
                     Get Started
@@ -381,74 +412,12 @@ export default function SmartWebsite() {
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[425px]">
                   <DialogHeader>
-                    <DialogTitle>Get 1-Page Website</DialogTitle>
+                    <DialogTitle>Get Your Smart Website</DialogTitle>
                     <DialogDescription>
-                      Fill out the form below to start your 1-Page Website
-                      process.
+                      Fill out the form below and we'll get you online in days.
                     </DialogDescription>
                   </DialogHeader>
-                  <OrderForm
-                    planName="1-Page Website"
-                    onClose={() => setOpenPlan1(false)}
-                  />
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            {/* Pricing 2 */}
-            <div className="relative group overflow-hidden rounded-2xl border-2 border-primary bg-card p-8 hover:shadow-lg transition-all flex flex-col">
-              <div className="absolute top-0 inset-x-0 h-1 bg-primary"></div>
-              <div className="inline-flex absolute top-4 right-4 items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold bg-primary text-primary-foreground">
-                Most Popular
-              </div>
-              <div className="mb-6">
-                <h3 className="text-2xl font-bold">5-Page Website</h3>
-                <div className="mt-4 flex items-baseline text-4xl font-extrabold">
-                  Rs 2000
-                  <span className="ml-1 text-xl font-medium text-muted-foreground">
-                    /mo
-                  </span>
-                </div>
-                <p className="text-sm text-muted-foreground mt-2">
-                  + Rs 5000 Setup Fee
-                </p>
-              </div>
-              <ul className="space-y-3 mb-8 flex-1">
-                <li className="flex items-center gap-2 font-semibold">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Everything
-                  in 1-Page, PLUS:
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Calendar
-                  Booking System
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Google
-                  Review Automation/Widget
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" /> Unlimited
-                  Website Edits Per Month
-                </li>
-              </ul>
-              <Dialog open={openPlan2} onOpenChange={setOpenPlan2}>
-                <DialogTrigger asChild>
-                  <Button className="w-full" size="lg">
-                    Get Started
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                  <DialogHeader>
-                    <DialogTitle>Get 5-Page Website</DialogTitle>
-                    <DialogDescription>
-                      Fill out the form below to start your 5-Page Website
-                      process.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <OrderForm
-                    planName="5-Page Website"
-                    onClose={() => setOpenPlan2(false)}
-                  />
+                  <OrderForm onClose={() => setOpen(false)} />
                 </DialogContent>
               </Dialog>
             </div>
