@@ -21,6 +21,8 @@ export interface LaunchRow {
   business_id: string | null;
   maker_user_id: string;
   upvote_count: number;
+  contact_email: string | null;
+  contact_whatsapp: string | null;
   status: LaunchStatus;
   payment_id: string | null;
   slug: string;
@@ -61,6 +63,8 @@ export interface CreateLaunchInput {
   images?: string[];
   launch_date: string;
   business_id?: string | null;
+  contact_email?: string | null;
+  contact_whatsapp?: string | null;
 }
 
 export type LaunchTab = "today" | "week" | "month" | "all";

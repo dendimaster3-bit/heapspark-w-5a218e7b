@@ -346,6 +346,8 @@ export type Database = {
           annual_revenue_rs: number | null
           asking_price_rs: number
           business_id: string | null
+          contact_email: string | null
+          contact_whatsapp: string | null
           created_at: string
           description: string | null
           district_slug: string
@@ -367,6 +369,8 @@ export type Database = {
           annual_revenue_rs?: number | null
           asking_price_rs: number
           business_id?: string | null
+          contact_email?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           description?: string | null
           district_slug: string
@@ -388,6 +392,8 @@ export type Database = {
           annual_revenue_rs?: number | null
           asking_price_rs?: number
           business_id?: string | null
+          contact_email?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           description?: string | null
           district_slug?: string
@@ -1196,6 +1202,8 @@ export type Database = {
         Row: {
           business_id: string
           category_slug: string
+          contact_email: string | null
+          contact_whatsapp: string | null
           created_at: string
           description: string
           district_slug: string
@@ -1213,6 +1221,8 @@ export type Database = {
         Insert: {
           business_id: string
           category_slug: string
+          contact_email?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           description: string
           district_slug: string
@@ -1230,6 +1240,8 @@ export type Database = {
         Update: {
           business_id?: string
           category_slug?: string
+          contact_email?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           description?: string
           district_slug?: string
@@ -1295,6 +1307,8 @@ export type Database = {
       launches: {
         Row: {
           business_id: string | null
+          contact_email: string | null
+          contact_whatsapp: string | null
           created_at: string
           description: string
           id: string
@@ -1313,6 +1327,8 @@ export type Database = {
         }
         Insert: {
           business_id?: string | null
+          contact_email?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           description: string
           id?: string
@@ -1331,6 +1347,8 @@ export type Database = {
         }
         Update: {
           business_id?: string | null
+          contact_email?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           description?: string
           id?: string

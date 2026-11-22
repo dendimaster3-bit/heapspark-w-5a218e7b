@@ -96,6 +96,8 @@ const createLaunchSchema = z.object({
   images: z.array(z.string().url()).max(4).optional(),
   launch_date: z.string().min(1).max(20),
   business_id: z.string().uuid().nullable().optional(),
+  contact_email: z.string().max(255).nullable().optional(),
+  contact_whatsapp: z.string().max(30).nullable().optional(),
 });
 
 export const createLaunchFn = createServerFn({ method: "POST" })

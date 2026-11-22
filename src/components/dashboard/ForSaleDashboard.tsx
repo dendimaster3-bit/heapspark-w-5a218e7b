@@ -424,6 +424,12 @@ function SaleForm({
   const [confidential, setConfidential] = useState(
     listing?.is_confidential ?? false,
   );
+  const [contactEmail, setContactEmail] = useState(
+    listing?.contact_email ?? "",
+  );
+  const [contactWhatsapp, setContactWhatsapp] = useState(
+    listing?.contact_whatsapp ?? "",
+  );
   const [saving, setSaving] = useState(false);
 
   return (
@@ -525,6 +531,31 @@ function SaleForm({
             and exact location until I approve an enquiry
           </span>
         </label>
+        <div className="rounded-lg border border-border/60 p-3 space-y-3 bg-muted/20">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            Contact information (shown to buyers)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Contact email</Label>
+              <Input
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="e.g. owner@business.com"
+              />
+            </div>
+            <div>
+              <Label className="text-xs">WhatsApp number</Label>
+              <Input
+                type="tel"
+                value={contactWhatsapp}
+                onChange={(e) => setContactWhatsapp(e.target.value)}
+                placeholder="e.g. +230 5123 4567"
+              />
+            </div>
+          </div>
+        </div>
         <Button
           className="w-full"
           disabled={
@@ -547,6 +578,8 @@ function SaleForm({
                   .map((s) => s.trim())
                   .filter(Boolean),
                 is_confidential: confidential,
+                contact_email: contactEmail.trim() || null,
+                contact_whatsapp: contactWhatsapp.trim() || null,
               });
             } finally {
               setSaving(false);

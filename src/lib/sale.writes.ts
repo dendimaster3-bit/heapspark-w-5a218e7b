@@ -137,6 +137,8 @@ export async function createSaleListing(
       description: input.description ?? null,
       photos: input.photos ?? [],
       is_confidential: input.is_confidential ?? false,
+      contact_email: input.contact_email?.trim() || null,
+      contact_whatsapp: input.contact_whatsapp?.trim() || null,
       status,
     })
     .select(SALE_SELECT_FULL)
@@ -197,7 +199,7 @@ export async function createSaleListing(
 }
 
 const SALE_SELECT_FULL =
-  "id, seller_id, business_id, slug, title, industry, district_slug, locality_slug, asking_price_rs, annual_revenue_rs, annual_profit_rs, reason_for_selling, description, photos, is_confidential, status, payment_id, created_at, updated_at";
+  "id, seller_id, business_id, slug, title, industry, district_slug, locality_slug, asking_price_rs, annual_revenue_rs, annual_profit_rs, reason_for_selling, description, photos, is_confidential, contact_email, contact_whatsapp, status, payment_id, created_at, updated_at";
 
 export async function updateSaleListing(
   sellerId: string,
@@ -240,6 +242,10 @@ export async function updateSaleListing(
   if (patch.is_confidential !== undefined)
     update.is_confidential = patch.is_confidential;
   if (patch.business_id !== undefined) update.business_id = patch.business_id;
+  if (patch.contact_email !== undefined)
+    update.contact_email = patch.contact_email?.trim() || null;
+  if (patch.contact_whatsapp !== undefined)
+    update.contact_whatsapp = patch.contact_whatsapp?.trim() || null;
   if (patch.status !== undefined) update.status = patch.status;
 
   const { data, error } = await db

@@ -285,6 +285,35 @@ function SaleDetailPage() {
               )}
             </CardContent>
           </Card>
+          {(listing.contact_email || listing.contact_whatsapp) && (
+            <Card>
+              <CardContent className="p-5">
+                <h3 className="font-semibold mb-3">Contact information</h3>
+                <div className="space-y-2 text-sm">
+                  {listing.contact_email && (
+                    <a
+                      href={`mailto:${listing.contact_email}`}
+                      className="flex items-center gap-2 text-primary hover:underline"
+                    >
+                      <span className="text-muted-foreground">Email:</span>
+                      {listing.contact_email}
+                    </a>
+                  )}
+                  {listing.contact_whatsapp && (
+                    <a
+                      href={`https://wa.me/${listing.contact_whatsapp.replace(/[^0-9]/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-emerald-600 hover:underline"
+                    >
+                      <span className="text-muted-foreground">WhatsApp:</span>
+                      {listing.contact_whatsapp}
+                    </a>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
           {listing.business_id && (
             <Button asChild variant="outline" className="w-full">
               <Link to={`/business/${listing.slug}`}>

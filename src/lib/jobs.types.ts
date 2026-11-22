@@ -15,6 +15,8 @@ export interface JobRow {
   salary_visible: boolean;
   status: string;
   featured_until: string | null;
+  contact_email: string | null;
+  contact_whatsapp: string | null;
   created_at: string;
   updated_at: string;
 }

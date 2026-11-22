@@ -131,6 +131,8 @@ const createSchema = z.object({
   photos: z.array(z.string().url()).max(12).optional(),
   is_confidential: z.boolean().optional(),
   business_id: z.string().uuid().nullable().optional(),
+  contact_email: z.string().max(255).nullable().optional(),
+  contact_whatsapp: z.string().max(30).nullable().optional(),
 });
 
 export const createSaleListingFn = createServerFn({ method: "POST" })
@@ -154,6 +156,8 @@ const updateSchema = z.object({
   photos: z.array(z.string().url()).max(12).optional(),
   is_confidential: z.boolean().optional(),
   business_id: z.string().uuid().nullable().optional(),
+  contact_email: z.string().max(255).nullable().optional(),
+  contact_whatsapp: z.string().max(30).nullable().optional(),
   status: z
     .enum([
       "draft",

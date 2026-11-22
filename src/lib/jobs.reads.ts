@@ -38,7 +38,7 @@ async function adminClient(): Promise<SupabaseClient<any>> {
 }
 
 export const JOB_SELECT =
-  "id, business_id, title, slug, description, job_type, category_slug, district_slug, salary_min_rs, salary_max_rs, salary_visible, status, featured_until, created_at, updated_at";
+  "id, business_id, title, slug, description, job_type, category_slug, district_slug, salary_min_rs, salary_max_rs, salary_visible, status, featured_until, contact_email, contact_whatsapp, created_at, updated_at";
 
 /** Business IDs with an active, non-expired paid membership.
  *  Uses the admin (service_role) client because the memberships table's

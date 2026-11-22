@@ -124,6 +124,8 @@ export async function createLaunch(
       logo: input.logo ?? null,
       images: input.images ?? [],
       launch_date: input.launch_date,
+      contact_email: input.contact_email?.trim() || null,
+      contact_whatsapp: input.contact_whatsapp?.trim() || null,
       status,
     })
     .select("id, slug")
@@ -294,13 +296,17 @@ export async function updateLaunch(
   if (patch.images !== undefined) update.images = patch.images;
   if (patch.launch_date !== undefined) update.launch_date = patch.launch_date;
   if (patch.business_id !== undefined) update.business_id = patch.business_id;
+  if (patch.contact_email !== undefined)
+    update.contact_email = patch.contact_email?.trim() || null;
+  if (patch.contact_whatsapp !== undefined)
+    update.contact_whatsapp = patch.contact_whatsapp?.trim() || null;
 
   const { data, error } = await db
     .from("launches")
     .update(update)
     .eq("id", launchId)
     .select(
-      "id, name, tagline, description, url, logo, images, launch_date, business_id, maker_user_id, upvote_count, status, payment_id, slug, created_at, updated_at",
+      "id, name, tagline, description, url, logo, images, launch_date, business_id, maker_user_id, upvote_count, contact_email, contact_whatsapp, status, payment_id, slug, created_at, updated_at",
     )
     .single();
   if (error) throw new Error(`Failed to update launch: ${error.message}`);

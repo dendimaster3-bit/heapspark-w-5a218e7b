@@ -35,7 +35,7 @@ async function adminClient(): Promise<SupabaseClient<any>> {
 }
 
 export const SALE_SELECT =
-  "id, seller_id, business_id, slug, title, industry, district_slug, locality_slug, asking_price_rs, annual_revenue_rs, annual_profit_rs, reason_for_selling, description, photos, is_confidential, status, payment_id, created_at, updated_at";
+  "id, seller_id, business_id, slug, title, industry, district_slug, locality_slug, asking_price_rs, annual_revenue_rs, annual_profit_rs, reason_for_selling, description, photos, is_confidential, contact_email, contact_whatsapp, status, payment_id, created_at, updated_at";
 
 const ENQUIRY_SELECT =
   "id, listing_id, buyer_id, message, nda_accepted, status, approved_at, created_at, updated_at";

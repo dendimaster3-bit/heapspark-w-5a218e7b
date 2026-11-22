@@ -31,7 +31,7 @@ async function adminClient(): Promise<SupabaseClient<any>> {
 }
 
 export const LAUNCH_SELECT =
-  "id, name, tagline, description, url, logo, images, launch_date, business_id, maker_user_id, upvote_count, status, payment_id, slug, created_at, updated_at";
+  "id, name, tagline, description, url, logo, images, launch_date, business_id, maker_user_id, upvote_count, contact_email, contact_whatsapp, status, payment_id, slug, created_at, updated_at";
 
 /** A launch is "live" if status=live OR (status=scheduled and launch_date <= today Mauritius). */
 export function isLaunchLive(row: {

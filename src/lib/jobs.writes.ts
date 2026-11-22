@@ -50,6 +50,8 @@ export async function createJob(
     salary_min_rs?: number | null;
     salary_max_rs?: number | null;
     salary_visible?: boolean;
+    contact_email?: string | null;
+    contact_whatsapp?: string | null;
   },
 ): Promise<JobRow> {
   const db = await adminClient();
@@ -78,6 +80,8 @@ export async function createJob(
       salary_min_rs: input.salary_min_rs ?? null,
       salary_max_rs: input.salary_max_rs ?? null,
       salary_visible: input.salary_visible ?? false,
+      contact_email: input.contact_email?.trim() || null,
+      contact_whatsapp: input.contact_whatsapp?.trim() || null,
       status: "open",
       featured_until: featuredUntilFor(input.business_id, featuredDays),
     })
@@ -100,6 +104,8 @@ export async function updateJob(
     salary_min_rs?: number | null;
     salary_max_rs?: number | null;
     salary_visible?: boolean;
+    contact_email?: string | null;
+    contact_whatsapp?: string | null;
     status?: string;
   },
 ): Promise<JobRow> {
@@ -129,6 +135,10 @@ export async function updateJob(
     update.salary_max_rs = patch.salary_max_rs;
   if (patch.salary_visible !== undefined)
     update.salary_visible = patch.salary_visible;
+  if (patch.contact_email !== undefined)
+    update.contact_email = patch.contact_email?.trim() || null;
+  if (patch.contact_whatsapp !== undefined)
+    update.contact_whatsapp = patch.contact_whatsapp?.trim() || null;
   if (patch.status !== undefined) update.status = patch.status;
 
   const { data, error } = await db

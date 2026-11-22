@@ -26,6 +26,8 @@ export interface SaleListingRow {
   description: string | null;
   photos: string[];
   is_confidential: boolean;
+  contact_email: string | null;
+  contact_whatsapp: string | null;
   status: SaleStatus;
   payment_id: string | null;
   created_at: string;
@@ -95,6 +97,8 @@ export interface CreateSaleListingInput {
   photos?: string[];
   is_confidential?: boolean;
   business_id?: string | null;
+  contact_email?: string | null;
+  contact_whatsapp?: string | null;
 }
 
 export interface UpdateSaleListingInput {
@@ -111,5 +115,7 @@ export interface UpdateSaleListingInput {
   photos?: string[];
   is_confidential?: boolean;
   business_id?: string | null;
+  contact_email?: string | null;
+  contact_whatsapp?: string | null;
   status?: SaleStatus;
 }

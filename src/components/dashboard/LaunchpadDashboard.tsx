@@ -54,6 +54,8 @@ export function LaunchpadDashboard() {
   const [logo, setLogo] = useState("");
   const [launchDate, setLaunchDate] = useState("");
   const [businessId, setBusinessId] = useState<string>("none");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactWhatsapp, setContactWhatsapp] = useState("");
 
   const { data: launches, isLoading } = useQuery({
     queryKey: ["owner-launches"],
@@ -81,6 +83,8 @@ export function LaunchpadDashboard() {
           logo: logo.trim() || undefined,
           launch_date: launchDate,
           business_id: businessId !== "none" ? businessId : null,
+          contact_email: contactEmail.trim() || null,
+          contact_whatsapp: contactWhatsapp.trim() || null,
         },
       });
     },
@@ -95,6 +99,8 @@ export function LaunchpadDashboard() {
       setLogo("");
       setLaunchDate("");
       setBusinessId("none");
+      setContactEmail("");
+      setContactWhatsapp("");
       if (res.requiresPayment && res.paymentId && res.callbackToken) {
         localStorage.setItem(
           "vibe.pending_payment.v1",
@@ -281,6 +287,33 @@ export function LaunchpadDashboard() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+            </div>
+            <div className="rounded-lg border border-border/60 p-3 space-y-3 bg-muted/20">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Contact information (shown on launch page)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="launch-email">Contact email</Label>
+                  <Input
+                    id="launch-email"
+                    type="email"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    placeholder="e.g. hello@product.com"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="launch-wa">WhatsApp number</Label>
+                  <Input
+                    id="launch-wa"
+                    type="tel"
+                    value={contactWhatsapp}
+                    onChange={(e) => setContactWhatsapp(e.target.value)}
+                    placeholder="e.g. +230 5123 4567"
+                  />
+                </div>
               </div>
             </div>
             <Button

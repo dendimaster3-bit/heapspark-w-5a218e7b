@@ -230,6 +230,36 @@ function LaunchDetailPage() {
         </CardContent>
       </Card>
 
+      {(l.contact_email || l.contact_whatsapp) && (
+        <Card className="mb-6">
+          <CardContent className="p-5">
+            <h3 className="font-semibold mb-3">Contact information</h3>
+            <div className="space-y-2 text-sm">
+              {l.contact_email && (
+                <a
+                  href={`mailto:${l.contact_email}`}
+                  className="flex items-center gap-2 text-primary hover:underline"
+                >
+                  <span className="text-muted-foreground">Email:</span>
+                  {l.contact_email}
+                </a>
+              )}
+              {l.contact_whatsapp && (
+                <a
+                  href={`https://wa.me/${l.contact_whatsapp.replace(/[^0-9]/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-emerald-600 hover:underline"
+                >
+                  <span className="text-muted-foreground">WhatsApp:</span>
+                  {l.contact_whatsapp}
+                </a>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {l.images.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {l.images.slice(0, 4).map((img, i) => (

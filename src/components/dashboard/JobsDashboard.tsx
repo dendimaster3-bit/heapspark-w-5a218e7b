@@ -378,6 +378,10 @@ function JobForm({
   const [salaryVisible, setSalaryVisible] = useState(
     job?.salary_visible ?? false,
   );
+  const [contactEmail, setContactEmail] = useState(job?.contact_email ?? "");
+  const [contactWhatsapp, setContactWhatsapp] = useState(
+    job?.contact_whatsapp ?? "",
+  );
   const [saving, setSaving] = useState(false);
 
   // Auto-fill category/district from selected business.
@@ -494,6 +498,31 @@ function JobForm({
             Show salary publicly
           </Label>
         </div>
+        <div className="rounded-lg border border-border/60 p-3 space-y-3 bg-muted/20">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            Contact information (shown to applicants)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Contact email</Label>
+              <Input
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="e.g. careers@business.com"
+              />
+            </div>
+            <div>
+              <Label className="text-xs">WhatsApp number</Label>
+              <Input
+                type="tel"
+                value={contactWhatsapp}
+                onChange={(e) => setContactWhatsapp(e.target.value)}
+                placeholder="e.g. +230 5123 4567"
+              />
+            </div>
+          </div>
+        </div>
         <Button
           className="w-full"
           disabled={saving || !title || !description || (!job && !businessId)}
@@ -510,6 +539,8 @@ function JobForm({
                 salary_min_rs: salaryMin ? Number(salaryMin) : null,
                 salary_max_rs: salaryMax ? Number(salaryMax) : null,
                 salary_visible: salaryVisible,
+                contact_email: contactEmail.trim() || null,
+                contact_whatsapp: contactWhatsapp.trim() || null,
               });
             } catch (e) {
               toast.error((e as Error).message);

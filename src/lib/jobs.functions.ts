@@ -110,6 +110,8 @@ const createJobSchema = z.object({
   salary_min_rs: z.number().int().min(0).nullable().optional(),
   salary_max_rs: z.number().int().min(0).nullable().optional(),
   salary_visible: z.boolean().optional(),
+  contact_email: z.string().max(255).nullable().optional(),
+  contact_whatsapp: z.string().max(30).nullable().optional(),
 });
 
 export const createJobFn = createServerFn({ method: "POST" })
@@ -129,6 +131,8 @@ const updateJobSchema = z.object({
   salary_min_rs: z.number().int().min(0).nullable().optional(),
   salary_max_rs: z.number().int().min(0).nullable().optional(),
   salary_visible: z.boolean().optional(),
+  contact_email: z.string().max(255).nullable().optional(),
+  contact_whatsapp: z.string().max(30).nullable().optional(),
   status: z.enum(["open", "closed"]).optional(),
 });
 
