@@ -250,7 +250,8 @@ function JobDetailPage() {
                       className="w-full px-3 py-2 text-sm rounded-md border border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Allows the employer to reach out to you directly via WhatsApp regarding your application.
+                      Allows the employer to reach out to you directly via
+                      WhatsApp regarding your application.
                     </p>
                   </div>
                   <div>
