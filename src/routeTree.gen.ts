@@ -14,9 +14,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ClaimBusinessRouteImport } from './routes/claim-business'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as ForBusinessesRouteImport } from './routes/for-businesses'
+import { Route as InviteBusinessRouteImport } from './routes/invite-business'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as PartnerRouteImport } from './routes/partner'
@@ -116,6 +118,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClaimBusinessRoute = ClaimBusinessRouteImport.update({
+  id: '/claim-business',
+  path: '/claim-business',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -129,6 +136,11 @@ const DirectoryRoute = DirectoryRouteImport.update({
 const ForBusinessesRoute = ForBusinessesRouteImport.update({
   id: '/for-businesses',
   path: '/for-businesses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteBusinessRoute = InviteBusinessRouteImport.update({
+  id: '/invite-business',
+  path: '/invite-business',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsRoute = JobsRouteImport.update({
@@ -547,9 +559,11 @@ export interface FileRoutesByFullPath {
   '/advertise': typeof AdvertiseRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
+  '/claim-business': typeof ClaimBusinessRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
+  '/invite-business': typeof InviteBusinessRoute
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
@@ -630,9 +644,11 @@ export interface FileRoutesByTo {
   '/advertise': typeof AdvertiseRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
+  '/claim-business': typeof ClaimBusinessRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
+  '/invite-business': typeof InviteBusinessRoute
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -713,9 +729,11 @@ export interface FileRoutesById {
   '/advertise': typeof AdvertiseRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
+  '/claim-business': typeof ClaimBusinessRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
+  '/invite-business': typeof InviteBusinessRoute
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
@@ -798,9 +816,11 @@ export interface FileRouteTypes {
     | '/advertise'
     | '/categories'
     | '/checkout'
+    | '/claim-business'
     | '/contact'
     | '/directory'
     | '/for-businesses'
+    | '/invite-business'
     | '/jobs'
     | '/locations'
     | '/partner'
@@ -881,9 +901,11 @@ export interface FileRouteTypes {
     | '/advertise'
     | '/categories'
     | '/checkout'
+    | '/claim-business'
     | '/contact'
     | '/directory'
     | '/for-businesses'
+    | '/invite-business'
     | '/locations'
     | '/partner'
     | '/privacy-policy'
@@ -963,9 +985,11 @@ export interface FileRouteTypes {
     | '/advertise'
     | '/categories'
     | '/checkout'
+    | '/claim-business'
     | '/contact'
     | '/directory'
     | '/for-businesses'
+    | '/invite-business'
     | '/jobs'
     | '/locations'
     | '/partner'
@@ -1048,9 +1072,11 @@ export interface RootRouteChildren {
   AdvertiseRoute: typeof AdvertiseRoute
   CategoriesRoute: typeof CategoriesRoute
   CheckoutRoute: typeof CheckoutRoute
+  ClaimBusinessRoute: typeof ClaimBusinessRoute
   ContactRoute: typeof ContactRoute
   DirectoryRoute: typeof DirectoryRoute
   ForBusinessesRoute: typeof ForBusinessesRoute
+  InviteBusinessRoute: typeof InviteBusinessRoute
   JobsRoute: typeof JobsRouteWithChildren
   LocationsRoute: typeof LocationsRoute
   PartnerRoute: typeof PartnerRoute
@@ -1122,6 +1148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/claim-business': {
+      id: '/claim-business'
+      path: '/claim-business'
+      fullPath: '/claim-business'
+      preLoaderRoute: typeof ClaimBusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -1141,6 +1174,13 @@ declare module '@tanstack/react-router' {
       path: '/for-businesses'
       fullPath: '/for-businesses'
       preLoaderRoute: typeof ForBusinessesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite-business': {
+      id: '/invite-business'
+      path: '/invite-business'
+      fullPath: '/invite-business'
+      preLoaderRoute: typeof InviteBusinessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs': {
@@ -1841,9 +1881,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdvertiseRoute: AdvertiseRoute,
   CategoriesRoute: CategoriesRoute,
   CheckoutRoute: CheckoutRoute,
+  ClaimBusinessRoute: ClaimBusinessRoute,
   ContactRoute: ContactRoute,
   DirectoryRoute: DirectoryRoute,
   ForBusinessesRoute: ForBusinessesRoute,
+  InviteBusinessRoute: InviteBusinessRoute,
   JobsRoute: JobsRouteWithChildren,
   LocationsRoute: LocationsRoute,
   PartnerRoute: PartnerRoute,

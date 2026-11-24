@@ -503,7 +503,10 @@ export type Database = {
           logo: string | null
           name: string
           name_key: string | null
+          owner_email: string | null
           owner_id: string | null
+          owner_name: string | null
+          owner_phone: string | null
           phone: string | null
           phone_key: string | null
           products: string[] | null
@@ -552,7 +555,10 @@ export type Database = {
           logo?: string | null
           name: string
           name_key?: string | null
+          owner_email?: string | null
           owner_id?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
           phone?: string | null
           phone_key?: string | null
           products?: string[] | null
@@ -601,7 +607,10 @@ export type Database = {
           logo?: string | null
           name?: string
           name_key?: string | null
+          owner_email?: string | null
           owner_id?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
           phone?: string | null
           phone_key?: string | null
           products?: string[] | null
@@ -660,8 +669,13 @@ export type Database = {
           created_at: string
           district_slug: string | null
           id: string
+          invite_sent_at: string | null
+          invite_token: string | null
           is_trusted: boolean | null
           locality_slug: string | null
+          owner_email: string | null
+          owner_name: string | null
+          owner_phone: string | null
           phone: string | null
           photo_url: string | null
           reject_reason: string | null
@@ -681,8 +695,13 @@ export type Database = {
           created_at?: string
           district_slug?: string | null
           id?: string
+          invite_sent_at?: string | null
+          invite_token?: string | null
           is_trusted?: boolean | null
           locality_slug?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
           phone?: string | null
           photo_url?: string | null
           reject_reason?: string | null
@@ -702,8 +721,13 @@ export type Database = {
           created_at?: string
           district_slug?: string | null
           id?: string
+          invite_sent_at?: string | null
+          invite_token?: string | null
           is_trusted?: boolean | null
           locality_slug?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
           phone?: string | null
           photo_url?: string | null
           reject_reason?: string | null

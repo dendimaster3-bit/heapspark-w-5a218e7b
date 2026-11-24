@@ -125,6 +125,13 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     <NavigationMenuTrigger>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
+                        <ListItem
+                          to="/invite-business"
+                          title="Invite a Business"
+                        >
+                          Add a business and invite the owner to claim. Earn
+                          rewards when they upgrade.
+                        </ListItem>
                         <ListItem to="/categories" title="Categories">
                           Browse all 17 local business categories across
                           Mauritius.
@@ -312,6 +319,13 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       Referral Program
                     </Link>
                     <Link
+                      to="/invite-business"
+                      onClick={() => setIsOpen(false)}
+                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
+                    >
+                      Invite a Business
+                    </Link>
+                    <Link
                       to="/contact"
                       onClick={() => setIsOpen(false)}
                       className="px-3 py-2 rounded-md hover:bg-muted font-semibold mt-2"
@@ -411,6 +425,14 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                   className="hover:text-white transition-colors"
                 >
                   How reviews work
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/invite-business"
+                  className="hover:text-white transition-colors"
+                >
+                  Invite a Business
                 </Link>
               </li>
             </ul>
