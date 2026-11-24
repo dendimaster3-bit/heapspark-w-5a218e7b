@@ -31,7 +31,9 @@ const checkSchema = z.object({
 
 export const checkBusinessDuplicates = createServerFn({ method: "GET" })
   .validator((d) => checkSchema.parse(d))
-  .handler(async ({ data }) => checkDuplicates(data.name, data.phone, data.district_slug));
+  .handler(async ({ data }) =>
+    checkDuplicates(data.name, data.phone, data.district_slug),
+  );
 
 const submitSchema = z.object({
   name: z.string().min(1).max(200),
@@ -49,7 +51,9 @@ const submitSchema = z.object({
 export const submitCommunityBusinessFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => submitSchema.parse(d))
-  .handler(async ({ data, context }) => submitCommunityBusiness(context.userId, data));
+  .handler(async ({ data, context }) =>
+    submitCommunityBusiness(context.userId, data),
+  );
 
 const claimSchema = z.object({
   business_id: z.string().uuid(),
@@ -78,18 +82,28 @@ export const submitRemovalFn = createServerFn({ method: "POST" })
 // ── Admin actions ──
 
 const idSchema = z.object({ id: z.string().uuid() });
-const rejectSubSchema = z.object({ id: z.string().uuid(), reason: z.string().min(1) });
-const calledSchema = z.object({ id: z.string().uuid(), notes: z.string().optional() });
+const rejectSubSchema = z.object({
+  id: z.string().uuid(),
+  reason: z.string().min(1),
+});
+const calledSchema = z.object({
+  id: z.string().uuid(),
+  notes: z.string().optional(),
+});
 
 export const approveCommunitySubmissionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => idSchema.parse(d))
-  .handler(async ({ data, context }) => approveCommunitySubmission(context.userId, data.id));
+  .handler(async ({ data, context }) =>
+    approveCommunitySubmission(context.userId, data.id),
+  );
 
 export const rejectCommunitySubmissionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => rejectSubSchema.parse(d))
-  .handler(async ({ data, context }) => rejectCommunitySubmission(context.userId, data.id, data.reason));
+  .handler(async ({ data, context }) =>
+    rejectCommunitySubmission(context.userId, data.id, data.reason),
+  );
 
 export const approveClaimFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -99,17 +113,23 @@ export const approveClaimFn = createServerFn({ method: "POST" })
 export const rejectClaimFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => rejectSubSchema.parse(d))
-  .handler(async ({ data, context }) => rejectClaim(context.userId, data.id, data.reason));
+  .handler(async ({ data, context }) =>
+    rejectClaim(context.userId, data.id, data.reason),
+  );
 
 export const markClaimCalledFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => calledSchema.parse(d))
-  .handler(async ({ data, context }) => markClaimCalled(context.userId, data.id, data.notes ?? ""));
+  .handler(async ({ data, context }) =>
+    markClaimCalled(context.userId, data.id, data.notes ?? ""),
+  );
 
 export const approveRemovalFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => idSchema.parse(d))
-  .handler(async ({ data, context }) => approveRemoval(context.userId, data.id));
+  .handler(async ({ data, context }) =>
+    approveRemoval(context.userId, data.id),
+  );
 
 export const rejectRemovalFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -122,8 +142,9 @@ export const getContributorBusinessesFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => getContributorBusinesses(context.userId));
 
-export const getTopContributorsFn = createServerFn({ method: "GET" })
-  .handler(async () => getTopContributors());
+export const getTopContributorsFn = createServerFn({ method: "GET" }).handler(
+  async () => getTopContributors(),
+);
 
 export const getAdminCommunitySubmissionsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

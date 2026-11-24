@@ -299,26 +299,53 @@ export type Database = {
       }
       business_claims: {
         Row: {
+          brn: string | null
           business_id: string
+          called_at: string | null
+          called_notes: string | null
+          called_owner: boolean
           created_at: string
+          doc_url: string | null
           id: string
           notes: string | null
+          phone_to_call: string | null
+          reject_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: string
           user_id: string
         }
         Insert: {
+          brn?: string | null
           business_id: string
+          called_at?: string | null
+          called_notes?: string | null
+          called_owner?: boolean
           created_at?: string
+          doc_url?: string | null
           id?: string
           notes?: string | null
+          phone_to_call?: string | null
+          reject_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string
           user_id: string
         }
         Update: {
+          brn?: string | null
           business_id?: string
+          called_at?: string | null
+          called_notes?: string | null
+          called_owner?: boolean
           created_at?: string
+          doc_url?: string | null
           id?: string
           notes?: string | null
+          phone_to_call?: string | null
+          reject_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string
           user_id?: string
         }

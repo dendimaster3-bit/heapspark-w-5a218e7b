@@ -36,7 +36,9 @@ export default function AddBusinessPage() {
   });
   const [isOwnBusiness, setIsOwnBusiness] = useState(false);
   const [confirmPublic, setConfirmPublic] = useState(false);
-  const [dupMatches, setDupMatches] = useState<{ name: string; slug: string; district_slug: string | null }[]>([]);
+  const [dupMatches, setDupMatches] = useState<
+    { name: string; slug: string; district_slug: string | null }[]
+  >([]);
   const [phoneTaken, setPhoneTaken] = useState(false);
 
   const { data: categories } = useQuery({
@@ -50,11 +52,13 @@ export default function AddBusinessPage() {
     staleTime: 1000 * 60 * 10,
   });
   const { data: localities } = useQuery({
-    queryKey: ["localities", form.district_slug],
-    queryFn: () => getLocalities({ data: { district_slug: form.district_slug } }),
-    enabled: !!form.district_slug,
+    queryKey: ["localities"],
+    queryFn: () => getLocalities(),
     staleTime: 1000 * 60 * 10,
   });
+  const districtLocalities = (localities ?? []).filter(
+    (l) => l.district_slug === form.district_slug,
+  );
   const { data: leaderboard } = useQuery({
     queryKey: ["top-contributors"],
     queryFn: () => getTopContributorsFn(),
@@ -71,7 +75,11 @@ export default function AddBusinessPage() {
     const t = setTimeout(async () => {
       try {
         const res = await checkBusinessDuplicates({
-          data: { name: form.name, phone: form.phone || form.whatsapp, district_slug: form.district_slug },
+          data: {
+            name: form.name,
+            phone: form.phone || form.whatsapp,
+            district_slug: form.district_slug,
+          },
         });
         setDupMatches(res.matches);
         setPhoneTaken(res.phoneTaken);
@@ -91,7 +99,18 @@ export default function AddBusinessPage() {
             ? "Thanks! Your business is live. You'll earn rewards if the owner claims and upgrades."
             : "Thanks! We'll check it and put it live. You'll earn rewards if the owner claims it and upgrades.",
         );
-        setForm({ name: "", category_slug: "", subcategory: "", district_slug: "", locality_slug: "", address: "", phone: "", whatsapp: "", website: "", photo_url: "" });
+        setForm({
+          name: "",
+          category_slug: "",
+          subcategory: "",
+          district_slug: "",
+          locality_slug: "",
+          address: "",
+          phone: "",
+          whatsapp: "",
+          website: "",
+          photo_url: "",
+        });
         setConfirmPublic(false);
       } else {
         toast.error(res.error ?? "Failed to submit");
@@ -133,16 +152,23 @@ export default function AddBusinessPage() {
           <div className="text-center space-y-6">
             <h1 className="text-3xl md:text-4xl font-bold">Add a Business</h1>
             <p className="text-lg text-muted-foreground">
-              Sign in to add a local business to Heapspark. You'll earn rewards if the owner claims it and upgrades.
+              Sign in to add a local business to Heapspark. You'll earn rewards
+              if the owner claims it and upgrades.
             </p>
             <div className="flex justify-center gap-3">
-              <Button onClick={() => setAuthOpen(true)} size="lg">Sign in / Sign up</Button>
+              <Button onClick={() => setAuthOpen(true)} size="lg">
+                Sign in / Sign up
+              </Button>
               <Button asChild variant="outline" size="lg">
                 <Link to="/for-businesses">List your own business</Link>
               </Button>
             </div>
           </div>
-          <AuthDialog open={authOpen} onOpenChange={setAuthOpen} defaultMode="signup" />
+          <AuthDialog
+            open={authOpen}
+            onOpenChange={setAuthOpen}
+            defaultMode="signup"
+          />
         </div>
       </>
     );
@@ -159,7 +185,8 @@ export default function AddBusinessPage() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl md:text-4xl font-bold">Add a Business</h1>
           <p className="text-muted-foreground">
-            Know a local business that's not on Heapspark yet? Add it and earn rewards when the owner claims it and upgrades.
+            Know a local business that's not on Heapspark yet? Add it and earn
+            rewards when the owner claims it and upgrades.
           </p>
         </div>
 
@@ -182,21 +209,23 @@ export default function AddBusinessPage() {
                 {dupMatches.map((m) => (
                   <Link
                     key={m.slug}
-                    to="/business/$businessSlug"
-                    params={{ businessSlug: m.slug }}
+                    to={`/business/${m.slug}`}
                     className="block text-sm text-primary hover:underline"
                   >
-                    {m.name}{m.district_slug ? ` · ${m.district_slug}` : ""} · View
+                    {m.name}
+                    {m.district_slug ? ` · ${m.district_slug}` : ""} · View
                   </Link>
                 ))}
                 <p className="text-xs text-muted-foreground">
-                  Is this a different business? Tell us — continue submitting and our team will check.
+                  Is this a different business? Tell us — continue submitting
+                  and our team will check.
                 </p>
               </div>
             )}
             {phoneTaken && (
               <p className="text-sm text-destructive flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4" /> This phone number is already used by another business.
+                <AlertCircle className="w-4 h-4" /> This phone number is already
+                used by another business.
               </p>
             )}
           </div>
@@ -208,12 +237,16 @@ export default function AddBusinessPage() {
                 id="category"
                 required
                 value={form.category_slug}
-                onChange={(e) => setForm({ ...form, category_slug: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, category_slug: e.target.value })
+                }
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">Select category</option>
                 {categories?.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.name}</option>
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -222,7 +255,9 @@ export default function AddBusinessPage() {
               <Input
                 id="subcategory"
                 value={form.subcategory}
-                onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, subcategory: e.target.value })
+                }
                 placeholder="e.g. Restaurants"
               />
             </div>
@@ -235,12 +270,20 @@ export default function AddBusinessPage() {
                 id="district"
                 required
                 value={form.district_slug}
-                onChange={(e) => setForm({ ...form, district_slug: e.target.value, locality_slug: "" })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    district_slug: e.target.value,
+                    locality_slug: "",
+                  })
+                }
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">Select district</option>
                 {districts?.map((d) => (
-                  <option key={d.slug} value={d.slug}>{d.name}</option>
+                  <option key={d.slug} value={d.slug}>
+                    {d.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -250,13 +293,17 @@ export default function AddBusinessPage() {
                 id="locality"
                 required
                 value={form.locality_slug}
-                onChange={(e) => setForm({ ...form, locality_slug: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, locality_slug: e.target.value })
+                }
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 disabled={!form.district_slug}
               >
                 <option value="">Select locality</option>
-                {localities?.map((l) => (
-                  <option key={l.slug} value={l.slug}>{l.name}</option>
+                {districtLocalities.map((l) => (
+                  <option key={l.slug} value={l.slug}>
+                    {l.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -308,7 +355,9 @@ export default function AddBusinessPage() {
               <Input
                 id="photo"
                 value={form.photo_url}
-                onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, photo_url: e.target.value })
+                }
                 placeholder="https://..."
               />
             </div>
@@ -322,7 +371,9 @@ export default function AddBusinessPage() {
                 onChange={(e) => setIsOwnBusiness(e.target.checked)}
                 className="mt-1"
               />
-              <span className="text-sm">This is my own business (takes me to List Your Business instead)</span>
+              <span className="text-sm">
+                This is my own business (takes me to List Your Business instead)
+              </span>
             </label>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
@@ -332,11 +383,18 @@ export default function AddBusinessPage() {
                 className="mt-1"
                 required
               />
-              <span className="text-sm">These are public business details, not someone's private information.</span>
+              <span className="text-sm">
+                These are public business details, not someone's private
+                information.
+              </span>
             </label>
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitMutation.isPending}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={submitMutation.isPending}
+          >
             {submitMutation.isPending ? "Submitting…" : "Add this business"}
           </Button>
         </form>
@@ -346,13 +404,19 @@ export default function AddBusinessPage() {
           <Card>
             <CardContent className="pt-6">
               <h2 className="text-lg font-bold flex items-center gap-2 mb-4">
-                <Trophy className="w-5 h-5 text-primary" /> Top Contributors This Month
+                <Trophy className="w-5 h-5 text-primary" /> Top Contributors
+                This Month
               </h2>
               <div className="space-y-2">
                 {leaderboard.slice(0, 5).map((entry, i) => (
-                  <div key={entry.user_id} className="flex items-center justify-between text-sm">
+                  <div
+                    key={entry.user_id}
+                    className="flex items-center justify-between text-sm"
+                  >
                     <span className="flex items-center gap-2">
-                      <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${i < 3 ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                      <span
+                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${i < 3 ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+                      >
                         {i + 1}
                       </span>
                       {entry.full_name}
