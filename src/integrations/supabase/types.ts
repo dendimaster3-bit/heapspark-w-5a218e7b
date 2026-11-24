@@ -273,6 +273,30 @@ export type Database = {
           },
         ]
       }
+      blocked_business_keys: {
+        Row: {
+          created_at: string
+          id: string
+          name_key: string | null
+          phone_key: string | null
+          reason: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name_key?: string | null
+          phone_key?: string | null
+          reason?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name_key?: string | null
+          phone_key?: string | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
       business_claims: {
         Row: {
           business_id: string
@@ -422,8 +446,13 @@ export type Database = {
       }
       businesses: {
         Row: {
+          added_by_user_id: string | null
+          added_via: string | null
           address: string | null
+          brn: string | null
           category_slug: string
+          claim_doc_url: string | null
+          claim_phone: string | null
           claim_status: string | null
           cover: string | null
           created_at: string
@@ -446,12 +475,15 @@ export type Database = {
           locked_price_rs: number | null
           logo: string | null
           name: string
+          name_key: string | null
           owner_id: string | null
           phone: string | null
+          phone_key: string | null
           products: string[] | null
           promo_offer: string | null
           rating: number | null
           referred_by_code: string | null
+          removal_hidden: boolean | null
           review_count: number
           services: string[] | null
           slug: string
@@ -463,8 +495,13 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          added_by_user_id?: string | null
+          added_via?: string | null
           address?: string | null
+          brn?: string | null
           category_slug: string
+          claim_doc_url?: string | null
+          claim_phone?: string | null
           claim_status?: string | null
           cover?: string | null
           created_at?: string
@@ -487,12 +524,15 @@ export type Database = {
           locked_price_rs?: number | null
           logo?: string | null
           name: string
+          name_key?: string | null
           owner_id?: string | null
           phone?: string | null
+          phone_key?: string | null
           products?: string[] | null
           promo_offer?: string | null
           rating?: number | null
           referred_by_code?: string | null
+          removal_hidden?: boolean | null
           review_count?: number
           services?: string[] | null
           slug: string
@@ -504,8 +544,13 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          added_by_user_id?: string | null
+          added_via?: string | null
           address?: string | null
+          brn?: string | null
           category_slug?: string
+          claim_doc_url?: string | null
+          claim_phone?: string | null
           claim_status?: string | null
           cover?: string | null
           created_at?: string
@@ -528,12 +573,15 @@ export type Database = {
           locked_price_rs?: number | null
           logo?: string | null
           name?: string
+          name_key?: string | null
           owner_id?: string | null
           phone?: string | null
+          phone_key?: string | null
           products?: string[] | null
           promo_offer?: string | null
           rating?: number | null
           referred_by_code?: string | null
+          removal_hidden?: boolean | null
           review_count?: number
           services?: string[] | null
           slug?: string
@@ -575,6 +623,80 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      community_submissions: {
+        Row: {
+          address: string | null
+          business_id: string | null
+          business_name: string
+          category_slug: string | null
+          created_at: string
+          district_slug: string | null
+          id: string
+          is_trusted: boolean | null
+          locality_slug: string | null
+          phone: string | null
+          photo_url: string | null
+          reject_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          subcategory: string | null
+          user_id: string
+          website: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          address?: string | null
+          business_id?: string | null
+          business_name: string
+          category_slug?: string | null
+          created_at?: string
+          district_slug?: string | null
+          id?: string
+          is_trusted?: boolean | null
+          locality_slug?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          reject_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          subcategory?: string | null
+          user_id: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          business_id?: string | null
+          business_name?: string
+          category_slug?: string | null
+          created_at?: string
+          district_slug?: string | null
+          id?: string
+          is_trusted?: boolean | null
+          locality_slug?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          reject_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          subcategory?: string | null
+          user_id?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_submissions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contact_messages: {
         Row: {
@@ -2029,6 +2151,53 @@ export type Database = {
           },
         ]
       }
+      removal_requests: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          name: string | null
+          phone_or_email: string | null
+          reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone_or_email?: string | null
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone_or_email?: string | null
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "removal_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       review_reports: {
         Row: {
           created_at: string
@@ -2429,6 +2598,11 @@ export type Database = {
           blaze_annual_rs: number | null
           blaze_monthly_rs: number | null
           category_spot_rs: number
+          community_add_on: boolean | null
+          community_daily_limit: number | null
+          community_duplicate_rule: string | null
+          community_trusted_after: number | null
+          contributor_claim_bonus_rs: number | null
           creator_business_autoapprove_days: number
           creator_changes_rounds: number
           creator_credit_bonus_pct: number
@@ -2483,6 +2657,11 @@ export type Database = {
           blaze_annual_rs?: number | null
           blaze_monthly_rs?: number | null
           category_spot_rs?: number
+          community_add_on?: boolean | null
+          community_daily_limit?: number | null
+          community_duplicate_rule?: string | null
+          community_trusted_after?: number | null
+          contributor_claim_bonus_rs?: number | null
           creator_business_autoapprove_days?: number
           creator_changes_rounds?: number
           creator_credit_bonus_pct?: number
@@ -2537,6 +2716,11 @@ export type Database = {
           blaze_annual_rs?: number | null
           blaze_monthly_rs?: number | null
           category_spot_rs?: number
+          community_add_on?: boolean | null
+          community_daily_limit?: number | null
+          community_duplicate_rule?: string | null
+          community_trusted_after?: number | null
+          contributor_claim_bonus_rs?: number | null
           creator_business_autoapprove_days?: number
           creator_changes_rounds?: number
           creator_credit_bonus_pct?: number
