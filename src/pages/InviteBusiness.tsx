@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle2, Mail, Gift, TrendingUp, Copy, Send } from "lucide-react";
+import {
+  CheckCircle2,
+  Mail,
+  TrendingUp,
+  Copy,
+  Send,
+  MessageCircle,
+  Share2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/lib/router-compat";
 import { useAuthSession } from "@/hooks/use-auth-session";
@@ -92,12 +100,36 @@ export default function InviteBusinessPage() {
     inviteMutation.mutate();
   };
 
+  const shareWhatsApp = (link: string, bizName: string) => {
+    const msg = encodeURIComponent(
+      `Hi! Your business "${bizName}" is now listed on Heapspark. Claim it free here: ${link}`,
+    );
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
+  };
+
+  const shareNative = async (link: string, bizName: string) => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Claim ${bizName} on Heapspark`,
+          text: `Your business "${bizName}" is on Heapspark. Claim it free:`,
+          url: link,
+        });
+      } catch {
+        /* user cancelled */
+      }
+    } else {
+      navigator.clipboard?.writeText(link);
+      toast.success("Link copied");
+    }
+  };
+
   if (!user) {
     return (
       <>
         <SEOHead
           title="Invite a Business to Claim — Heapspark"
-          description="Add a local business and invite the owner to claim it. Earn Rs 100 credit plus monthly cash rewards when they upgrade."
+          description="Add a local business and invite the owner to claim it. Earn monthly cash rewards when they upgrade."
           canonical="/invite-business"
         />
         <div className="container max-w-2xl py-16">
@@ -107,8 +139,7 @@ export default function InviteBusinessPage() {
             </h1>
             <p className="text-lg text-muted-foreground">
               Add a local business and send the owner a claim link. When they
-              claim and upgrade, you earn <strong>Rs 100 credit</strong> plus{" "}
-              <strong>monthly cash rewards</strong>.
+              upgrade, you earn <strong>monthly cash rewards</strong>.
             </p>
             <div className="flex justify-center gap-3">
               <Button onClick={() => setAuthOpen(true)} size="lg">
@@ -142,27 +173,61 @@ export default function InviteBusinessPage() {
           <h1 className="text-3xl font-bold">Invite sent!</h1>
           <p className="text-muted-foreground">
             We emailed the owner of <strong>{result.business_name}</strong> a
-            link to claim their listing. You'll earn Rs 100 credit when they
-            claim, plus monthly cash rewards when they upgrade to Spark or
-            Blaze.
+            link to claim their listing. You'll earn monthly cash rewards when
+            they upgrade to Spark or Blaze.
           </p>
+
           {result.invite_link && (
-            <div className="flex items-center justify-center gap-2">
-              <code className="text-sm bg-muted px-3 py-2 rounded-md">
-                {result.invite_link}
-              </code>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  navigator.clipboard?.writeText(result.invite_link ?? "");
-                  toast.success("Link copied");
-                }}
-              >
-                <Copy className="w-4 h-4" />
-              </Button>
+            <div className="space-y-4">
+              <p className="text-sm font-semibold">
+                Share this link directly with the owner:
+              </p>
+              <div className="flex items-center justify-center gap-2">
+                <code className="text-xs sm:text-sm bg-muted px-3 py-2 rounded-md break-all max-w-md text-left">
+                  {result.invite_link}
+                </code>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(result.invite_link ?? "");
+                    toast.success("Link copied");
+                  }}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  size="lg"
+                  className="bg-[#25D366] hover:bg-[#1ebe5d] text-white"
+                  onClick={() =>
+                    shareWhatsApp(
+                      result.invite_link ?? "",
+                      result.business_name ?? "",
+                    )
+                  }
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Share on WhatsApp
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() =>
+                    shareNative(
+                      result.invite_link ?? "",
+                      result.business_name ?? "",
+                    )
+                  }
+                >
+                  <Share2 className="w-5 h-5 mr-2" />
+                  Share link
+                </Button>
+              </div>
             </div>
           )}
+
           <div className="flex justify-center gap-3 pt-4">
             <Button onClick={() => setResult(null)}>
               Invite another business
@@ -180,7 +245,7 @@ export default function InviteBusinessPage() {
     <>
       <SEOHead
         title="Invite a Business to Claim — Heapspark"
-        description="Add a local business and invite the owner to claim it. Earn Rs 100 credit plus monthly cash rewards when they upgrade."
+        description="Add a local business and invite the owner to claim it. Earn monthly cash rewards when they upgrade."
         canonical="/invite-business"
       />
       <div className="container max-w-2xl py-10 space-y-8">
@@ -195,16 +260,7 @@ export default function InviteBusinessPage() {
         </div>
 
         {/* Rewards explainer */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Card>
-            <CardContent className="pt-5 text-center space-y-1">
-              <Gift className="w-6 h-6 text-primary mx-auto" />
-              <p className="font-semibold text-sm">Rs 100 credit</p>
-              <p className="text-xs text-muted-foreground">
-                When the owner claims
-              </p>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Card>
             <CardContent className="pt-5 text-center space-y-1">
               <TrendingUp className="w-6 h-6 text-primary mx-auto" />
@@ -375,8 +431,9 @@ export default function InviteBusinessPage() {
             <div>
               <h3 className="font-semibold text-lg">Owner contact</h3>
               <p className="text-sm text-muted-foreground">
-                We'll email the owner a link to claim this listing. You earn
-                rewards when they claim and upgrade.
+                We'll email the owner a link to claim this listing. You'll also
+                get a shareable link to send them directly. You earn rewards
+                when they claim and upgrade.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

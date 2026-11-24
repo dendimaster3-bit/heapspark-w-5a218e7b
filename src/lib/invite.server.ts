@@ -1,12 +1,11 @@
 /**
  * Phase 15b: invite-to-claim server helpers.
  * A contributor adds a business + the owner's contact, then we email the owner
- * a claim link. When the owner claims, the contributor gets Rs 100 credit and
- * recurring monthly referral rewards when the owner upgrades to Spark/Blaze.
+ * a claim link. When the owner upgrades to Spark/Blaze, the contributor earns
+ * recurring monthly referral rewards via the payment callback.
  */
 import type { Database } from "@/integrations/supabase/types";
 import { getOrCreateReferralCode, isSuperadmin } from "./referral-core.server";
-import { addCredit } from "./credit.server";
 import { notify, notifySuperadmins } from "./notifications.server";
 import { getCommunitySettings } from "./community.server";
 
@@ -347,85 +346,15 @@ export async function resendInvite(
 }
 
 /**
- * When a claim is approved, award the contributor Rs 100 credit.
- * Called from the existing approveClaim flow — exposed here for reuse.
+ * When a claim is approved, the contributor no longer receives a credit bonus
+ * (removed per request). Recurring referral rewards still apply when the
+ * owner upgrades to Spark/Blaze. Kept as a no-op for backward compatibility.
  */
 export async function awardContributorBonusOnClaim(
-  businessId: string,
-  claimerUserId: string,
+  _businessId: string,
+  _claimerUserId: string,
 ): Promise<void> {
-  const db = await adminClient();
-  const settings = await getCommunitySettings();
-  const { data: biz } = await db
-    .from("businesses")
-    .select("added_by_user_id, name_key, phone_key, name")
-    .eq("id", businessId)
-    .maybeSingle();
-  const b = biz as {
-    added_by_user_id: string | null;
-    name_key: string | null;
-    phone_key: string | null;
-    name: string;
-  } | null;
-  if (!b?.added_by_user_id || b.added_by_user_id === claimerUserId) return;
-
-  // Self-referral guard
-  const { data: cp } = await db
-    .from("profiles")
-    .select("email, phone")
-    .eq("id", b.added_by_user_id)
-    .maybeSingle();
-  const { data: lp } = await db
-    .from("profiles")
-    .select("email, phone")
-    .eq("id", claimerUserId)
-    .maybeSingle();
-  const c = (cp ?? {}) as { email?: string | null; phone?: string | null };
-  const l = (lp ?? {}) as { email?: string | null; phone?: string | null };
-  if (c.email && l.email && c.email.toLowerCase() === l.email.toLowerCase())
-    return;
-  if (c.phone && l.phone && c.phone === l.phone) return;
-
-  const { data: cb } = await db
-    .from("payout_accounts")
-    .select("account_number")
-    .eq("user_id", b.added_by_user_id)
-    .maybeSingle();
-  const { data: lb } = await db
-    .from("payout_accounts")
-    .select("account_number")
-    .eq("user_id", claimerUserId)
-    .maybeSingle();
-  if (
-    (cb as { account_number?: string } | null)?.account_number &&
-    (lb as { account_number?: string } | null)?.account_number &&
-    (cb as { account_number: string }).account_number ===
-      (lb as { account_number: string }).account_number
-  )
-    return;
-
-  const { data: existing } = await db
-    .from("account_credits")
-    .select("id")
-    .eq("user_id", b.added_by_user_id)
-    .eq("source", "contributor_bonus")
-    .eq("note", businessId)
-    .maybeSingle();
-  if (existing) return;
-
-  await addCredit(
-    b.added_by_user_id,
-    settings.contributor_claim_bonus_rs,
-    "contributor_bonus",
-    businessId,
-  );
-  await notify({
-    userId: b.added_by_user_id,
-    event: "contributor_bonus",
-    title: `Rs ${settings.contributor_claim_bonus_rs} credit added`,
-    body: `Your invited business "${b.name}" was claimed. Credit added to your account.`,
-    link: "/dashboard/referrals",
-  });
+  // No-op: Rs 100 credit removed. Referral rewards handled by payment callback.
 }
 
 export { isSuperadmin };

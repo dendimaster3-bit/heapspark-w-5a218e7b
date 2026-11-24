@@ -10,7 +10,7 @@ export const Route = createFileRoute("/invite-business")({
       {
         name: "description",
         content:
-          "Add a local business and invite the owner to claim it. Earn Rs 100 credit plus monthly cash rewards when they upgrade.",
+          "Add a local business and invite the owner to claim it. Earn monthly cash rewards when they upgrade.",
       },
       {
         property: "og:title",

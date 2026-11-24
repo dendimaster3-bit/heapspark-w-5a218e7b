@@ -4,7 +4,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { getOrCreateReferralCode, isSuperadmin } from "./referral-core.server";
-import { addCredit } from "./credit.server";
 import { notify, notifySuperadmins } from "./notifications.server";
 
 async function adminClient() {
@@ -564,71 +563,7 @@ export async function approveClaim(
     })
     .eq("id", claimId);
 
-  const { data: biz } = await db
-    .from("businesses")
-    .select("added_by_user_id, name_key, phone_key, name")
-    .eq("id", claim.business_id)
-    .maybeSingle();
-  const settings = await getCommunitySettings();
-  if (biz?.added_by_user_id && biz.added_by_user_id !== claim.user_id) {
-    const { data: contributorProfile } = await db
-      .from("profiles")
-      .select("email, phone")
-      .eq("id", biz.added_by_user_id)
-      .maybeSingle();
-    const { data: claimerProfile } = await db
-      .from("profiles")
-      .select("email, phone")
-      .eq("id", claim.user_id)
-      .maybeSingle();
-    const cp = (contributorProfile ?? {}) as ProfileLite;
-    const clp = (claimerProfile ?? {}) as ProfileLite;
-    const emailMatch =
-      cp.email &&
-      clp.email &&
-      cp.email.toLowerCase() === clp.email.toLowerCase();
-    const phoneMatch = cp.phone && clp.phone && cp.phone === clp.phone;
-    if (!emailMatch && !phoneMatch) {
-      const { data: cb } = await db
-        .from("payout_accounts")
-        .select("account_number")
-        .eq("user_id", biz.added_by_user_id)
-        .maybeSingle();
-      const { data: lb } = await db
-        .from("payout_accounts")
-        .select("account_number")
-        .eq("user_id", claim.user_id)
-        .maybeSingle();
-      const bankMatch =
-        cb?.account_number &&
-        lb?.account_number &&
-        cb.account_number === lb.account_number;
-      if (!bankMatch) {
-        const { data: existingBonus } = await db
-          .from("account_credits")
-          .select("id")
-          .eq("user_id", biz.added_by_user_id)
-          .eq("source", "contributor_bonus")
-          .eq("note", claim.business_id)
-          .maybeSingle();
-        if (!existingBonus) {
-          await addCredit(
-            biz.added_by_user_id,
-            settings.contributor_claim_bonus_rs,
-            "contributor_bonus",
-            claim.business_id,
-          );
-          await notify({
-            userId: biz.added_by_user_id,
-            event: "contributor_bonus",
-            title: "Rs 100 credit added",
-            body: `Your added business was claimed. Rs ${settings.contributor_claim_bonus_rs} credit added.`,
-            link: "/dashboard/referrals",
-          });
-        }
-      }
-    }
-  }
+  // Rs 100 contributor credit removed per request — recurring referral rewards remain.
 
   await notify({
     userId: claim.user_id,
