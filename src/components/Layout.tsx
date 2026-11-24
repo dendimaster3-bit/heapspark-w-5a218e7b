@@ -147,7 +147,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                           to="/offer/smart-website"
                           title="Smart Website"
                         >
-                          1-page and 5-page fast business websites.
+                          Unlimited-page fast business websites.
                         </ListItem>
                         <ListItem
                           to="/software/heapspark-ai"

@@ -72,7 +72,7 @@ function buildRail(
         },
         {
           name: "Smart Website",
-          tagline: "Fast 1-page & 5-page websites built for your business",
+          tagline: "Fast unlimited-page websites built for your business",
           href: "/offer/smart-website",
           badge: "On Heapspark",
         },
