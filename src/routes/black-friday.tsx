@@ -234,7 +234,7 @@ function BfcmPage() {
             {
               icon: <Star className="w-6 h-6" />,
               title: "Heapspark Listing",
-              desc: "Listed across all 16 niches & categories on Mauritius' local directory.",
+              desc: "Listed on Heapspark platform. Verified profile on Mauritius' local business directory.",
             },
             {
               icon: <Smartphone className="w-6 h-6" />,
@@ -255,6 +255,50 @@ function BfcmPage() {
               </p>
             </div>
           ))}
+        </div>
+
+        {/* Eligible Niches / Categories */}
+        <div className="mt-12 bg-[#121418] border border-zinc-800 rounded-2xl p-6 sm:p-8">
+          <div className="text-center max-w-2xl mx-auto mb-6">
+            <span className="inline-block text-[#fc6602] text-xs font-bold uppercase tracking-wider mb-1">
+              Who can apply
+            </span>
+            <h3 className="text-xl sm:text-2xl font-bold">
+              All 16 Eligible Niches &amp; Categories
+            </h3>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+              Open to any local service or retail business across Mauritius (no
+              ecommerce websites).
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
+            {[
+              "Restaurants & Food",
+              "Beauty & Wellness",
+              "Automotive",
+              "Home Services",
+              "Construction & Trades",
+              "Health & Medical",
+              "Professional Services",
+              "Shopping & Retail",
+              "Fitness & Sports",
+              "Hotels & Accommodation",
+              "Tourism & Activities",
+              "Education & Training",
+              "Technology",
+              "Real Estate",
+              "Financial Services",
+              "Events & Entertainment",
+            ].map((niche) => (
+              <div
+                key={niche}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0b0c0e] border border-zinc-800/80 text-xs sm:text-sm text-zinc-200"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#fc6602] shrink-0" />
+                <span className="truncate">{niche}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="mt-8 bg-[#121418] border border-zinc-800 rounded-2xl p-6 text-center">
