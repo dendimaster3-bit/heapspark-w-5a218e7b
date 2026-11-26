@@ -51,6 +51,7 @@ export interface BfcmClaimInput {
   business_name: string;
   email: string;
   whatsapp?: string;
+  referral_code?: string;
   ip?: string;
 }
 
@@ -82,6 +83,7 @@ export async function submitBfcmClaim(
     business_name: input.business_name.trim().slice(0, 200),
     email: input.email.trim().toLowerCase().slice(0, 200),
     whatsapp: input.whatsapp?.trim().slice(0, 30) || null,
+    referral_code: input.referral_code?.trim().slice(0, 50) || null,
     ip: input.ip ?? null,
   });
   if (error) return { ok: false, error: error.message };

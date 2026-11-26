@@ -280,6 +280,7 @@ export type Database = {
           email: string
           id: string
           ip: string | null
+          referral_code: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -288,6 +289,7 @@ export type Database = {
           email: string
           id?: string
           ip?: string | null
+          referral_code?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -296,6 +298,7 @@ export type Database = {
           email?: string
           id?: string
           ip?: string | null
+          referral_code?: string | null
           whatsapp?: string | null
         }
         Relationships: []

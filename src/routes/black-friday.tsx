@@ -81,6 +81,7 @@ function BfcmPage() {
   const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [referralCode, setReferralCode] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -90,6 +91,16 @@ function BfcmPage() {
     staleTime: 1000 * 30,
     refetchInterval: 1000 * 30,
   });
+
+  // Pre-fill referral code from the hs_ref cookie (set by /r/CODE links)
+  useEffect(() => {
+    try {
+      const match = document.cookie.match(/(?:^|;\s*)hs_ref=([^;]+)/);
+      if (match && match[1]) setReferralCode(decodeURIComponent(match[1]));
+    } catch {
+      /* cookie may be unavailable in sandboxed iframe */
+    }
+  }, []);
 
   const countdown = useCountdown(status?.end ?? "2026-11-30T23:59:59+04:00");
 
@@ -106,6 +117,7 @@ function BfcmPage() {
           business_name: businessName,
           email,
           whatsapp: whatsapp || undefined,
+          referral_code: referralCode || undefined,
         },
       }),
     onSuccess: (res) => {
@@ -393,6 +405,21 @@ function BfcmPage() {
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="+230 5xxx xxxx"
+                    className="bg-[#0b0c0e] border-zinc-700"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="bfcm-ref">
+                    Referral code{" "}
+                    <span className="text-zinc-500 font-normal">
+                      (optional)
+                    </span>
+                  </Label>
+                  <Input
+                    id="bfcm-ref"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value)}
+                    placeholder="e.g. PRIYA482"
                     className="bg-[#0b0c0e] border-zinc-700"
                   />
                 </div>

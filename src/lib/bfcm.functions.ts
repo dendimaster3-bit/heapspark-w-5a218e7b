@@ -27,6 +27,7 @@ export const submitBfcmClaimFn = createServerFn({ method: "POST" })
         business_name: z.string().min(2).max(200),
         email: z.string().email(),
         whatsapp: z.string().max(30).optional(),
+        referral_code: z.string().max(50).optional(),
       })
       .parse(data),
   )
