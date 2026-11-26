@@ -273,6 +273,33 @@ export type Database = {
           },
         ]
       }
+      bfcm_claims: {
+        Row: {
+          business_name: string
+          created_at: string
+          email: string
+          id: string
+          ip: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          business_name: string
+          created_at?: string
+          email: string
+          id?: string
+          ip?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          ip?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       blocked_business_keys: {
         Row: {
           created_at: string

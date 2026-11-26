@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, TrendingUp, Bell } from "lucide-react";
+import { Menu, TrendingUp, Bell, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 import { SidebarAdRails, MobileAdTicker } from "@/components/SidebarAdRails";
@@ -100,6 +100,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                         className={navigationMenuTriggerStyle()}
                       >
                         For Sale
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
+                    <Link to="/black-friday">
+                      <NavigationMenuLink
+                        className={`${navigationMenuTriggerStyle()} text-[#fc6602] font-bold`}
+                      >
+                        BFCM
                       </NavigationMenuLink>
                     </Link>
                   </NavigationMenuItem>
@@ -257,6 +266,14 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
                     >
                       For Sale
+                    </Link>
+                    <Link
+                      to="/black-friday"
+                      onClick={() => setIsOpen(false)}
+                      className="px-3 py-2 rounded-md hover:bg-muted font-bold text-[#fc6602] flex items-center gap-1.5"
+                    >
+                      <Zap className="w-4 h-4" />
+                      BFCM Offer
                     </Link>
                     <Link
                       to="/launchpad"

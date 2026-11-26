@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
+import { Route as BlackFridayRouteImport } from './routes/black-friday'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ClaimBusinessRouteImport } from './routes/claim-business'
@@ -106,6 +107,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AdvertiseRoute = AdvertiseRouteImport.update({
   id: '/advertise',
   path: '/advertise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlackFridayRoute = BlackFridayRouteImport.update({
+  id: '/black-friday',
+  path: '/black-friday',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -557,6 +563,7 @@ const CategoryCategorySlugDistrictSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/advertise': typeof AdvertiseRoute
+  '/black-friday': typeof BlackFridayRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
   '/claim-business': typeof ClaimBusinessRoute
@@ -642,6 +649,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/advertise': typeof AdvertiseRoute
+  '/black-friday': typeof BlackFridayRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
   '/claim-business': typeof ClaimBusinessRoute
@@ -727,6 +735,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/advertise': typeof AdvertiseRoute
+  '/black-friday': typeof BlackFridayRoute
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
   '/claim-business': typeof ClaimBusinessRoute
@@ -814,6 +823,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/advertise'
+    | '/black-friday'
     | '/categories'
     | '/checkout'
     | '/claim-business'
@@ -899,6 +909,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/advertise'
+    | '/black-friday'
     | '/categories'
     | '/checkout'
     | '/claim-business'
@@ -983,6 +994,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/advertise'
+    | '/black-friday'
     | '/categories'
     | '/checkout'
     | '/claim-business'
@@ -1070,6 +1082,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdvertiseRoute: typeof AdvertiseRoute
+  BlackFridayRoute: typeof BlackFridayRoute
   CategoriesRoute: typeof CategoriesRoute
   CheckoutRoute: typeof CheckoutRoute
   ClaimBusinessRoute: typeof ClaimBusinessRoute
@@ -1132,6 +1145,13 @@ declare module '@tanstack/react-router' {
       path: '/advertise'
       fullPath: '/advertise'
       preLoaderRoute: typeof AdvertiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/black-friday': {
+      id: '/black-friday'
+      path: '/black-friday'
+      fullPath: '/black-friday'
+      preLoaderRoute: typeof BlackFridayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -1879,6 +1899,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdvertiseRoute: AdvertiseRoute,
+  BlackFridayRoute: BlackFridayRoute,
   CategoriesRoute: CategoriesRoute,
   CheckoutRoute: CheckoutRoute,
   ClaimBusinessRoute: ClaimBusinessRoute,
