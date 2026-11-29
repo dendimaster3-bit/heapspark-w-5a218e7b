@@ -2034,6 +2034,8 @@ export type Database = {
           auto_credit_membership: boolean | null
           avatar_url: string | null
           created_at: string
+          deletion_requested: boolean
+          email_notifications: boolean
           email_prefs: Json
           full_name: string | null
           id: string
@@ -2041,12 +2043,16 @@ export type Database = {
           legacy_plan_name: string | null
           phone: string | null
           role: string
+          whatsapp: string | null
+          whatsapp_notifications: boolean
         }
         Insert: {
           active_mode?: string
           auto_credit_membership?: boolean | null
           avatar_url?: string | null
           created_at?: string
+          deletion_requested?: boolean
+          email_notifications?: boolean
           email_prefs?: Json
           full_name?: string | null
           id: string
@@ -2054,12 +2060,16 @@ export type Database = {
           legacy_plan_name?: string | null
           phone?: string | null
           role?: string
+          whatsapp?: string | null
+          whatsapp_notifications?: boolean
         }
         Update: {
           active_mode?: string
           auto_credit_membership?: boolean | null
           avatar_url?: string | null
           created_at?: string
+          deletion_requested?: boolean
+          email_notifications?: boolean
           email_prefs?: Json
           full_name?: string | null
           id?: string
@@ -2067,6 +2077,8 @@ export type Database = {
           legacy_plan_name?: string | null
           phone?: string | null
           role?: string
+          whatsapp?: string | null
+          whatsapp_notifications?: boolean
         }
         Relationships: []
       }

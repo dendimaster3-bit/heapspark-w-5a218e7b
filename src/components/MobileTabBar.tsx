@@ -72,9 +72,9 @@ export function MobileTabBar() {
 
         {session ? (
           <Link
-            to="/dashboard"
+            to="/account/profile"
             className={`flex flex-col items-center gap-0.5 text-[11px] font-medium transition-colors py-1 px-2 ${
-              pathname.startsWith("/dashboard")
+              pathname.startsWith("/account")
                 ? "text-primary font-semibold"
                 : "text-muted-foreground"
             }`}

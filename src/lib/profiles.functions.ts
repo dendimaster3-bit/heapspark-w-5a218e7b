@@ -1,6 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  getMyReviews as getMyReviewsFn,
+  editReview as editReviewFn,
+  removeReview as removeReviewFn,
+} from "./reviews.functions";
+
+export {
+  getMyReviewsFn as getMyReviews,
+  editReviewFn as editReview,
+  removeReviewFn as removeReview,
+};
 
 export type Profile = {
   id: string;
@@ -8,6 +19,10 @@ export type Profile = {
   full_name: string | null;
   avatar_url: string | null;
   phone: string | null;
+  whatsapp: string | null;
+  email_notifications: boolean;
+  whatsapp_notifications: boolean;
+  deletion_requested: boolean;
   role: "customer" | "business" | "superadmin";
   active_mode: "customer" | "business" | "admin";
   created_at: string;
@@ -63,11 +78,15 @@ export const getMyProfile = createServerFn({ method: "GET" })
     const { data } = await context.supabase
       .from("profiles")
       .select(
-        "id, email, full_name, avatar_url, phone, role, active_mode, created_at",
+        "id, full_name, avatar_url, phone, whatsapp, email_notifications, whatsapp_notifications, deletion_requested, role, active_mode, created_at",
       )
       .eq("id", context.userId)
       .maybeSingle();
-    return (data as Profile | null) ?? null;
+    if (!data) return null;
+    return {
+      ...data,
+      email: (context.claims?.email as string | undefined) ?? null,
+    } as Profile;
   });
 
 const modeSchema = z.object({

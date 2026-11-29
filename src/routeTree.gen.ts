@@ -30,7 +30,10 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as CategorySlugLocalitySlugRouteImport } from './routes/$categorySlug/$localitySlug'
 import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
+import { Route as AccountBusinessRouteImport } from './routes/account/business'
 import { Route as AccountProfileRouteImport } from './routes/account/profile'
+import { Route as AccountReferralsRouteImport } from './routes/account/referrals'
+import { Route as AccountSettingsRouteImport } from './routes/account/settings'
 import { Route as BusinessForSaleIndexRouteImport } from './routes/business-for-sale/index'
 import { Route as BusinessForSaleSaleSlugRouteImport } from './routes/business-for-sale/$saleSlug'
 import { Route as BusinessBusinessSlugRouteImport } from './routes/business/$businessSlug'
@@ -204,9 +207,24 @@ const AuthenticatedDashboardRouteRoute =
     path: '/dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AccountBusinessRoute = AccountBusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => AccountRoute,
+} as any)
 const AccountProfileRoute = AccountProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountReferralsRoute = AccountReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSettingsRoute = AccountSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AccountRoute,
 } as any)
 const BusinessForSaleIndexRoute = BusinessForSaleIndexRouteImport.update({
@@ -600,7 +618,10 @@ export interface FileRoutesByFullPath {
   '/terms-conditions': typeof TermsConditionsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/account/business': typeof AccountBusinessRoute
   '/account/profile': typeof AccountProfileRoute
+  '/account/referrals': typeof AccountReferralsRoute
+  '/account/settings': typeof AccountSettingsRoute
   '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -687,7 +708,10 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/account/business': typeof AccountBusinessRoute
   '/account/profile': typeof AccountProfileRoute
+  '/account/referrals': typeof AccountReferralsRoute
+  '/account/settings': typeof AccountSettingsRoute
   '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -778,7 +802,10 @@ export interface FileRoutesById {
   '/terms-conditions': typeof TermsConditionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/account/business': typeof AccountBusinessRoute
   '/account/profile': typeof AccountProfileRoute
+  '/account/referrals': typeof AccountReferralsRoute
+  '/account/settings': typeof AccountSettingsRoute
   '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -869,7 +896,10 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/dashboard'
     | '/$categorySlug/$localitySlug'
+    | '/account/business'
     | '/account/profile'
+    | '/account/referrals'
+    | '/account/settings'
     | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -956,7 +986,10 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/terms-conditions'
     | '/$categorySlug/$localitySlug'
+    | '/account/business'
     | '/account/profile'
+    | '/account/referrals'
+    | '/account/settings'
     | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -1046,7 +1079,10 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/_authenticated/dashboard'
     | '/$categorySlug/$localitySlug'
+    | '/account/business'
     | '/account/profile'
+    | '/account/referrals'
+    | '/account/settings'
     | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -1311,11 +1347,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/account/business': {
+      id: '/account/business'
+      path: '/business'
+      fullPath: '/account/business'
+      preLoaderRoute: typeof AccountBusinessRouteImport
+      parentRoute: typeof AccountRoute
+    }
     '/account/profile': {
       id: '/account/profile'
       path: '/profile'
       fullPath: '/account/profile'
       preLoaderRoute: typeof AccountProfileRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/referrals': {
+      id: '/account/referrals'
+      path: '/referrals'
+      fullPath: '/account/referrals'
+      preLoaderRoute: typeof AccountReferralsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/settings': {
+      id: '/account/settings'
+      path: '/settings'
+      fullPath: '/account/settings'
+      preLoaderRoute: typeof AccountSettingsRouteImport
       parentRoute: typeof AccountRoute
     }
     '/business-for-sale/': {
@@ -1897,11 +1954,17 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface AccountRouteChildren {
+  AccountBusinessRoute: typeof AccountBusinessRoute
   AccountProfileRoute: typeof AccountProfileRoute
+  AccountReferralsRoute: typeof AccountReferralsRoute
+  AccountSettingsRoute: typeof AccountSettingsRoute
 }
 
 const AccountRouteChildren: AccountRouteChildren = {
+  AccountBusinessRoute: AccountBusinessRoute,
   AccountProfileRoute: AccountProfileRoute,
+  AccountReferralsRoute: AccountReferralsRoute,
+  AccountSettingsRoute: AccountSettingsRoute,
 }
 
 const AccountRouteWithChildren =
