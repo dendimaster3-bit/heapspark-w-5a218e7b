@@ -8,6 +8,7 @@ import {
   createFormSubmission,
   checkRateLimit,
   fetchPendingSubmissions,
+  fetchNewSubmissionsCount,
   approveSubmission,
   rejectSubmission,
   type FormType,
@@ -16,6 +17,20 @@ import {
 import { notifySuperadmins } from "./notifications.server";
 
 export type { FormType, FormSubmissionRow };
+
+export const getNewFormSubmissionsCount = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if ((profile?.role as string) !== "superadmin") {
+      return 0;
+    }
+    return fetchNewSubmissionsCount();
+  });
 
 const submitSchema = z.object({
   formType: z.string(),

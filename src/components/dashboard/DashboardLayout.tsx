@@ -7,16 +7,19 @@ import { Menu } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyProfile } from "@/lib/profiles.functions";
+import { getNewFormSubmissionsCount } from "@/lib/form-submissions.functions";
 import { ADMIN_NAV } from "@/components/dashboard/dashboard-nav";
 
 function SidebarItem({
   item,
   active,
   onClick,
+  badge,
 }: {
   item: { label: string; to: string; icon: any };
   active: boolean;
   onClick?: () => void;
+  badge?: number;
 }) {
   const Icon = item.icon;
   return (
@@ -31,19 +34,31 @@ function SidebarItem({
       )}
     >
       <Icon className="w-4 h-4 shrink-0" />
-      <span className="truncate">{item.label}</span>
+      <span className="truncate flex-1">{item.label}</span>
+      {!!badge && badge > 0 && (
+        <span className="inline-flex items-center justify-center rounded-md bg-[#fc6602] px-1.5 py-0.5 text-[11px] font-bold text-white shrink-0">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }
 
 export function DashboardLayout() {
   const getProfile = useServerFn(getMyProfile);
+  const getNewCount = useServerFn(getNewFormSubmissionsCount);
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["my-profile"],
     queryFn: () => getProfile(),
+  });
+
+  const { data: newCount } = useQuery({
+    queryKey: ["admin-form-submissions-new-count"],
+    queryFn: () => getNewCount(),
+    staleTime: 1000 * 60,
   });
 
   const isAdmin =
@@ -97,6 +112,11 @@ export function DashboardLayout() {
                       item={item}
                       active={isActive(item.to)}
                       onClick={() => setMobileOpen(false)}
+                      badge={
+                        item.to === "/dashboard/admin-forms"
+                          ? (newCount ?? 0)
+                          : undefined
+                      }
                     />
                   ))}
                 </div>
@@ -116,6 +136,11 @@ export function DashboardLayout() {
                   key={item.to}
                   item={item}
                   active={isActive(item.to)}
+                  badge={
+                    item.to === "/dashboard/admin-forms"
+                      ? (newCount ?? 0)
+                      : undefined
+                  }
                 />
               ))}
             </nav>

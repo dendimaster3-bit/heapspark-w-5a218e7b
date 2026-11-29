@@ -101,6 +101,16 @@ export async function fetchPendingSubmissions(): Promise<FormSubmissionRow[]> {
   return data as unknown as FormSubmissionRow[];
 }
 
+export async function fetchNewSubmissionsCount(): Promise<number> {
+  const db = await adminClient();
+  const { count, error } = await db
+    .from("form_submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "new");
+  if (error || !count) return 0;
+  return count;
+}
+
 export async function approveSubmission(
   submissionId: string,
   adminId: string,
