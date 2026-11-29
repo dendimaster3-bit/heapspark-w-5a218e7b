@@ -56,7 +56,7 @@ function AccountSettingsPage() {
     try {
       const { error } = await supabase
         .from("profiles")
-        .update({ [field]: value })
+        .update({ [field]: value } as never)
         .eq("id", profile!.id);
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["my-profile"] });

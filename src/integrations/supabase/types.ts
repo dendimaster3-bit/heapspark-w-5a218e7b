@@ -1378,6 +1378,56 @@ export type Database = {
           },
         ]
       }
+      form_submissions: {
+        Row: {
+          business_id: string | null
+          created_at: string
+          data: Json
+          form_type: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          reject_reason: string | null
+          status: string
+          submitter_ip: string | null
+          user_id: string | null
+        }
+        Insert: {
+          business_id?: string | null
+          created_at?: string
+          data?: Json
+          form_type: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          reject_reason?: string | null
+          status?: string
+          submitter_ip?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          business_id?: string | null
+          created_at?: string
+          data?: Json
+          form_type?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          reject_reason?: string | null
+          status?: string
+          submitter_ip?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_submissions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_applications: {
         Row: {
           created_at: string
