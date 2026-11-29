@@ -283,6 +283,28 @@ export async function submitFeedbackByBusinessId(input: {
     .select("id")
     .single();
   if (error) throw new Error(`Failed to submit feedback: ${error.message}`);
+
+  // Also record in the unified form_submissions table (admin Forms inbox)
+  try {
+    const { createFormSubmission } = await import("./form-submissions.server");
+    await createFormSubmission({
+      formType: "contact",
+      userId: input.user_id ?? null,
+      businessId: input.business_id,
+      data: {
+        feedback_type: input.type,
+        title: input.title,
+        body: input.body ?? "",
+        email: input.email ?? "",
+        author_name: input.author_name ?? "",
+        page_url: input.page_url ?? "",
+      },
+      ip: null,
+    });
+  } catch {
+    /* silent — don't block feedback on the unified log */
+  }
+
   return { ok: true, id: (data as unknown as { id: string }).id };
 }
 

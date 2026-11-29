@@ -17,8 +17,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { submitForm, type FormType } from "@/lib/form-submissions.functions";
+import {
+  submitForm,
+  submitFormGuest,
+  type FormType,
+} from "@/lib/form-submissions.functions";
 import { submitCrmForm } from "@/lib/crm";
+import { useAuthSession } from "@/hooks/use-auth-session";
 
 export interface FormPopupField {
   name: string;
@@ -37,6 +42,7 @@ export interface FormPopupConfig {
   fields: FormPopupField[];
   businessId?: string;
   thankYouMessage?: string;
+  requiresAuth?: boolean;
 }
 
 export function FormPopup({
@@ -48,11 +54,14 @@ export function FormPopup({
   onOpenChange: (open: boolean) => void;
   config: FormPopupConfig;
 }) {
+  const { user } = useAuthSession();
   const [values, setValues] = useState<Record<string, string>>({});
   const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const submit = useServerFn(submitForm);
+  const submitGuest = useServerFn(submitFormGuest);
+  const requiresAuth = config.requiresAuth ?? true;
 
   function reset() {
     setValues({});
@@ -80,14 +89,26 @@ export function FormPopup({
         }
       }
 
-      await submit({
-        data: {
-          formType: config.formType,
-          businessId: config.businessId ?? null,
-          data: payload,
-          honeypot,
-        },
-      });
+      const useGuest = !requiresAuth || (!user && !requiresAuth);
+      if (useGuest && !user) {
+        await submitGuest({
+          data: {
+            formType: config.formType,
+            businessId: config.businessId ?? null,
+            data: payload,
+            honeypot,
+          },
+        });
+      } else {
+        await submit({
+          data: {
+            formType: config.formType,
+            businessId: config.businessId ?? null,
+            data: payload,
+            honeypot,
+          },
+        });
+      }
 
       // Fire-and-forget CRM tracking
       try {

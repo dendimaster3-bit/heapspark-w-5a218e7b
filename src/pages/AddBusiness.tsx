@@ -18,9 +18,12 @@ import {
   submitCommunityBusinessFn,
   getTopContributorsFn,
 } from "@/lib/community.functions";
+import { submitForm } from "@/lib/form-submissions.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export default function AddBusinessPage() {
   const { user } = useAuthSession();
+  const submitFormFn = useServerFn(submitForm);
   const [authOpen, setAuthOpen] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -92,8 +95,21 @@ export default function AddBusinessPage() {
 
   const submitMutation = useMutation({
     mutationFn: () => submitCommunityBusinessFn({ data: form }),
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       if (res.ok) {
+        // Record in unified form_submissions (admin Forms inbox)
+        try {
+          await submitFormFn({
+            data: {
+              formType: "add_business",
+              businessId: null,
+              data: { ...form, is_own_business: isOwnBusiness },
+              honeypot: "",
+            },
+          });
+        } catch {
+          /* silent */
+        }
         toast.success(
           res.trusted
             ? "Thanks! Your business is live. You'll earn rewards if the owner claims and upgrades."

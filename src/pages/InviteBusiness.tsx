@@ -21,9 +21,12 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { getCategories } from "@/lib/directory.functions";
 import { getDistricts, getLocalities } from "@/lib/phase2b.functions";
 import { inviteBusinessFn } from "@/lib/invite.functions";
+import { submitForm } from "@/lib/form-submissions.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export default function InviteBusinessPage() {
   const { user } = useAuthSession();
+  const submitFormFn = useServerFn(submitForm);
   const [authOpen, setAuthOpen] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -66,8 +69,21 @@ export default function InviteBusinessPage() {
 
   const inviteMutation = useMutation({
     mutationFn: () => inviteBusinessFn({ data: form }),
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       if (res.ok) {
+        // Record in unified form_submissions (admin Forms inbox)
+        try {
+          await submitFormFn({
+            data: {
+              formType: "add_business",
+              businessId: null,
+              data: { ...form },
+              honeypot: "",
+            },
+          });
+        } catch {
+          /* silent */
+        }
         setResult({
           invite_link: res.invite_link,
           business_name: form.name,

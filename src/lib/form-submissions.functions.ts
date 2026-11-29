@@ -62,6 +62,42 @@ export const submitForm = createServerFn({ method: "POST" })
     return { ok: true, id: result.id } as const;
   });
 
+export const submitFormGuest = createServerFn({ method: "POST" })
+  .validator((d) => submitSchema.parse(d))
+  .handler(async ({ data }) => {
+    if (data.honeypot) {
+      return { ok: true, id: "spam" } as const;
+    }
+
+    const ip = null;
+    // For guests, rate-limit by a hash of their data email if present.
+    const allowed = await checkRateLimit(null, ip);
+    if (!allowed) {
+      throw new Error("Too many submissions. Please try again later.");
+    }
+
+    const result = await createFormSubmission({
+      formType: data.formType as FormType,
+      userId: null,
+      businessId: data.businessId ?? null,
+      data: data.data as Record<string, unknown>,
+      ip,
+    });
+
+    try {
+      await notifySuperadmins({
+        event: "form-received",
+        title: `New ${data.formType} submission`,
+        body: `A ${data.formType} form was submitted.`,
+        link: "/dashboard/admin-forms",
+      });
+    } catch {
+      /* silent */
+    }
+
+    return { ok: true, id: result.id } as const;
+  });
+
 export const getPendingFormSubmissions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

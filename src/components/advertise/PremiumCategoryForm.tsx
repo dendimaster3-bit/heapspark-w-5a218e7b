@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CATEGORIES } from "@/data/directory";
 import { submitCrmForm } from "@/lib/crm";
+import { submitForm } from "@/lib/form-submissions.functions";
 import { fireConfetti as confetti } from "@/lib/confetti";
 import { createAdBooking } from "@/lib/phase2b.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,6 +25,7 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 
 export function PremiumCategoryForm() {
   const createFn = useServerFn(createAdBooking);
+  const submitFormFn = useServerFn(submitForm);
   const { user, loading: authLoading } = useAuthSession();
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
@@ -50,6 +52,28 @@ export function PremiumCategoryForm() {
       const categoryName =
         CATEGORIES.find((c) => c.slug === form.selectedCategory)?.name ||
         form.selectedCategory;
+      // Record in unified form_submissions (admin Forms inbox)
+      try {
+        await submitFormFn({
+          data: {
+            formType: "advertise",
+            businessId: null,
+            data: {
+              business_name: form.businessName,
+              contact_name: form.contactName,
+              email: form.email,
+              phone: form.phone,
+              category: categoryName,
+              tagline: form.tagline,
+              destination_url: form.targetUrl,
+              product: "premium_category_spot",
+            },
+            honeypot: "",
+          },
+        });
+      } catch {
+        /* silent */
+      }
       await submitCrmForm("Premium category spot", [
         { key: "first_name", label: "Contact Person", value: form.contactName },
         { key: "email", label: "Email", value: form.email },

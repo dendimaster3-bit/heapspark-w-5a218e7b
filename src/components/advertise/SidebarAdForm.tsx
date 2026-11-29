@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { submitCrmForm } from "@/lib/crm";
+import { submitForm } from "@/lib/form-submissions.functions";
 import { fireConfetti as confetti } from "@/lib/confetti";
 import { createAdBooking } from "@/lib/phase2b.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +24,7 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 
 export function SidebarAdForm() {
   const createFn = useServerFn(createAdBooking);
+  const submitFormFn = useServerFn(submitForm);
   const { user, loading: authLoading } = useAuthSession();
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
@@ -47,6 +49,29 @@ export function SidebarAdForm() {
     }
     setSubmitting(true);
     try {
+      // Record in unified form_submissions (admin Forms inbox)
+      try {
+        await submitFormFn({
+          data: {
+            formType: "advertise",
+            businessId: null,
+            data: {
+              business_name: form.businessName,
+              contact_name: form.contactName,
+              email: form.email,
+              phone: form.phone,
+              website_social: form.websiteOrSocial,
+              preferred_side: form.preferredSide,
+              tagline: form.tagline,
+              notes: form.message,
+              product: "main_ad_spot",
+            },
+            honeypot: "",
+          },
+        });
+      } catch {
+        /* silent */
+      }
       // 1. Track the form submission in CRM
       await submitCrmForm("Main ad spot", [
         { key: "first_name", label: "Contact Person", value: form.contactName },

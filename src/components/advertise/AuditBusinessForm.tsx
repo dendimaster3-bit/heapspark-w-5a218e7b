@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { submitCrmForm } from "@/lib/crm";
+import { submitForm } from "@/lib/form-submissions.functions";
 import { fireConfetti as confetti } from "@/lib/confetti";
 import { createServiceOrder } from "@/lib/phase2b.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,6 +17,7 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 
 export function AuditBusinessForm() {
   const createFn = useServerFn(createServiceOrder);
+  const submitFormFn = useServerFn(submitForm);
   const { user, loading: authLoading } = useAuthSession();
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
@@ -43,6 +45,32 @@ export function AuditBusinessForm() {
     }
     setSubmitting(true);
     try {
+      // Record in unified form_submissions (admin Forms inbox)
+      try {
+        await submitFormFn({
+          data: {
+            formType: "advertise",
+            businessId: null,
+            data: {
+              business_name: form.businessName,
+              contact_name: form.contactName,
+              email: form.email,
+              phone: form.phone,
+              has_website: form.hasWebsite,
+              website_url: form.websiteUrl,
+              has_google_profile: form.hasGoogleProfile,
+              google_profile_link: form.googleProfileLink,
+              has_social_media: form.hasSocialMedia,
+              social_links: form.socialLinks,
+              notes: form.notes,
+              product: "audit",
+            },
+            honeypot: "",
+          },
+        });
+      } catch {
+        /* silent */
+      }
       await submitCrmForm("Audit business", [
         { key: "first_name", label: "Contact Person", value: form.contactName },
         { key: "email", label: "Email", value: form.email },

@@ -1,91 +1,69 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { fireConfetti as confetti } from "@/lib/confetti";
+import { useServerFn } from "@tanstack/react-start";
+import { submitFormGuest } from "@/lib/form-submissions.functions";
+import { submitCrmForm } from "@/lib/crm";
 
 import { SEOHead } from "@/components/SEOHead";
 
-const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
-const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
-const PROJECT_ID = "1794246272879492560";
-
-function getTrackingSessionId(): string {
-  try {
-    const sid = document.cookie.match(
-      /(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/,
-    )?.[1];
-    if (sid) return sid;
-  } catch {}
-  return crypto.randomUUID();
-}
-
 const Contact = () => {
-  const { toast } = useToast();
+  const submitGuest = useServerFn(submitFormGuest);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
+    const firstName = String(formData.get("firstName") ?? "");
+    const lastName = String(formData.get("lastName") ?? "");
+    const email = String(formData.get("email") ?? "");
+    const phone = String(formData.get("phone") ?? "");
+    const message = String(formData.get("message") ?? "");
 
-    const trackingPayload = {
-      type: "external_form_submission",
-      timestamp: Date.now(),
-      formId: "Contact Form",
-      formData: {
-        first_name: formData.get("firstName"),
-        last_name: formData.get("lastName"),
-        email: formData.get("email"),
-        phone: formData.get("phone"),
-        "contact.contact_message": formData.get("message"),
-      },
-      formLabels: {
-        first_name: "First Name",
-        last_name: "Last Name",
-        email: "Email",
-        phone: "Phone",
-        "contact.contact_message": "Message",
-      },
-      url: window.location.href,
-      title: document.title,
-      path: window.location.pathname,
-      userAgent: navigator.userAgent,
-      trackingId: TRACKING_ID,
-      locationId: LOCATION_ID,
-      projectId: PROJECT_ID,
-      sessionId: getTrackingSessionId(),
-      properties: {
-        deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
-          ? "mobile"
-          : "desktop",
-        source: "ai_studio",
-        projectId: PROJECT_ID,
-        formName: "Contact Form",
-      },
-    };
+    setSubmitting(true);
+    try {
+      await submitGuest({
+        data: {
+          formType: "contact",
+          businessId: null,
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+            email,
+            phone,
+            message,
+          },
+          honeypot: "",
+        },
+      });
+      try {
+        await submitCrmForm("Contact Form", [
+          { key: "first_name", label: "First Name", value: firstName },
+          { key: "last_name", label: "Last Name", value: lastName },
+          { key: "email", label: "Email", value: email },
+          { key: "phone", label: "Phone", value: phone },
+          { key: "contact.contact_message", label: "Message", value: message },
+        ]);
+      } catch {
+        /* silent */
+      }
 
-    fetch("https://backend.leadconnectorhq.com/external-tracking/events", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        version: "2021-07-28",
-      },
-      body: JSON.stringify(trackingPayload),
-    }).catch(() => {});
-
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
-    });
-
-    toast({
-      title: "Message sent",
-      description: "Thanks for reaching out! We'll be in touch soon.",
-    });
-    form.reset();
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      toast.success("Message sent — we'll be in touch soon!");
+      form.reset();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to send message.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -181,8 +159,13 @@ const Contact = () => {
                 <Textarea id="message" name="message" rows={5} required />
               </div>
 
-              <Button type="submit" size="lg" className="w-full">
-                Send Message
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={submitting}
+              >
+                {submitting ? "Sending…" : "Send Message"}
               </Button>
             </form>
           </div>
