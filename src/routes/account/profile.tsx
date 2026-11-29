@@ -54,7 +54,11 @@ function AccountProfile() {
             </div>
 
             <div className="border-t pt-4 space-y-2">
-              <Button asChild variant="outline" className="w-full justify-between">
+              <Button
+                asChild
+                variant="outline"
+                className="w-full justify-between"
+              >
                 <Link to="/dashboard/settings">
                   <span className="flex items-center gap-2">
                     <Settings className="w-4 h-4" /> Account settings

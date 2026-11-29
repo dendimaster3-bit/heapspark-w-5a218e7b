@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type Profile = {
   id: string;
+  email: string | null;
   full_name: string | null;
   avatar_url: string | null;
   phone: string | null;
@@ -61,7 +62,9 @@ export const getMyProfile = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data } = await context.supabase
       .from("profiles")
-      .select("id, full_name, avatar_url, phone, role, active_mode, created_at")
+      .select(
+        "id, email, full_name, avatar_url, phone, role, active_mode, created_at",
+      )
       .eq("id", context.userId)
       .maybeSingle();
     return (data as Profile | null) ?? null;

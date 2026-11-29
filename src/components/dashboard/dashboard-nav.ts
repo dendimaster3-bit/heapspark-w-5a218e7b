@@ -36,7 +36,11 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "Users", to: "/dashboard/users", icon: Users },
   { label: "Businesses", to: "/dashboard/businesses", icon: Store },
   { label: "Creators", to: "/dashboard/admin-creators", icon: Sparkles },
-  { label: "Creator payouts", to: "/dashboard/creator-payouts", icon: CreditCard },
+  {
+    label: "Creator payouts",
+    to: "/dashboard/creator-payouts",
+    icon: CreditCard,
+  },
   { label: "Moderation", to: "/dashboard/moderation", icon: Shield },
   { label: "Jobs", to: "/dashboard/admin-jobs", icon: Briefcase },
   { label: "For sale", to: "/dashboard/admin-for-sale", icon: ShoppingBag },

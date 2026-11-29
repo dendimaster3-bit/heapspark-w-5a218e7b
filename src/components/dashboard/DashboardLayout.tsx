@@ -46,7 +46,8 @@ export function DashboardLayout() {
     queryFn: () => getProfile(),
   });
 
-  const isAdmin = profile?.role === "superadmin" || profile?.active_mode === "admin";
+  const isAdmin =
+    profile?.role === "superadmin" || profile?.active_mode === "admin";
   const nav = useMemo(() => ADMIN_NAV, []);
 
   const path = location.pathname;

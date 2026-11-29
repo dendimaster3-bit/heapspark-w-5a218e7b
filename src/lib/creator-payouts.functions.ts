@@ -112,7 +112,8 @@ export const markCreatorPayoutPaid = createServerFn({ method: "POST" })
       .eq("status", "available");
 
     const ids = (earnings || []).map((e: any) => e.id);
-    if (ids.length === 0) throw new Error("No available earnings to mark paid.");
+    if (ids.length === 0)
+      throw new Error("No available earnings to mark paid.");
 
     await db
       .from("referral_earnings")
@@ -123,7 +124,11 @@ export const markCreatorPayoutPaid = createServerFn({ method: "POST" })
     await db.from("audit_log").insert({
       actor_id: context.userId,
       action: "creator_payout_paid",
-      details: { user_id: data.user_id, amount_rs: data.amount_rs, earning_ids: ids },
+      details: {
+        user_id: data.user_id,
+        amount_rs: data.amount_rs,
+        earning_ids: ids,
+      },
     });
 
     return { ok: true, paid_count: ids.length };

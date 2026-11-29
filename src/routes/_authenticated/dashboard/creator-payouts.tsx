@@ -10,7 +10,9 @@ import {
   markCreatorPayoutPaid,
 } from "@/lib/creator-payouts.functions";
 
-export const Route = createFileRoute("/_authenticated/dashboard/creator-payouts")({
+export const Route = createFileRoute(
+  "/_authenticated/dashboard/creator-payouts",
+)({
   head: () => ({
     meta: [
       { title: "Creator Payouts to Settle | Heapspark Admin" },
@@ -34,7 +36,9 @@ function CreatorPayoutsPage() {
   const mutation = useMutation({
     mutationFn: (userId: string) => {
       const p = (payouts ?? []).find((x) => x.user_id === userId);
-      return markPaid({ data: { user_id: userId, amount_rs: p?.available_rs ?? 0 } });
+      return markPaid({
+        data: { user_id: userId, amount_rs: p?.available_rs ?? 0 },
+      });
     },
     onSuccess: () => {
       toast.success("Payout marked as paid.");
@@ -90,10 +94,20 @@ function CreatorPayoutsPage() {
                 )}
                 {p.bank_holder && (
                   <div className="rounded-lg border p-3 bg-muted/30 space-y-1">
-                    <p><strong>Account holder:</strong> {p.bank_holder}</p>
-                    <p><strong>Bank:</strong> {p.bank_name}</p>
-                    <p><strong>Account number:</strong> {p.account_number}</p>
-                    {p.iban && <p><strong>IBAN:</strong> {p.iban}</p>}
+                    <p>
+                      <strong>Account holder:</strong> {p.bank_holder}
+                    </p>
+                    <p>
+                      <strong>Bank:</strong> {p.bank_name}
+                    </p>
+                    <p>
+                      <strong>Account number:</strong> {p.account_number}
+                    </p>
+                    {p.iban && (
+                      <p>
+                        <strong>IBAN:</strong> {p.iban}
+                      </p>
+                    )}
                   </div>
                 )}
                 <Button
@@ -101,7 +115,9 @@ function CreatorPayoutsPage() {
                   disabled={mutation.isPending || p.available_rs === 0}
                   className="mt-2"
                 >
-                  {mutation.isPending ? "Processing…" : `Mark Rs ${p.available_rs} as paid`}
+                  {mutation.isPending
+                    ? "Processing…"
+                    : `Mark Rs ${p.available_rs} as paid`}
                 </Button>
               </CardContent>
             </Card>

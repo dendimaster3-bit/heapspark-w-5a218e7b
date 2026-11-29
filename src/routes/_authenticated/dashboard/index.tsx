@@ -18,11 +18,12 @@ function DashboardIndex() {
     queryFn: () => getProfile(),
   });
 
-  const isAdmin = profile?.role === "superadmin" || profile?.active_mode === "admin";
+  const isAdmin =
+    profile?.role === "superadmin" || profile?.active_mode === "admin";
 
   useEffect(() => {
     if (profile && !isAdmin) {
-      navigate({ to: "/account/profile" });
+      navigate("/account/profile");
     }
   }, [profile, isAdmin, navigate]);
 
