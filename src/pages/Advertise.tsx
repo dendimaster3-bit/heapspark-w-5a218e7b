@@ -6,7 +6,10 @@ import { SEOHead } from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AD_LIMITS } from "@/data/advertising";
-import { getActiveAdBookings } from "@/lib/phase2b.functions";
+import {
+  getActiveAdBookings,
+  getActiveAuditCount,
+} from "@/lib/phase2b.functions";
 import { SidebarAdForm } from "@/components/advertise/SidebarAdForm";
 import { FeaturedBusinessForm } from "@/components/advertise/FeaturedBusinessForm";
 import { PremiumCategoryForm } from "@/components/advertise/PremiumCategoryForm";
@@ -21,6 +24,13 @@ export default function Advertise() {
   const { data: activeBookings } = useQuery({
     queryKey: ["ad-bookings", "active"],
     queryFn: () => fetchAdBookings(),
+    staleTime: 1000 * 60 * 2,
+  });
+
+  const fetchAuditCount = useServerFn(getActiveAuditCount);
+  const { data: auditCount } = useQuery({
+    queryKey: ["audit-count", "active"],
+    queryFn: () => fetchAuditCount(),
     staleTime: 1000 * 60 * 2,
   });
 
@@ -41,6 +51,18 @@ export default function Advertise() {
   const mainSpotsRemaining = Math.max(
     0,
     AD_LIMITS.mainSidebarsTotal - activeSidebarBookings,
+  );
+  const featuredSpotsRemaining = Math.max(
+    0,
+    AD_LIMITS.featuredHomepageTotal - activeFeaturedBookings,
+  );
+  const categorySpotsRemaining = Math.max(
+    0,
+    AD_LIMITS.premiumCategoryTotal - activeCategoryBookings,
+  );
+  const auditSpotsRemaining = Math.max(
+    0,
+    AD_LIMITS.auditMonthlyTotal - (auditCount ?? 0),
   );
 
   return (
@@ -121,7 +143,7 @@ export default function Advertise() {
                 <Star className="w-5 h-5" />
               </div>
               <Badge variant="secondary" className="text-[11px] font-semibold">
-                {6 - (activeFeaturedBookings || 0)} spots left
+                {featuredSpotsRemaining} spots left
               </Badge>
             </div>
             <h2 className="font-bold text-lg mb-1">Featured Business</h2>
@@ -157,7 +179,7 @@ export default function Advertise() {
                 <Zap className="w-5 h-5" />
               </div>
               <Badge variant="secondary" className="text-[11px] font-semibold">
-                1 per category
+                {categorySpotsRemaining} slots left
               </Badge>
             </div>
             <h2 className="font-bold text-lg mb-1">Premium Category Spot</h2>
@@ -193,7 +215,7 @@ export default function Advertise() {
                 <FileCheck2 className="w-5 h-5" />
               </div>
               <Badge variant="outline" className="text-[11px] font-semibold">
-                Actionable plan
+                {auditSpotsRemaining} left this month
               </Badge>
             </div>
             <h2 className="font-bold text-lg mb-1">Audit Business</h2>
@@ -416,7 +438,8 @@ export default function Advertise() {
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Category Slots:</strong> 17 business categories
+                    <strong>Live Slot Counter:</strong> {categorySpotsRemaining}{" "}
+                    of {AD_LIMITS.premiumCategoryTotal} categories still
                     available across Mauritius.
                   </span>
                 </li>

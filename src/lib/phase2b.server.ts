@@ -174,6 +174,26 @@ export async function fetchActiveAdBookings(): Promise<AdBookingRow[]> {
   return (data ?? []) as unknown as AdBookingRow[];
 }
 
+// Count active audit service orders in the current month.
+export async function fetchActiveAuditCount(): Promise<number> {
+  const db = await adminClient();
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const firstOfMonth = `${year}-${month}-01T00:00:00Z`;
+  const { count, error } = await db
+    .from("service_orders")
+    .select("id", { count: "exact", head: true })
+    .eq("kind", "audit")
+    .in("status", ["new", "approved", "completed"])
+    .gte("created_at", firstOfMonth);
+  if (error) {
+    console.error("[phase2b] fetchActiveAuditCount", error.message);
+    return 0;
+  }
+  return count ?? 0;
+}
+
 // ── Service plans ────────────────────────────────────────────
 export async function fetchServicePlans(): Promise<ServicePlanRow[]> {
   const supabase = makePublishableClient();

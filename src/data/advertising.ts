@@ -158,4 +158,5 @@ export const AD_LIMITS = {
   mainSidebarsTotal: 10,
   featuredHomepageTotal: 6,
   premiumCategoryTotal: 17, // 17 categories in directory.ts
+  auditMonthlyTotal: 20, // max audits per month
 };

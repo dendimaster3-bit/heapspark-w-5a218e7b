@@ -14,6 +14,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { makeCallbackToken } from "./businesses.functions";
 import {
   fetchActiveAdBookings,
+  fetchActiveAuditCount,
   fetchAdProducts,
   fetchAllContactMessages,
   fetchAllPartnerApplications,
@@ -56,6 +57,9 @@ export const getAdProducts = createServerFn({ method: "GET" }).handler(
 );
 export const getActiveAdBookings = createServerFn({ method: "GET" }).handler(
   async () => fetchActiveAdBookings(),
+);
+export const getActiveAuditCount = createServerFn({ method: "GET" }).handler(
+  async () => fetchActiveAuditCount(),
 );
 export const getServicePlans = createServerFn({ method: "GET" }).handler(
   async () => fetchServicePlans(),
