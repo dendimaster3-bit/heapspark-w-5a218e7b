@@ -10,7 +10,7 @@ import { useAuthSession } from "@/hooks/use-auth-session";
  * unless they manually override it by clicking a plan card or using
  * a ?plan= URL param.
  */
-export function useForBusinessesPlan(initial = "spark-monthly") {
+export function useForBusinessesPlan(initial = "spark-yearly") {
   const { user } = useAuthSession();
   const [plan, setPlan] = useState(initial);
   const [userChosePlan, setUserChosePlan] = useState(false);
@@ -26,13 +26,12 @@ export function useForBusinessesPlan(initial = "spark-monthly") {
   useEffect(() => {
     if (userChosePlan) return;
     if (myActivePlan && myActivePlan.plan !== "free") {
-      const currentCycle = plan.endsWith("yearly") ? "yearly" : "monthly";
-      setPlan(`${myActivePlan.plan}-${currentCycle}`);
+      setPlan(`${myActivePlan.plan}-yearly`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myActivePlan, userChosePlan]);
 
-  const choosePlan = (p: string, cycle?: string) => {
+  const choosePlan = (p: string, _cycle?: string) => {
     setUserChosePlan(true);
     setPlan(p);
   };

@@ -23,6 +23,7 @@ import {
   type JobWithBusiness,
 } from "@/lib/jobs.functions";
 import { timeAgo } from "@/lib/jobs.shared";
+import { getMyBusinesses } from "@/lib/directory.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
@@ -72,6 +73,7 @@ function JobsPage() {
   const fetchOptions = useServerFn(getJobFilterOptions);
   const fetchMyPlan = useServerFn(getMyActivePlan);
   const fetchCanUse = useServerFn(checkCanUseUser);
+  const fetchBusinesses = useServerFn(getMyBusinesses);
 
   const { data: options } = useQuery({
     queryKey: ["job-filter-options"],
@@ -111,11 +113,29 @@ function JobsPage() {
     staleTime: 1000 * 30,
   });
 
+  const { data: myBusinesses } = useQuery({
+    queryKey: ["my-businesses-jobs"],
+    queryFn: () => fetchBusinesses(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const approvedBusinesses = (myBusinesses ?? []).filter(
+    (b) => b.status === "active" || b.status === "approved",
+  );
+
   const list = (jobs ?? []) as JobWithBusiness[];
 
   function handlePostJob() {
     if (!user) {
       setAuthOpen(true);
+      return;
+    }
+    if (approvedBusinesses.length === 0) {
+      toast.info(
+        "You need to list a business first before posting a job. List your business to get started.",
+      );
+      window.location.href = "/for-businesses";
       return;
     }
     const plan = myPlanData?.plan ?? "free";
@@ -138,8 +158,19 @@ function JobsPage() {
       thankYouMessage:
         "Thanks! We'll review your job posting and publish it once approved.",
       fields: [
-        { name: "title", label: "Job title", required: true, placeholder: "e.g. Barista" },
-        { name: "description", label: "Job description", type: "textarea", required: true, placeholder: "Describe the role…" },
+        {
+          name: "title",
+          label: "Job title",
+          required: true,
+          placeholder: "e.g. Barista",
+        },
+        {
+          name: "description",
+          label: "Job description",
+          type: "textarea",
+          required: true,
+          placeholder: "Describe the role…",
+        },
         {
           name: "job_type",
           label: "Job type",
@@ -153,10 +184,30 @@ function JobsPage() {
             { value: "internship", label: "Internship" },
           ],
         },
-        { name: "salary_min", label: "Salary from (Rs)", type: "text", placeholder: "e.g. 25000" },
-        { name: "salary_max", label: "Salary to (Rs)", type: "text", placeholder: "e.g. 40000" },
-        { name: "contact_email", label: "Contact email", type: "email", required: true },
-        { name: "contact_whatsapp", label: "WhatsApp number", type: "tel", placeholder: "+230 XXXX XXXX" },
+        {
+          name: "salary_min",
+          label: "Salary from (Rs)",
+          type: "text",
+          placeholder: "e.g. 25000",
+        },
+        {
+          name: "salary_max",
+          label: "Salary to (Rs)",
+          type: "text",
+          placeholder: "e.g. 40000",
+        },
+        {
+          name: "contact_email",
+          label: "Contact email",
+          type: "email",
+          required: true,
+        },
+        {
+          name: "contact_whatsapp",
+          label: "WhatsApp number",
+          type: "tel",
+          placeholder: "+230 XXXX XXXX",
+        },
       ],
     });
     setPostOpen(true);

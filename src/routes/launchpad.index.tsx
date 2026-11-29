@@ -14,6 +14,7 @@ import {
   type PublicLaunch,
   type LaunchTab,
 } from "@/lib/launch.functions";
+import { getMyBusinesses } from "@/lib/directory.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
@@ -69,6 +70,7 @@ function LaunchpadPage() {
   const fetchLaunches = useServerFn(getPublicLaunches);
   const fetchMyPlan = useServerFn(getMyActivePlan);
   const fetchCanUse = useServerFn(checkCanUseUser);
+  const fetchBusinesses = useServerFn(getMyBusinesses);
   const upvote = useServerFn(upvoteLaunchFn);
   const unupvote = useServerFn(unupvoteLaunchFn);
 
@@ -114,6 +116,105 @@ function LaunchpadPage() {
     },
   });
 
+  const { data: myPlanData } = useQuery({
+    queryKey: ["my-active-plan-launch"],
+    queryFn: () => fetchMyPlan(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const { data: canPostLaunch } = useQuery({
+    queryKey: ["can-use-launches"],
+    queryFn: () => fetchCanUse({ data: { feature: "launches" } }),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const { data: myBusinesses } = useQuery({
+    queryKey: ["my-businesses-launch"],
+    queryFn: () => fetchBusinesses(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const approvedBusinesses = (myBusinesses ?? []).filter(
+    (b) => b.status === "active" || b.status === "approved",
+  );
+
+  function handleLaunch() {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    if (approvedBusinesses.length === 0) {
+      toast.info(
+        "You need to list a business first before launching a product. List your business to get started.",
+      );
+      window.location.href = "/for-businesses";
+      return;
+    }
+    const plan = myPlanData?.plan ?? "free";
+    if (plan === "free") {
+      toast.info(
+        "Launches are free with a Spark plan (Rs 500/year). List your business to get started.",
+      );
+      window.location.href = "/for-businesses";
+      return;
+    }
+    if (!canPostLaunch) {
+      toast.error("Your plan does not include Launchpad submissions.");
+      return;
+    }
+    setPostConfig({
+      formType: "launchpad_submit",
+      title: "Launch your product",
+      description:
+        "Fill in the details below. Our team will review and publish your launch.",
+      thankYouMessage:
+        "Thanks! We'll review your launch and publish it once approved.",
+      fields: [
+        {
+          name: "name",
+          label: "Product name",
+          required: true,
+          placeholder: "e.g. My new app",
+        },
+        {
+          name: "tagline",
+          label: "Tagline",
+          required: true,
+          placeholder: "A short, catchy line",
+        },
+        {
+          name: "description",
+          label: "Description",
+          type: "textarea",
+          required: true,
+          placeholder: "What does your product do?",
+        },
+        {
+          name: "website",
+          label: "Website or link",
+          type: "text",
+          placeholder: "https://",
+        },
+        {
+          name: "contact_email",
+          label: "Contact email",
+          type: "email",
+          required: true,
+        },
+        {
+          name: "contact_whatsapp",
+          label: "WhatsApp number",
+          type: "tel",
+          placeholder: "+230 XXXX XXXX",
+        },
+      ],
+    });
+    setPostOpen(true);
+  }
+
   const list = (launches ?? []) as PublicLaunch[];
 
   return (
@@ -140,10 +241,10 @@ function LaunchpadPage() {
               </p>
             </div>
             <Button
-              asChild
+              onClick={handleLaunch}
               className="bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold px-5 py-2.5 rounded-lg shrink-0 shadow-sm transition-all"
             >
-              <Link to="/dashboard/launchpad">Launch yours · Rs 500</Link>
+              <Plus className="w-4 h-4 mr-1.5" /> Launch yours
             </Button>
           </div>
         </div>
@@ -263,6 +364,13 @@ function LaunchpadPage() {
         </p>
 
         <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+        {postConfig && (
+          <FormPopup
+            open={postOpen}
+            onOpenChange={setPostOpen}
+            config={postConfig}
+          />
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,14 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@/lib/router-compat";
-import { Search, MapPin, ShoppingBag, Lock, Bookmark, Plus } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  ShoppingBag,
+  Lock,
+  Bookmark,
+  Plus,
+} from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,6 +34,7 @@ import {
   SALE_STATUS_COLORS,
   SALE_STATUS_LABELS,
 } from "@/lib/sale.shared";
+import { getMyBusinesses } from "@/lib/directory.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
@@ -70,6 +78,7 @@ function ForSalePage() {
   const unsaveFn = useServerFn(unsaveSaleListingFn);
   const fetchMyPlan = useServerFn(getMyActivePlan);
   const fetchCanUse = useServerFn(checkCanUseUser);
+  const fetchBusinesses = useServerFn(getMyBusinesses);
 
   const [industry, setIndustry] = useState("");
   const [district, setDistrict] = useState("");
@@ -92,6 +101,17 @@ function ForSalePage() {
     enabled: !!user,
     staleTime: 1000 * 30,
   });
+
+  const { data: myBusinesses } = useQuery({
+    queryKey: ["my-businesses-sale"],
+    queryFn: () => fetchBusinesses(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const approvedBusinesses = (myBusinesses ?? []).filter(
+    (b) => b.status === "active" || b.status === "approved",
+  );
 
   const { data: options } = useQuery({
     queryKey: ["sale-filter-options"],
@@ -137,7 +157,7 @@ function ForSalePage() {
     <div className="min-h-screen bg-[#0b0c0e] text-foreground py-10">
       <SEOHead
         title="Businesses for Sale in Mauritius | Heapspark"
-        description="Buy an established Mauritian business, or list yours for a one-time Rs 1,000."
+        description="Buy an established Mauritian business, or list yours for free with a Spark membership."
         canonical="/business-for-sale"
       />
       <div className="container max-w-7xl px-4 md:px-6">
@@ -158,6 +178,13 @@ function ForSalePage() {
                 setAuthOpen(true);
                 return;
               }
+              if (approvedBusinesses.length === 0) {
+                toast.info(
+                  "You need to list a business first before listing it for sale. List your business to get started.",
+                );
+                window.location.href = "/for-businesses";
+                return;
+              }
               const plan = myPlanData?.plan ?? "free";
               if (plan === "free") {
                 toast.info(
@@ -167,7 +194,9 @@ function ForSalePage() {
                 return;
               }
               if (!canPostSale) {
-                toast.error("Your plan does not include business-for-sale postings.");
+                toast.error(
+                  "Your plan does not include business-for-sale postings.",
+                );
                 return;
               }
               setPostConfig({
@@ -178,8 +207,18 @@ function ForSalePage() {
                 thankYouMessage:
                   "Thanks! We'll review your listing and publish it once approved.",
                 fields: [
-                  { name: "title", label: "Business name", required: true, placeholder: "e.g. Le Jardin Restaurant" },
-                  { name: "industry", label: "Industry", required: true, placeholder: "e.g. Food & Beverage" },
+                  {
+                    name: "title",
+                    label: "Business name",
+                    required: true,
+                    placeholder: "e.g. Le Jardin Restaurant",
+                  },
+                  {
+                    name: "industry",
+                    label: "Industry",
+                    required: true,
+                    placeholder: "e.g. Food & Beverage",
+                  },
                   {
                     name: "district_slug",
                     label: "District",
@@ -187,7 +226,10 @@ function ForSalePage() {
                     required: true,
                     options: [
                       { value: "pamplemousses", label: "Pamplemousses" },
-                      { value: "riviere-du-rempart", label: "Rivière du Rempart" },
+                      {
+                        value: "riviere-du-rempart",
+                        label: "Rivière du Rempart",
+                      },
                       { value: "flacq", label: "Flacq" },
                       { value: "moka", label: "Moka" },
                       { value: "plaines-wilhems", label: "Plaines Wilhems" },
@@ -197,12 +239,44 @@ function ForSalePage() {
                       { value: "port-louis", label: "Port Louis" },
                     ],
                   },
-                  { name: "asking_price_rs", label: "Asking price (Rs)", type: "text", required: true, placeholder: "e.g. 2,500,000" },
-                  { name: "annual_revenue_rs", label: "Annual revenue (Rs)", type: "text", placeholder: "Optional" },
-                  { name: "reason_for_selling", label: "Reason for selling", type: "textarea", placeholder: "Optional" },
-                  { name: "description", label: "Description", type: "textarea", required: true, placeholder: "Describe your business" },
-                  { name: "contact_email", label: "Contact email", type: "email", required: true },
-                  { name: "contact_whatsapp", label: "WhatsApp number", type: "tel", placeholder: "+230 XXXX XXXX" },
+                  {
+                    name: "asking_price_rs",
+                    label: "Asking price (Rs)",
+                    type: "text",
+                    required: true,
+                    placeholder: "e.g. 2,500,000",
+                  },
+                  {
+                    name: "annual_revenue_rs",
+                    label: "Annual revenue (Rs)",
+                    type: "text",
+                    placeholder: "Optional",
+                  },
+                  {
+                    name: "reason_for_selling",
+                    label: "Reason for selling",
+                    type: "textarea",
+                    placeholder: "Optional",
+                  },
+                  {
+                    name: "description",
+                    label: "Description",
+                    type: "textarea",
+                    required: true,
+                    placeholder: "Describe your business",
+                  },
+                  {
+                    name: "contact_email",
+                    label: "Contact email",
+                    type: "email",
+                    required: true,
+                  },
+                  {
+                    name: "contact_whatsapp",
+                    label: "WhatsApp number",
+                    type: "tel",
+                    placeholder: "+230 XXXX XXXX",
+                  },
                 ],
               });
               setPostOpen(true);

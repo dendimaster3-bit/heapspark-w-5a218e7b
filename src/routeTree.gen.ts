@@ -60,6 +60,7 @@ import { Route as AuthenticatedDashboardAdSpotsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardAdminAdSpotsRouteImport } from './routes/_authenticated/dashboard/admin-ad-spots'
 import { Route as AuthenticatedDashboardAdminCreatorsRouteImport } from './routes/_authenticated/dashboard/admin-creators'
 import { Route as AuthenticatedDashboardAdminForSaleRouteImport } from './routes/_authenticated/dashboard/admin-for-sale'
+import { Route as AuthenticatedDashboardAdminFormsRouteImport } from './routes/_authenticated/dashboard/admin-forms'
 import { Route as AuthenticatedDashboardAdminJobsRouteImport } from './routes/_authenticated/dashboard/admin-jobs'
 import { Route as AuthenticatedDashboardAdminLaunchpadRouteImport } from './routes/_authenticated/dashboard/admin-launchpad'
 import { Route as AuthenticatedDashboardAdminPartnersRouteImport } from './routes/_authenticated/dashboard/admin-partners'
@@ -362,6 +363,12 @@ const AuthenticatedDashboardAdminForSaleRoute =
     path: '/admin-for-sale',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardAdminFormsRoute =
+  AuthenticatedDashboardAdminFormsRouteImport.update({
+    id: '/admin-forms',
+    path: '/admin-forms',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardAdminJobsRoute =
   AuthenticatedDashboardAdminJobsRouteImport.update({
     id: '/admin-jobs',
@@ -647,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
   '/dashboard/admin-creators': typeof AuthenticatedDashboardAdminCreatorsRoute
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
+  '/dashboard/admin-forms': typeof AuthenticatedDashboardAdminFormsRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
   '/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
@@ -737,6 +745,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
   '/dashboard/admin-creators': typeof AuthenticatedDashboardAdminCreatorsRoute
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
+  '/dashboard/admin-forms': typeof AuthenticatedDashboardAdminFormsRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
   '/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
@@ -831,6 +840,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
   '/_authenticated/dashboard/admin-creators': typeof AuthenticatedDashboardAdminCreatorsRoute
   '/_authenticated/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
+  '/_authenticated/dashboard/admin-forms': typeof AuthenticatedDashboardAdminFormsRoute
   '/_authenticated/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/_authenticated/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
   '/_authenticated/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
@@ -925,6 +935,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin-ad-spots'
     | '/dashboard/admin-creators'
     | '/dashboard/admin-for-sale'
+    | '/dashboard/admin-forms'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
     | '/dashboard/admin-partners'
@@ -1015,6 +1026,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin-ad-spots'
     | '/dashboard/admin-creators'
     | '/dashboard/admin-for-sale'
+    | '/dashboard/admin-forms'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
     | '/dashboard/admin-partners'
@@ -1108,6 +1120,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin-ad-spots'
     | '/_authenticated/dashboard/admin-creators'
     | '/_authenticated/dashboard/admin-for-sale'
+    | '/_authenticated/dashboard/admin-forms'
     | '/_authenticated/dashboard/admin-jobs'
     | '/_authenticated/dashboard/admin-launchpad'
     | '/_authenticated/dashboard/admin-partners'
@@ -1557,6 +1570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAdminForSaleRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/admin-forms': {
+      id: '/_authenticated/dashboard/admin-forms'
+      path: '/admin-forms'
+      fullPath: '/dashboard/admin-forms'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminFormsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/admin-jobs': {
       id: '/_authenticated/dashboard/admin-jobs'
       path: '/admin-jobs'
@@ -1845,6 +1865,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardAdminAdSpotsRoute: typeof AuthenticatedDashboardAdminAdSpotsRoute
   AuthenticatedDashboardAdminCreatorsRoute: typeof AuthenticatedDashboardAdminCreatorsRoute
   AuthenticatedDashboardAdminForSaleRoute: typeof AuthenticatedDashboardAdminForSaleRoute
+  AuthenticatedDashboardAdminFormsRoute: typeof AuthenticatedDashboardAdminFormsRoute
   AuthenticatedDashboardAdminJobsRoute: typeof AuthenticatedDashboardAdminJobsRoute
   AuthenticatedDashboardAdminLaunchpadRoute: typeof AuthenticatedDashboardAdminLaunchpadRoute
   AuthenticatedDashboardAdminPartnersRoute: typeof AuthenticatedDashboardAdminPartnersRoute
@@ -1888,6 +1909,8 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
       AuthenticatedDashboardAdminCreatorsRoute,
     AuthenticatedDashboardAdminForSaleRoute:
       AuthenticatedDashboardAdminForSaleRoute,
+    AuthenticatedDashboardAdminFormsRoute:
+      AuthenticatedDashboardAdminFormsRoute,
     AuthenticatedDashboardAdminJobsRoute: AuthenticatedDashboardAdminJobsRoute,
     AuthenticatedDashboardAdminLaunchpadRoute:
       AuthenticatedDashboardAdminLaunchpadRoute,
