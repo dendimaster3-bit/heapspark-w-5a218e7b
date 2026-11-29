@@ -1,10 +1,8 @@
 /**
- * Three Plan Cards section for /for-businesses (Free, Spark, Blaze).
- * Styled with dark card, border, top badge, big orange price,
- * bullet features with icons, and a primary CTA button.
- * Reads prices from settings; features from plan_features settings.
- * When a signed-in user already owns a Free-listed business, Free shows
- * "Current plan" and the paid cards show "Upgrade".
+ * Plan Cards section for /for-businesses (Spark, Blaze, Smart Website).
+ * Yearly pricing from the plans table; features from plan_features settings.
+ * No free plan for new businesses — existing paying members keep their
+ * legacy plan unchanged.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,13 +12,11 @@ import {
   Sparkles,
   Rocket,
   Search,
-  Briefcase,
   Star,
   MessageSquare,
   Globe,
   Infinity as InfinityIcon,
 } from "lucide-react";
-import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,36 +29,44 @@ import { getSettings } from "@/lib/directory.functions";
 import {
   getPlanFeatures,
   getMyActivePlan,
+  getPlans,
   type PlanFeatures,
   type PlanName,
+  type PlanRow,
 } from "@/lib/features.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 
 interface FourPlanCardsProps {
   onChoose?: (plan: string) => void;
   selectedPlan?: string;
-  cycle?: "monthly" | "yearly";
 }
 
-type PlanKey = "free" | "spark" | "blaze";
+type PlanKey = "spark" | "blaze" | "smart_website";
 
 const TIER_ORDER: Record<PlanName, number> = {
   free: 0,
   spark: 1,
   blaze: 2,
+  smart_website: 0,
 };
 
-export function FourPlanCards({
-  onChoose,
-  selectedPlan,
-  cycle: cycleProp = "monthly",
-}: FourPlanCardsProps) {
+interface PlanDetail {
+  badge: string;
+  title: string;
+  subtitle: string;
+  priceYearly: number;
+  ctaText: string;
+  highlight: boolean;
+  disabled: boolean;
+  bulletItems: { icon: typeof CheckCircle2; text: string }[];
+}
+
+export function FourPlanCards({ onChoose, selectedPlan }: FourPlanCardsProps) {
   const fetchSettings = useServerFn(getSettings);
   const fetchFeatures = useServerFn(getPlanFeatures);
   const fetchMyPlan = useServerFn(getMyActivePlan);
+  const fetchPlans = useServerFn(getPlans);
   const { user } = useAuthSession();
-
-  const [cycle, setCycle] = useState<"monthly" | "yearly">(cycleProp);
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -80,56 +84,44 @@ export function FourPlanCards({
     enabled: !!user,
     staleTime: 1000 * 30,
   });
+  const { data: plansData } = useQuery({
+    queryKey: ["plans"],
+    queryFn: () => fetchPlans(),
+    staleTime: 1000 * 60 * 10,
+  });
 
-  // The user's actual current plan (highest across their businesses).
+  void features as PlanFeatures | undefined; // keep type import
+
   const currentPlan: PlanName = myPlanData?.plan ?? "free";
-  const hasBusiness = !!myPlanData?.hasBusiness;
+  const hasBusiness = !!myPlanData;
   const currentTier = TIER_ORDER[currentPlan];
 
-  const sparkMonthly = settings?.spark_monthly_rs ?? 250;
-  const sparkAnnual = settings?.spark_annual_rs ?? 2500;
-  const blazeMonthly = settings?.blaze_monthly_rs ?? 1500;
-  const blazeAnnual = settings?.blaze_annual_rs ?? 15000;
+  const plans = (plansData ?? []) as PlanRow[];
+  const planMap: Record<string, PlanRow> = {};
+  for (const p of plans) planMap[p.slug] = p;
 
-  const getPlanDetails = (key: PlanKey) => {
-    const f: Partial<PlanFeatures> = features?.[key] ?? {};
+  const sparkPlan = planMap["spark"];
+  const blazePlan = planMap["blaze"];
+  const smartWebsitePlan = planMap["smart_website"];
+
+  const sparkPrice =
+    sparkPlan?.price_yearly ?? settings?.spark_annual_rs ?? 500;
+  const blazePrice =
+    blazePlan?.price_yearly ?? settings?.blaze_annual_rs ?? 4500;
+  const swPrice = smartWebsitePlan?.price_yearly ?? 5000;
+
+  const getPlanDetails = (key: PlanKey): PlanDetail => {
     const keyTier = TIER_ORDER[key];
     const isCurrent = hasBusiness && keyTier === currentTier;
-    // A plan is "locked" (current) if it's the user's active plan.
-    // A lower plan than current is also disabled (downgrade happens at renewal).
     const isBelowOrCurrent = hasBusiness && keyTier <= currentTier;
-    // Upgrade is available for plans above current.
     const isUpgrade = hasBusiness && keyTier > currentTier;
-
-    if (key === "free") {
-      return {
-        badge: isCurrent ? "Current plan" : "Free Listing",
-        title: "Free",
-        subtitle: "Basic presence on Heapspark",
-        priceMonthly: 0,
-        priceAnnual: 0,
-        saveText: null,
-        ctaText: isCurrent ? "Current plan" : "Choose Free",
-        highlight: false,
-        disabled: isBelowOrCurrent,
-        bulletItems: [
-          { icon: CheckCircle2, text: "Directory profile" },
-          { icon: CheckCircle2, text: `Up to ${f.photo_limit ?? 3} photos` },
-          { icon: CheckCircle2, text: "Receive customer reviews" },
-          { icon: CheckCircle2, text: "SEO-friendly listing" },
-          { icon: CheckCircle2, text: "Direct enquiry buttons" },
-        ],
-      };
-    }
 
     if (key === "spark") {
       return {
         badge: isCurrent ? "Current plan" : "Most popular",
         title: "Spark",
-        subtitle: "Review Stand included",
-        priceMonthly: sparkMonthly,
-        priceAnnual: sparkAnnual,
-        saveText: "save Rs 500",
+        subtitle: "Everything to get started",
+        priceYearly: sparkPrice,
         ctaText: isCurrent
           ? "Current plan"
           : isUpgrade
@@ -139,76 +131,75 @@ export function FourPlanCards({
         disabled: isBelowOrCurrent,
         bulletItems: [
           { icon: CheckCircle2, text: "Directory profile" },
-          {
-            icon: PackageCheck,
-            text: "NFC/QR Review Stand included",
-          },
+          { icon: PackageCheck, text: "NFC/QR review stand included" },
           { icon: CheckCircle2, text: "Direct enquiries" },
           { icon: CheckCircle2, text: "SEO-friendly profile" },
           { icon: MessageSquare, text: "Reply to customer reviews" },
-          { icon: Briefcase, text: "Post 1 job per month" },
+          { icon: InfinityIcon, text: "Unlimited photos" },
+          { icon: InfinityIcon, text: "Unlimited businesses" },
+          { icon: InfinityIcon, text: "Unlimited job postings" },
+          { icon: InfinityIcon, text: "Unlimited businesses for sale" },
+          { icon: Rocket, text: "Free Launchpad submissions" },
         ],
       };
     }
 
-    // blaze
+    if (key === "blaze") {
+      return {
+        badge: isCurrent ? "Current plan" : "Best value",
+        title: "Blaze",
+        subtitle: "Everything, unlimited",
+        priceYearly: blazePrice,
+        ctaText: isCurrent
+          ? "Current plan"
+          : isUpgrade
+            ? "Upgrade to Blaze"
+            : "Choose Blaze",
+        highlight: !isCurrent,
+        disabled: isBelowOrCurrent,
+        bulletItems: [
+          { icon: CheckCircle2, text: "Everything in Spark" },
+          { icon: Sparkles, text: "Smart Website included" },
+          { icon: Star, text: "Featured Business spot included" },
+          { icon: Search, text: "Search boost in directory & categories" },
+          { icon: Globe, text: "Public roadmap & voting" },
+          { icon: InfinityIcon, text: "Unlimited everything" },
+        ],
+      };
+    }
+
     return {
-      badge: isCurrent ? "Current plan" : "Everything, unlimited",
-      title: "Blaze",
-      subtitle: "Full platform · No limits",
-      priceMonthly: blazeMonthly,
-      priceAnnual: blazeAnnual,
-      saveText: "save Rs 3,000",
-      ctaText: isCurrent
-        ? "Current plan"
-        : isUpgrade
-          ? "Upgrade to Blaze"
-          : "Choose Blaze",
+      badge: "Standalone",
+      title: "Smart Website",
+      subtitle: "5-page website, no directory plan",
+      priceYearly: swPrice,
+      ctaText: "Choose Smart Website",
       highlight: false,
-      disabled: isBelowOrCurrent,
+      disabled: false,
       bulletItems: [
-        { icon: CheckCircle2, text: "Everything in Spark" },
-        { icon: Sparkles, text: "Featured Business spot included" },
-        { icon: Search, text: "Search boost in directory & categories" },
-        { icon: Star, text: "Review insights & analytics" },
-        { icon: Rocket, text: "1 audit per month" },
-        { icon: Rocket, text: "1 launch per month" },
-        { icon: Globe, text: "Public roadmap & voting" },
-        {
-          icon: InfinityIcon,
-          text: "Unlimited businesses & photos",
-        },
-        {
-          icon: InfinityIcon,
-          text: "Unlimited job postings",
-        },
-        {
-          icon: InfinityIcon,
-          text: "Unlimited businesses for sale",
-        },
-        { icon: Briefcase, text: "Smart Website included free" },
+        { icon: Globe, text: "5-page Smart Website" },
+        { icon: CheckCircle2, text: "Domain & hosting included" },
+        { icon: CheckCircle2, text: "Unlimited pages" },
+        { icon: CheckCircle2, text: "Maintenance included" },
       ],
     };
   };
 
-  const planKeys: PlanKey[] = ["free", "spark", "blaze"];
+  const planKeys: PlanKey[] = ["spark", "blaze", "smart_website"];
 
   const handleSelect = (key: PlanKey, disabled: boolean) => {
     if (disabled) return;
     if (onChoose) {
       onChoose(key);
+      return;
     }
     const target = document.getElementById("list-your-business");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     } else if (typeof window !== "undefined") {
-      const planParam = key === "free" ? "free" : `${key}-${cycle}`;
-      window.location.href = `/for-businesses?plan=${planParam}#list-your-business`;
+      window.location.href = `/for-businesses?plan=${key}#list-your-business`;
     }
   };
-
-  const yearlySavingsVsMonthly =
-    sparkMonthly * 12 + blazeMonthly * 12 - (sparkAnnual + blazeAnnual);
 
   return (
     <section className="mb-16">
@@ -217,51 +208,15 @@ export function FourPlanCards({
           Choose Your Membership Plan
         </h2>
         <p className="text-muted-foreground text-sm">
-          Simple, transparent pricing. Blaze includes every feature with no
-          limits.
+          Simple, transparent yearly pricing. Blaze includes every feature with
+          no limits.
         </p>
-      </div>
-
-      {/* Billing cycle toggle */}
-      <div className="flex flex-col items-center gap-2 mb-10">
-        <div className="inline-flex items-center rounded-xl border bg-muted p-1">
-          <button
-            type="button"
-            onClick={() => setCycle("monthly")}
-            className={`px-5 py-2 text-sm rounded-lg font-semibold transition-colors ${
-              cycle === "monthly"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            onClick={() => setCycle("yearly")}
-            className={`px-5 py-2 text-sm rounded-lg font-semibold transition-colors ${
-              cycle === "yearly"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Yearly
-          </button>
-        </div>
-        {cycle === "yearly" && yearlySavingsVsMonthly > 0 && (
-          <p className="text-xs text-primary font-medium">
-            Save up to Rs {(sparkMonthly * 12 - sparkAnnual).toLocaleString()}{" "}
-            per year vs monthly billing
-          </p>
-        )}
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch max-w-4xl mx-auto">
         {planKeys.map((key) => {
           const details = getPlanDetails(key);
           const isSelected = selectedPlan?.startsWith(key);
-          const price =
-            cycle === "yearly" ? details.priceAnnual : details.priceMonthly;
 
           return (
             <div key={key} className="flex">
@@ -274,7 +229,6 @@ export function FourPlanCards({
                       : "border-border/80 hover:border-primary/40"
                 }`}
               >
-                {/* Top Badge */}
                 {details.badge && (
                   <span
                     className={`absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm ${
@@ -290,7 +244,6 @@ export function FourPlanCards({
                 )}
 
                 <CardContent className="p-6 md:p-7 flex flex-col h-full text-center">
-                  {/* Title & subtitle */}
                   <div className="pt-2">
                     <h3 className="font-bold text-xl tracking-tight mb-1">
                       {details.title}
@@ -300,32 +253,17 @@ export function FourPlanCards({
                     </p>
                   </div>
 
-                  {/* Price */}
                   <div className="my-5">
                     <div className="flex items-baseline justify-center gap-1">
                       <span className="text-4xl font-extrabold text-primary">
-                        Rs {price.toLocaleString()}
+                        Rs {details.priceYearly.toLocaleString()}
                       </span>
-                      {key !== "free" && (
-                        <span className="text-sm text-muted-foreground">
-                          {cycle === "yearly" ? "/year" : "/month"}
-                        </span>
-                      )}
+                      <span className="text-sm text-muted-foreground">
+                        /year
+                      </span>
                     </div>
-                    {key !== "free" && (
-                      <p className="text-xs text-muted-foreground mt-1 min-h-[1rem]">
-                        {cycle === "yearly" && details.saveText ? (
-                          <span className="text-primary font-medium">
-                            {details.saveText}
-                          </span>
-                        ) : (
-                          `or Rs ${details.priceAnnual.toLocaleString()}/year`
-                        )}
-                      </p>
-                    )}
                   </div>
 
-                  {/* Features list */}
                   <ul className="text-sm text-left space-y-3 mb-6 flex-1">
                     {details.bulletItems.map((item, idx) => {
                       const Icon = item.icon;
@@ -343,7 +281,6 @@ export function FourPlanCards({
                     })}
                   </ul>
 
-                  {/* Action button */}
                   <Button
                     onClick={() => handleSelect(key, details.disabled)}
                     disabled={details.disabled}
@@ -366,7 +303,6 @@ export function FourPlanCards({
         })}
       </div>
 
-      {/* Mobile-only plan FAQ: differences + upgrade paths */}
       <div className="mt-10 max-w-2xl mx-auto lg:hidden">
         <Accordion type="single" collapsible className="w-full">
           <AccordionItem value="diff">
@@ -375,20 +311,20 @@ export function FourPlanCards({
             </AccordionTrigger>
             <AccordionContent className="text-xs text-muted-foreground space-y-2">
               <p>
-                <strong className="text-foreground">Free</strong> gives you a
-                directory profile, up to 3 photos and the ability to receive
-                customer reviews — no payment required.
-              </p>
-              <p>
-                <strong className="text-foreground">Spark</strong> adds the
-                NFC/QR Review Stand, direct enquiries, replying to reviews and
-                unlimited job posts.
+                <strong className="text-foreground">Spark</strong> gives you a
+                directory profile, NFC/QR review stand, direct enquiries,
+                replying to reviews, unlimited businesses, job postings,
+                businesses for sale, and free Launchpad submissions.
               </p>
               <p>
                 <strong className="text-foreground">Blaze</strong> includes
-                everything with no limits: featured business spot, search boost,
-                review insights, 1 audit and 1 launch per month, unlimited job
-                postings, businesses for sale, plus Smart Website free.
+                everything in Spark plus a Smart Website, Featured Business
+                spot, search boost, and public roadmap — all unlimited.
+              </p>
+              <p>
+                <strong className="text-foreground">Smart Website</strong> is a
+                standalone 5-page website with domain and hosting, not a
+                directory plan.
               </p>
             </AccordionContent>
           </AccordionItem>

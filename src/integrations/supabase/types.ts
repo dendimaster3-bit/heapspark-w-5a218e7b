@@ -1992,6 +1992,42 @@ export type Database = {
         }
         Relationships: []
       }
+      plans: {
+        Row: {
+          created_at: string
+          features: Json
+          id: string
+          is_active: boolean
+          name: string
+          price_yearly: number
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          features?: Json
+          id?: string
+          is_active?: boolean
+          name: string
+          price_yearly?: number
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          features?: Json
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_yearly?: number
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           active_mode: string
@@ -2001,6 +2037,8 @@ export type Database = {
           email_prefs: Json
           full_name: string | null
           id: string
+          legacy_plan: boolean
+          legacy_plan_name: string | null
           phone: string | null
           role: string
         }
@@ -2012,6 +2050,8 @@ export type Database = {
           email_prefs?: Json
           full_name?: string | null
           id: string
+          legacy_plan?: boolean
+          legacy_plan_name?: string | null
           phone?: string | null
           role?: string
         }
@@ -2023,6 +2063,8 @@ export type Database = {
           email_prefs?: Json
           full_name?: string | null
           id?: string
+          legacy_plan?: boolean
+          legacy_plan_name?: string | null
           phone?: string | null
           role?: string
         }
@@ -2748,6 +2790,7 @@ export type Database = {
           site_5page_rs: number
           site_5page_setup_rs: number
           spark_annual_rs: number | null
+          spark_covers_all_businesses: boolean
           spark_monthly_rs: number | null
           stats_business_threshold: number
           stats_review_threshold: number
@@ -2807,6 +2850,7 @@ export type Database = {
           site_5page_rs?: number
           site_5page_setup_rs?: number
           spark_annual_rs?: number | null
+          spark_covers_all_businesses?: boolean
           spark_monthly_rs?: number | null
           stats_business_threshold?: number
           stats_review_threshold?: number
@@ -2866,6 +2910,7 @@ export type Database = {
           site_5page_rs?: number
           site_5page_setup_rs?: number
           spark_annual_rs?: number | null
+          spark_covers_all_businesses?: boolean
           spark_monthly_rs?: number | null
           stats_business_threshold?: number
           stats_review_threshold?: number
@@ -2935,6 +2980,48 @@ export type Database = {
           name?: string
           slug?: string
           sort_order?: number | null
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          amount_rs: number
+          business_id: string | null
+          created_at: string
+          id: string
+          payment_ref: string | null
+          plan_slug: string
+          renews_at: string | null
+          starts_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_rs?: number
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          payment_ref?: string | null
+          plan_slug: string
+          renews_at?: string | null
+          starts_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_rs?: number
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          payment_ref?: string | null
+          plan_slug?: string
+          renews_at?: string | null
+          starts_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

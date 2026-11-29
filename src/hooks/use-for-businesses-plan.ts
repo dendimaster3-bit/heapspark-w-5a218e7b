@@ -25,7 +25,7 @@ export function useForBusinessesPlan(initial = "spark-monthly") {
 
   useEffect(() => {
     if (userChosePlan) return;
-    if (myActivePlan?.hasBusiness && myActivePlan.plan !== "free") {
+    if (myActivePlan && myActivePlan.plan !== "free") {
       const currentCycle = plan.endsWith("yearly") ? "yearly" : "monthly";
       setPlan(`${myActivePlan.plan}-${currentCycle}`);
     }

@@ -657,7 +657,6 @@ export default function ForBusinesses() {
       {/* Four Plan Cards */}
       <FourPlanCards
         selectedPlan={plan}
-        cycle={plan.endsWith("yearly") ? "yearly" : "monthly"}
         onChoose={(p) => {
           const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
           choosePlan(p === "free" ? "free" : `${p}-${cycle}`);

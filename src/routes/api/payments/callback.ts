@@ -188,6 +188,27 @@ export const Route = createFileRoute("/api/payments/callback")({
               0,
             );
 
+            // ── Phase 16: activate the subscription row (new plans system) ──
+            try {
+              await supabaseAdmin
+                .from("subscriptions")
+                .update({
+                  status: "active",
+                  starts_at: now.toISOString(),
+                  renews_at: new Date(
+                    now.getTime() + 365 * 24 * 60 * 60 * 1000,
+                  ).toISOString(),
+                  payment_ref: orderId,
+                })
+                .eq("business_id", fullPayment.business_id)
+                .eq("status", "pending");
+            } catch (subErr) {
+              console.error(
+                "[payments/callback] subscription activation failed",
+                subErr,
+              );
+            }
+
             // ── Phase 11: referral recurring reward ──
             // Skip when credit pays the membership in full (money part is zero).
             if (!fullyPaidByCredit) {

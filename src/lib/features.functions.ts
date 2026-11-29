@@ -1,71 +1,111 @@
 /**
- * Phase 2C Plan Features server functions wrapper.
- * Public reads for plan features matrix and feature checks for businesses.
+ * Phase 16: Plan features + subscription server function wrappers.
+ * Thin wrappers only — all logic is in features.server.ts.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   canUse as canUseServer,
-  getActivePlanForBusiness,
-  getPlanFeaturesMatrix,
   limit as limitServer,
+  canUseUser as canUseUserServer,
+  limitUser as limitUserServer,
+  getActivePlanForUser,
+  getActivePlanForBusiness,
+  getAllPlans,
+  getPlanFeaturesMatrix,
+  createSubscription,
+  activateSubscription,
+  isLegacyMember,
   type FeatureKey,
-  type PlanFeatures,
+  type PlanRow,
   type PlanName,
+  type PlanFeatures,
 } from "./features.server";
 
-export type { FeatureKey, PlanFeatures, PlanName };
+export type { PlanFeatures };
 
 export const getPlanFeatures = createServerFn({ method: "GET" }).handler(
-  async () => getPlanFeaturesMatrix(),
+  async () => {
+    return await getPlanFeaturesMatrix();
+  },
 );
 
-const checkFeatureSchema = z.object({
-  businessId: z.string().uuid(),
-  feature: z.string(),
+export type { FeatureKey, PlanRow, PlanName };
+
+export const getPlans = createServerFn({ method: "GET" }).handler(async () => {
+  return await getAllPlans();
 });
 
-export const checkCanUse = createServerFn({ method: "GET" })
-  .validator((d) => checkFeatureSchema.parse(d))
-  .handler(async ({ data }) => {
-    const ok = await canUseServer(data.businessId, data.feature as FeatureKey);
-    const plan = await getActivePlanForBusiness(data.businessId);
-    return { canUse: ok, plan };
-  });
-
-export const checkLimit = createServerFn({ method: "GET" })
-  .validator((d) => checkFeatureSchema.parse(d))
-  .handler(async ({ data }) => {
-    const val = await limitServer(data.businessId, data.feature as FeatureKey);
-    const plan = await getActivePlanForBusiness(data.businessId);
-    return { limit: val, plan };
-  });
-
-/**
- * Returns the highest active plan across all businesses owned by the
- * signed-in user. Used by the plan cards to show "Current plan" on the
- * correct tier instead of always assuming Free.
- */
 export const getMyActivePlan = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: businesses, error } = await context.supabase
-      .from("businesses")
-      .select("id")
-      .eq("owner_id", context.userId);
+    const plan = await getActivePlanForUser(context.userId);
+    const legacy = await isLegacyMember(context.userId);
+    return { plan, isLegacy: legacy.legacy, legacyPlanName: legacy.planName };
+  });
 
-    if (error || !businesses || businesses.length === 0) {
-      return { plan: "free" as PlanName, hasBusiness: false };
-    }
+export const checkCanUse = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    (d: { businessId: string; feature: FeatureKey }) =>
+      d as { businessId: string; feature: FeatureKey },
+  )
+  .handler(async ({ data }) => {
+    return await canUseServer(data.businessId, data.feature);
+  });
 
-    const tierRank = (p: PlanName): number =>
-      p === "blaze" ? 3 : p === "spark" ? 2 : p === "free" ? 1 : 0;
+export const checkLimit = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    (d: { businessId: string; feature: FeatureKey }) =>
+      d as { businessId: string; feature: FeatureKey },
+  )
+  .handler(async ({ data }) => {
+    return await limitServer(data.businessId, data.feature);
+  });
 
-    let best: PlanName = "free";
-    for (const b of businesses) {
-      const p = await getActivePlanForBusiness(b.id, context.supabase);
-      if (tierRank(p) > tierRank(best)) best = p;
-    }
-    return { plan: best, hasBusiness: true };
+export const checkCanUseUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { feature: FeatureKey }) => d as { feature: FeatureKey })
+  .handler(async ({ context, data }) => {
+    return await canUseUserServer(context.userId, data.feature);
+  });
+
+export const checkLimitUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { feature: FeatureKey }) => d as { feature: FeatureKey })
+  .handler(async ({ context, data }) => {
+    return await limitUserServer(context.userId, data.feature);
+  });
+
+export const getActiveBusinessPlan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { businessId: string }) => d as { businessId: string })
+  .handler(async ({ data }) => {
+    return await getActivePlanForBusiness(data.businessId);
+  });
+
+export const createBusinessSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    (d: { planSlug: string; businessId?: string; amountRs?: number }) =>
+      d as { planSlug: string; businessId?: string; amountRs?: number },
+  )
+  .handler(async ({ context, data }) => {
+    return await createSubscription(
+      context.userId,
+      data.planSlug,
+      data.businessId,
+      data.amountRs,
+    );
+  });
+
+export const activateBusinessSubscription = createServerFn({ method: "POST" })
+  .validator(
+    (d: { subscriptionId: string; paymentRef: string }) =>
+      d as { subscriptionId: string; paymentRef: string },
+  )
+  .handler(async ({ data }) => {
+    await activateSubscription(data.subscriptionId, data.paymentRef);
+    return { ok: true };
   });

@@ -48,6 +48,12 @@ const PLAN_BANNER: Record<
     subtitle:
       "Unlimited businesses, photos, and all platform features. No limits.",
   },
+  smart_website: {
+    label: "Smart Website",
+    icon: CheckCircle2,
+    title: "You're on Smart Website",
+    subtitle: "Standalone website plan. Add a directory plan to list on Heapspark.",
+  },
 };
 
 export function PlanStatusBanner() {
@@ -75,7 +81,7 @@ export function PlanStatusBanner() {
     staleTime: 1000 * 30,
   });
 
-  if (!user || !myPlan?.hasBusiness) return null;
+  if (!user || !myPlan) return null;
 
   const plan = myPlan.plan as PlanName;
   const info = PLAN_BANNER[plan];
