@@ -122,6 +122,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
+                    <Link to="/offer/smart-website">
+                      <NavigationMenuLink
+                        className={navigationMenuTriggerStyle()}
+                      >
+                        Smart Website
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
                     <NavigationMenuTrigger>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] lg:w-[560px]">
@@ -142,12 +151,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                         </ListItem>
                         <ListItem to="/advertise" title="Advertise">
                           Main ad spots, featured placements and category spots.
-                        </ListItem>
-                        <ListItem
-                          to="/offer/smart-website"
-                          title="Smart Website"
-                        >
-                          Unlimited-page fast business websites.
                         </ListItem>
                         <ListItem to="/partner" title="Partner Network">
                           Become a Heapspark partner.
@@ -257,6 +260,13 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       For Businesses
                     </Link>
                     <Link
+                      to="/offer/smart-website"
+                      onClick={() => setIsOpen(false)}
+                      className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
+                    >
+                      Smart Website
+                    </Link>
+                    <Link
                       to="/advertise"
                       onClick={() => setIsOpen(false)}
                       className="px-3 py-2 rounded-md hover:bg-muted font-semibold text-primary flex items-center gap-1.5"
@@ -268,25 +278,11 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       More
                     </div>
                     <Link
-                      to="/offer/smart-website"
-                      onClick={() => setIsOpen(false)}
-                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Smart Website
-                    </Link>
-                    <Link
                       to="/partner"
                       onClick={() => setIsOpen(false)}
                       className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
                       Partner Network
-                    </Link>
-                    <Link
-                      to="/referral-program"
-                      onClick={() => setIsOpen(false)}
-                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Referral Program
                     </Link>
                     <Link
                       to="/referral-program"
