@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, TrendingUp, Bell, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
-import { SidebarAdRails, MobileAdTicker } from "@/components/SidebarAdRails";
+import { MobileAdTicker } from "@/components/SidebarAdRails";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { MobileAuthSheet } from "@/components/auth/MobileAuthSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
@@ -322,7 +322,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         </div>
       </header>
       <MobileAdTicker position="top" />
-      <SidebarAdRails />
       <main className="flex-1 w-full 2xl:px-64 transition-all lg:pb-0 pb-16">
         {children ?? <Outlet />}
       </main>

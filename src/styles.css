@@ -188,8 +188,8 @@
 }
 
 @theme {
-  --animate-marquee: marquee 30s linear infinite;
-  --animate-marquee2: marquee2 30s linear infinite;
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee2: marquee2 60s linear infinite;
 }
 
 @keyframes marquee {
