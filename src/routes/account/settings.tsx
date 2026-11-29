@@ -49,7 +49,10 @@ function AccountSettingsPage() {
   const [whatsappNotif, setWhatsappNotif] = useState(true);
   const [language, setLanguage] = useState("en");
 
-  async function toggleSetting(field: string, value: boolean) {
+  async function toggleSetting(
+    field: "email_notifications" | "whatsapp_notifications",
+    value: boolean,
+  ) {
     try {
       const { error } = await supabase
         .from("profiles")

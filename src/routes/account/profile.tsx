@@ -342,6 +342,7 @@ function AccountProfilePage() {
                         <Link
                           to="/business/$businessSlug"
                           params={{ businessSlug: bName }}
+                          search={{} as never}
                           className="font-semibold text-sm hover:underline"
                         >
                           {bName}

@@ -1,17 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Building2, Star, MessageSquare, Check, RefreshCw } from "lucide-react";
-import {
-  getMyBusinesses,
-  type BusinessRow,
-} from "@/lib/directory.functions";
+import { getMyBusinesses, type BusinessRow } from "@/lib/directory.functions";
 import { getBusinessReviews, postReply } from "@/lib/reviews.functions";
 import { getMyActivePlan, checkCanUse } from "@/lib/features.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -159,9 +152,9 @@ function BusinessDetail({
     queryFn: async () => {
       try {
         const res = await canUseFn({
-          data: { businessId: business.id, feature: "review_reply" },
+          data: { businessId: business.id, feature: "can_reply" },
         });
-        setCanReply(Boolean((res as { allowed?: boolean }).allowed));
+        setCanReply(Boolean(res as unknown as boolean));
         return res;
       } catch {
         setCanReply(false);
@@ -304,9 +297,7 @@ function BusinessDetail({
               <Label>Category</Label>
               <Select
                 value={form.category_slug}
-                onValueChange={(v) =>
-                  setForm({ ...form, category_slug: v })
-                }
+                onValueChange={(v) => setForm({ ...form, category_slug: v })}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -324,9 +315,7 @@ function BusinessDetail({
               <Label>District</Label>
               <Select
                 value={form.district_slug}
-                onValueChange={(v) =>
-                  setForm({ ...form, district_slug: v })
-                }
+                onValueChange={(v) => setForm({ ...form, district_slug: v })}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -360,23 +349,20 @@ function BusinessDetail({
               <Label>WhatsApp</Label>
               <Input
                 value={form.whatsapp}
-                onChange={(e) =>
-                  setForm({ ...form, whatsapp: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
               />
             </div>
             <div className="space-y-2">
               <Label>Website</Label>
               <Input
                 value={form.website}
-                onChange={(e) =>
-                  setForm({ ...form, website: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, website: e.target.value })}
               />
             </div>
           </div>
           <Button onClick={handleSave} disabled={saving}>
-            <Check className="w-4 h-4 mr-1" /> {saving ? "Saving…" : "Save changes"}
+            <Check className="w-4 h-4 mr-1" />{" "}
+            {saving ? "Saving…" : "Save changes"}
           </Button>
         </CardContent>
       </Card>

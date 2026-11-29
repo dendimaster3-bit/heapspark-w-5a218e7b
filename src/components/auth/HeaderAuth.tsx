@@ -16,12 +16,22 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { NotificationBell } from "@/components/NotificationBell";
 import { toast } from "sonner";
 import { getMyCreditBalance } from "@/lib/credit.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { getMyProfile } from "@/lib/profiles.functions";
 
 export function HeaderAuth() {
   const { user, loading } = useAuthSession();
   const signOut = useSignOut();
   const [authOpen, setAuthOpen] = useState(false);
   const [creditBalance, setCreditBalance] = useState<number | null>(null);
+  const fetchProfile = useServerFn(getMyProfile);
+  const { data: profile } = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => fetchProfile(),
+    enabled: !!user,
+  });
+  const isAdmin = profile?.role === "superadmin";
 
   useEffect(() => {
     if (!user) {
@@ -91,12 +101,18 @@ export function HeaderAuth() {
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link to="/dashboard">
-              <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
-            </Link>
+            {isAdmin ? (
+              <Link to="/dashboard">
+                <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+              </Link>
+            ) : (
+              <Link to="/account/profile">
+                <User className="mr-2 h-4 w-4" /> My account
+              </Link>
+            )}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link to="/dashboard/settings">
+            <Link to={isAdmin ? "/dashboard/settings" : "/account/settings"}>
               <Settings className="mr-2 h-4 w-4" /> Settings
             </Link>
           </DropdownMenuItem>

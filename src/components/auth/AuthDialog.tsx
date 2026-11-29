@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
-import { ensureProfile } from "@/lib/profiles.functions";
+import { ensureProfile, getMyProfile } from "@/lib/profiles.functions";
 
 type Mode = "signin" | "signup";
 
@@ -31,6 +31,7 @@ export function AuthDialog({
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const ensure = useServerFn(ensureProfile);
+  const fetchProfile = useServerFn(getMyProfile);
 
   const reset = () => {
     setEmail("");
@@ -72,6 +73,21 @@ export function AuthDialog({
           await ensure();
         } catch {
           /* profile may already exist or email unconfirmed */
+        }
+        // Redirect: superadmin → /dashboard, everyone else → /account/profile
+        try {
+          const profile = await fetchProfile();
+          const target =
+            profile?.role === "superadmin" ? "/dashboard" : "/account/profile";
+          onOpenChange(false);
+          reset();
+          toast.success("Signed in");
+          if (typeof window !== "undefined") {
+            window.location.href = target;
+          }
+          return;
+        } catch {
+          /* profile fetch failed — still report success */
         }
         toast.success("Signed in");
         onOpenChange(false);
