@@ -236,10 +236,7 @@ export const Route = createFileRoute("/api/payments/callback")({
                 await import("@/lib/claim-completion.server");
               const uid2 = (payRow as { user_id?: string } | null)?.user_id;
               if (uid2 && fullPayment.business_id) {
-                await completeClaimOnPayment(
-                  fullPayment.business_id,
-                  uid2,
-                );
+                await completeClaimOnPayment(fullPayment.business_id, uid2);
               }
             } catch (claimErr) {
               console.error(

@@ -231,7 +231,8 @@ export default function Partner() {
                 <span className="text-zinc-400">/ month</span>
               </div>
               <p className="text-sm text-zinc-400 mb-6">
-                Managed ads, social posts, a Smart Website, review stands and more
+                Managed ads, social posts, a Smart Website, review stands and
+                more
               </p>
               <div className="grid grid-cols-3 gap-3 mb-6">
                 <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">

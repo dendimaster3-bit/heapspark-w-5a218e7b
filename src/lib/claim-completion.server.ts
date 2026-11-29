@@ -51,28 +51,25 @@ export async function completeClaimOnPayment(
 
   if (!contributorId || contributorId === c.user_id) return;
 
-  // Email/phone overlap check
+  // Email/phone overlap check — email comes from auth.users, phone from profiles.
   const { data: profiles } = await db
     .from("profiles")
-    .select("id, email, phone")
+    .select("id, phone")
     .in("id", [contributorId, c.user_id]);
-  const pMap = new Map<
-    string,
-    { email: string | null; phone: string | null }
-  >();
-  for (const p of (profiles ?? []) as {
-    id: string;
-    email: string | null;
-    phone: string | null;
-  }[]) {
-    pMap.set(p.id, { email: p.email, phone: p.phone });
+  const pMap = new Map<string, string | null>();
+  for (const p of (profiles ?? []) as { id: string; phone: string | null }[]) {
+    pMap.set(p.id, p.phone);
   }
-  const contribP = pMap.get(contributorId);
-  const claimerP = pMap.get(c.user_id);
+  const contribPhone = pMap.get(contributorId) ?? null;
+  const claimerPhone = pMap.get(c.user_id) ?? null;
+  const { data: u1 } = await db.auth.admin.getUserById(contributorId);
+  const { data: u2 } = await db.auth.admin.getUserById(c.user_id);
+  const contribEmail = u1?.user?.email ?? null;
+  const claimerEmail = u2?.user?.email ?? null;
   const emailMatch =
-    !!contribP?.email && !!claimerP?.email && contribP.email === claimerP.email;
+    !!contribEmail && !!claimerEmail && contribEmail === claimerEmail;
   const phoneMatch =
-    !!contribP?.phone && !!claimerP?.phone && contribP.phone === claimerP.phone;
+    !!contribPhone && !!claimerPhone && contribPhone === claimerPhone;
   if (emailMatch || phoneMatch) return;
 
   // One-time per business

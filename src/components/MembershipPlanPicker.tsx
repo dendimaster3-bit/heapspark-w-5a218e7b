@@ -163,8 +163,7 @@ export default function MembershipPlanPicker({
   const periodFor = (p: (typeof plans)[number]) =>
     cycle === "yearly" ? "/year" : "/month";
 
-  const yearlySaving = (p: (typeof plans)[number]) =>
-    p.monthly * 12 - p.annual;
+  const yearlySaving = (p: (typeof plans)[number]) => p.monthly * 12 - p.annual;
 
   return (
     <div className="space-y-3">
