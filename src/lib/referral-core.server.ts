@@ -49,13 +49,13 @@ export async function getReferralSettings(): Promise<ReferralSettings> {
       s.referral_reward_spark_monthly_rs ?? 100,
     ),
     referral_reward_spark_yearly_rs: Number(
-      s.referral_reward_spark_yearly_rs ?? 1000,
+      s.referral_reward_spark_yearly_rs ?? 100,
     ),
     referral_reward_blaze_monthly_rs: Number(
       s.referral_reward_blaze_monthly_rs ?? 500,
     ),
     referral_reward_blaze_yearly_rs: Number(
-      s.referral_reward_blaze_yearly_rs ?? 5000,
+      s.referral_reward_blaze_yearly_rs ?? 900,
     ),
     referral_hold_days: Number(s.referral_hold_days ?? 30),
     referral_min_payout_rs: Number(s.referral_min_payout_rs ?? 500),

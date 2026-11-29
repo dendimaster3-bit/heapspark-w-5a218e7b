@@ -1,9 +1,10 @@
 /**
- * Businesses on Heapspark: tabs for Featured / Newest, with fill
+ * Businesses on Heapspark: tabs for Featured / Top rated / Newest, with fill
  * logic so the homepage never shows an empty state (if a tab has fewer than 4,
  * it is filled from the other tab).
  *
- * - Featured: Premium, then Pro, then is_featured businesses.
+ * - Featured: businesses the superadmin has marked as featured (is_featured).
+ * - Top rated: by rating then review count.
  * - Newest: by createdAt descending.
  */
 import { useState, useMemo } from "react";

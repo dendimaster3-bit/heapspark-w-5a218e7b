@@ -12,8 +12,8 @@ import {
 
 const FAQS = [
   {
-    q: "Is it free to list my business on Heapspark?",
-    a: "Yes. The Free plan costs nothing and includes a full profile, reviews, and a review stand. Paid plans add more photos, review insights, jobs, and ads.",
+    q: "How much does it cost to list my business?",
+    a: "Spark is Rs 500/year and includes a full profile, reviews, an NFC/QR review stand, unlimited photos, jobs, businesses for sale and Launchpad. Blaze is Rs 4,500/year and adds a Smart Website and every feature with no limits.",
   },
   {
     q: "How do reviews work?",

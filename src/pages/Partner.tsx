@@ -36,7 +36,7 @@ const FAQS = [
   },
   {
     q: "How is this different from a Blaze membership?",
-    a: "Blaze gives you unlimited features on Heapspark. The Partner Program adds exclusivity — you are the only partner in your subcategory — plus a managed ad budget, social posts, a community, a Smart Website and review stands. Blaze is included in your partnership, so you get everything Blaze offers plus the partner benefits.",
+    a: "Blaze gives you unlimited features on Heapspark. The Partner Program adds exclusivity — you are the only partner in your subcategory — plus a managed ad budget, social posts, a community, a Smart Website and review stands.",
   },
   {
     q: "Can more than one business be a partner in the same subcategory?",
@@ -231,7 +231,7 @@ export default function Partner() {
                 <span className="text-zinc-400">/ month</span>
               </div>
               <p className="text-sm text-zinc-400 mb-6">
-                Over Rs 6,500 a month of Heapspark services at list price
+                Managed ads, social posts, a Smart Website, review stands and more
               </p>
               <div className="grid grid-cols-3 gap-3 mb-6">
                 <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
@@ -359,60 +359,6 @@ export default function Partner() {
                 </li>
               </ul>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* VALUE TABLE */}
-      <section className="py-20 md:py-24 bg-muted/30 border-y">
-        <div className="container px-4 max-w-4xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              The value, at list price
-            </h2>
-          </div>
-          <div className="bg-card border rounded-3xl p-8 md:p-10 shadow-lg">
-            <div className="space-y-3 mb-8">
-              {[
-                { label: "Blaze membership", value: "Rs 1,500/mo" },
-                { label: "5-page Smart Website", value: "Rs 3,000/mo" },
-                {
-                  label: `Ad budget (Facebook & Instagram)`,
-                  value: `Rs ${adBudget.toLocaleString()}/mo`,
-                },
-                { label: "Category Spot", value: "Rs 6,500+/mo" },
-              ].map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between border-b border-border pb-3 last:border-0"
-                >
-                  <span className="text-sm text-muted-foreground">
-                    {row.label}
-                  </span>
-                  <span className="text-sm font-semibold">{row.value}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <div className="text-center">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-1">
-                  Total at list price
-                </p>
-                <p className="text-3xl font-extrabold">Rs 6,500+/mo</p>
-              </div>
-              <div className="text-center">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-1">
-                  You pay
-                </p>
-                <p className="text-3xl font-extrabold text-orange-500">
-                  Rs {price.toLocaleString()}
-                </p>
-              </div>
-            </div>
-            <p className="text-center text-xs text-muted-foreground mt-6">
-              Ad results depend on your offer, audience and market. We report
-              every rupee spent.
-            </p>
           </div>
         </div>
       </section>

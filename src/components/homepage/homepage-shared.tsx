@@ -40,7 +40,7 @@ export const HOMEPAGE_FAQS = [
   {
     question: "How much does it cost to list my business?",
     answer:
-      "There's a free listing, plus Spark (Rs 250/mo) and Blaze (Rs 1,500/mo). Spark includes the NFC/QR Review Stand; Blaze includes every feature with no limits.",
+      "Spark is Rs 500/year and includes a full profile, reviews, an NFC/QR review stand, unlimited photos, jobs, businesses for sale and Launchpad. Blaze is Rs 4,500/year and adds a Smart Website and every feature with no limits.",
   },
   {
     question: "Can owners delete bad reviews?",

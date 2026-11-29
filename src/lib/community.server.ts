@@ -546,14 +546,10 @@ export async function approveClaim(
     .maybeSingle();
   if (!full?.called_owner) return { ok: false, error: "Call the owner first." };
 
-  await db
-    .from("businesses")
-    .update({
-      owner_id: claim.user_id,
-      is_claimed: true,
-      claim_status: "claimed",
-    })
-    .eq("id", claim.business_id);
+  // Mark the claim as approved — the business is NOT claimed yet.
+  // The business becomes claimed only after the owner pays for a plan
+  // (handled in the payment callback). Here we approve the claim and
+  // notify the owner to choose a plan and pay.
   await db
     .from("business_claims")
     .update({
@@ -563,14 +559,15 @@ export async function approveClaim(
     })
     .eq("id", claimId);
 
-  // Rs 100 contributor credit removed per request — recurring referral rewards remain.
+  // Keep the business in claim_pending status until payment is received.
+  // (Do NOT set is_claimed / claim_status to claimed here.)
 
   await notify({
     userId: claim.user_id,
     event: "claim_approved",
-    title: "Claim approved",
-    body: "You are now the owner of this business. You can edit everything and upgrade.",
-    link: "/dashboard/business-profile",
+    title: "Claim approved — choose your plan",
+    body: "Your claim was approved. Choose Spark or Blaze and complete payment to take ownership of your business listing.",
+    link: "/for-businesses",
   });
   return { ok: true };
 }

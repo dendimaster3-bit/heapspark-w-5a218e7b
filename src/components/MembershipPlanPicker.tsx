@@ -137,14 +137,6 @@ export default function MembershipPlanPicker({
     highlight?: boolean;
   }[] = [
     {
-      key: "free",
-      title: "Free",
-      monthly: 0,
-      annual: 0,
-      badge: isCurrentPlan("free") ? "Current plan" : null,
-      note: "Basic listing, no payment",
-    },
-    {
       key: "spark",
       title: "Spark",
       monthly: sparkMonthly,
@@ -159,21 +151,20 @@ export default function MembershipPlanPicker({
       monthly: blazeMonthly,
       annual: blazeAnnual,
       badge: isCurrentPlan("blaze") ? "Current plan" : "Everything, unlimited",
-      note: "Featured included · Credits · Unlimited staff",
+      note: "Smart Website included · No limits",
     },
   ];
 
   const priceFor = (p: (typeof plans)[number]) => {
-    if (p.key === "free") return "Rs 0";
     const amt = cycle === "yearly" ? p.annual : p.monthly;
     return `Rs ${amt.toLocaleString()}`;
   };
 
   const periodFor = (p: (typeof plans)[number]) =>
-    p.key === "free" ? "" : cycle === "yearly" ? "/year" : "/month";
+    cycle === "yearly" ? "/year" : "/month";
 
   const yearlySaving = (p: (typeof plans)[number]) =>
-    p.key === "free" ? 0 : p.monthly * 12 - p.annual;
+    p.monthly * 12 - p.annual;
 
   return (
     <div className="space-y-3">
@@ -194,9 +185,7 @@ export default function MembershipPlanPicker({
         <button
           type="button"
           onClick={() => {
-            if (selectedPlan !== "free") {
-              onChange(`${selectedPlan}-monthly`);
-            }
+            onChange(`${selectedPlan}-monthly`);
           }}
           className={`px-4 py-1.5 text-sm rounded-lg font-semibold transition-colors ${
             cycle === "monthly"
@@ -209,9 +198,7 @@ export default function MembershipPlanPicker({
         <button
           type="button"
           onClick={() => {
-            if (selectedPlan !== "free") {
-              onChange(`${selectedPlan}-yearly`);
-            }
+            onChange(`${selectedPlan}-yearly`);
           }}
           className={`px-4 py-1.5 text-sm rounded-lg font-semibold transition-colors ${
             cycle === "yearly"
@@ -224,9 +211,9 @@ export default function MembershipPlanPicker({
       </div>
 
       {/* Plan cards */}
-      <div className="grid sm:grid-cols-3 gap-3">
+      <div className="grid sm:grid-cols-2 gap-3">
         {plans.map((p) => {
-          const planValue = p.key === "free" ? "free" : `${p.key}-${cycle}`;
+          const planValue = `${p.key}-${cycle}`;
           const isSelected = selectedPlan === p.key;
           const isActive = isCurrentPlan(p.key);
           const isUpgrade = isUpgradePlan(p.key);
@@ -273,7 +260,7 @@ export default function MembershipPlanPicker({
                   {periodFor(p)}
                 </span>
               </div>
-              {p.key !== "free" &&
+              {cycle === "yearly" &&
                 cycle === "yearly" &&
                 yearlySaving(p) > 0 && (
                   <p className="text-[11px] text-primary font-medium mt-0.5">

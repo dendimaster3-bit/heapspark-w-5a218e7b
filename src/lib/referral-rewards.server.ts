@@ -36,6 +36,16 @@ export async function processReferralReward(
   if (p !== "spark" && p !== "blaze")
     return { created: false, reason: "Plan not eligible" };
 
+  // Check if this is a legacy member (legacy_plan = true on the business).
+  // Legacy members keep their old reward rates (monthly/yearly amounts);
+  // new yearly-plan members earn the flat yearly rate regardless of cycle.
+  const { data: bizRow } = await db
+    .from("businesses")
+    .select("legacy_plan, legacy_plan_name")
+    .eq("id", businessId)
+    .maybeSingle();
+  const isLegacy = !!(bizRow as { legacy_plan?: boolean } | null)?.legacy_plan;
+
   const { data: referral } = await db
     .from("referrals")
     .select("id, referrer_user_id, status")
@@ -67,15 +77,25 @@ export async function processReferralReward(
 
   let amountRs = 0;
   if (p === "spark") {
-    amountRs =
-      billingCycle === "yearly"
-        ? settings.referral_reward_spark_yearly_rs
-        : settings.referral_reward_spark_monthly_rs;
+    if (isLegacy) {
+      amountRs =
+        billingCycle === "yearly"
+          ? settings.referral_reward_spark_yearly_rs
+          : settings.referral_reward_spark_monthly_rs;
+    } else {
+      // New yearly plan: flat Rs 100 per yearly payment.
+      amountRs = settings.referral_reward_spark_yearly_rs;
+    }
   } else {
-    amountRs =
-      billingCycle === "yearly"
-        ? settings.referral_reward_blaze_yearly_rs
-        : settings.referral_reward_blaze_monthly_rs;
+    if (isLegacy) {
+      amountRs =
+        billingCycle === "yearly"
+          ? settings.referral_reward_blaze_yearly_rs
+          : settings.referral_reward_blaze_monthly_rs;
+    } else {
+      // New yearly plan: flat Rs 900 per yearly payment.
+      amountRs = settings.referral_reward_blaze_yearly_rs;
+    }
   }
   if (amountRs <= 0) return { created: false, reason: "Zero reward" };
 
@@ -90,8 +110,8 @@ export async function processReferralReward(
     payment_id: paymentId,
     amount_rs: amountRs,
     plan: p,
-    billing_cycle: billingCycle,
-    period_label: `${p} ${billingCycle}`,
+    billing_cycle: isLegacy ? billingCycle : "yearly",
+    period_label: `${p} ${isLegacy ? billingCycle : "yearly"}`,
     status: "pending",
     available_at: availableAt.toISOString(),
   });
@@ -99,7 +119,7 @@ export async function processReferralReward(
 
   // Set referral to active, update last_payment + next_renewal
   const nextRenewal =
-    billingCycle === "yearly"
+    (isLegacy ? billingCycle : "yearly") === "yearly"
       ? new Date(paidAt.getTime() + 365 * 24 * 60 * 60 * 1000)
       : new Date(paidAt.getTime() + 30 * 24 * 60 * 60 * 1000);
 
@@ -110,7 +130,7 @@ export async function processReferralReward(
       last_payment_at: paidAt.toISOString(),
       next_renewal_at: nextRenewal.toISOString(),
       plan: p,
-      billing_cycle: billingCycle,
+      billing_cycle: isLegacy ? billingCycle : "yearly",
       total_earned_rs: (await getTotalEarned(db, ref.id)) + amountRs,
     })
     .eq("id", ref.id);
