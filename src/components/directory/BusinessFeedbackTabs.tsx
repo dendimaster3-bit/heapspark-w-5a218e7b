@@ -1,27 +1,16 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import {
   AlertCircle,
   Lightbulb,
   MessageSquare,
   Star,
-  Send,
   MessageCircle,
+  ExternalLink,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { WriteReviewForm } from "./WriteReviewForm";
-import {
-  submitInlineFeedback,
-  submitInlineFeedbackAuthed,
-} from "@/lib/widget.functions";
-import { toast } from "sonner";
 import type { User } from "@supabase/supabase-js";
 
 type TabKey =
@@ -49,66 +38,9 @@ export function BusinessFeedbackTabs({
   user,
   whatsappUrl,
 }: BusinessFeedbackTabsProps) {
-  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>("report_issue");
   const [authOpen, setAuthOpen] = useState(false);
-
-  // Feedback form state
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [email, setEmail] = useState("");
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const submitGuestFn = useServerFn(submitInlineFeedback);
-  const submitAuthedFn = useServerFn(submitInlineFeedbackAuthed);
-
-  const feedbackMutation = useMutation({
-    mutationFn: async () => {
-      const payload = {
-        business_id: businessId,
-        type: activeTab as
-          "report_issue" | "request_feature" | "share_feedback",
-        title: title.trim(),
-        body: body.trim() || undefined,
-        page_url:
-          typeof window !== "undefined" ? window.location.href : undefined,
-        email: user ? (user.email ?? undefined) : email.trim() || undefined,
-        author_name:
-          (user?.user_metadata?.full_name as string | undefined) ||
-          (user?.email ? user.email.split("@")[0] : undefined),
-      };
-      if (user) {
-        return submitAuthedFn({ data: payload });
-      }
-      return submitGuestFn({ data: payload });
-    },
-    onSuccess: () => {
-      toast.success("Thank you! Your feedback has been sent to the business.");
-      setSubmitted(true);
-      setTitle("");
-      setBody("");
-      setEmail("");
-      queryClient.invalidateQueries({
-        queryKey: ["owner-feedback", businessId],
-      });
-      queryClient.invalidateQueries({ queryKey: ["my-feedback"] });
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const handleFeedbackSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) {
-      toast.error("Please add a title.");
-      return;
-    }
-    if (!user && !email.trim()) {
-      toast.error("Please enter your email so the business can reply.");
-      return;
-    }
-    feedbackMutation.mutate();
-  };
 
   const handleTabClick = (tab: TabKey) => {
     if (tab === "leave_review") {
@@ -120,14 +52,27 @@ export function BusinessFeedbackTabs({
       return;
     }
     setShowReviewForm(false);
-    setSubmitted(false);
     setActiveTab(tab);
   };
 
   const waMessage = encodeURIComponent(
-    `Hi ${businessName}, I have some feedback for you:\n\n${activeTab === "report_issue" ? "Issue" : activeTab === "request_feature" ? "Feature request" : "Feedback"}: ${title.trim()}${body.trim() ? `\n\n${body.trim()}` : ""}`,
+    `Hi ${businessName}, I have some feedback for you:\n\n${
+      activeTab === "report_issue"
+        ? "Issue"
+        : activeTab === "request_feature"
+          ? "Feature request"
+          : "Feedback"
+    }`,
   );
-  const waLink = whatsappUrl ? `${whatsappUrl}?text=${waMessage}` : undefined;
+  const waLink = whatsappUrl
+    ? `${whatsappUrl}${whatsappUrl.includes("?") ? "&" : "?"}text=${waMessage}`
+    : undefined;
+
+  const tabDescriptions: Record<Exclude<TabKey, "leave_review">, string> = {
+    report_issue: `Report a problem you encountered with ${businessName} — they'll reply directly on WhatsApp.`,
+    request_feature: `Suggest a new product, service or feature you'd love to see from ${businessName}.`,
+    share_feedback: `Share your general thoughts and suggestions with ${businessName} on WhatsApp.`,
+  };
 
   return (
     <section className="space-y-4">
@@ -177,109 +122,43 @@ export function BusinessFeedbackTabs({
         />
       )}
 
-      {/* Feedback forms (report / feature / share) */}
-      {!showReviewForm && activeTab !== "leave_review" && !submitted && (
+      {/* WhatsApp chat for report / feature / feedback */}
+      {!showReviewForm && activeTab !== "leave_review" && (
         <Card className="border bg-card">
-          <CardContent className="p-5">
-            <form onSubmit={handleFeedbackSubmit} className="space-y-4">
-              <div className="space-y-1">
-                <Label className="text-xs">
-                  {activeTab === "report_issue"
-                    ? "What issue did you encounter? *"
-                    : activeTab === "request_feature"
-                      ? "What feature would you like? *"
-                      : "Your feedback *"}
-                </Label>
-                <Input
-                  placeholder="Brief title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                  maxLength={200}
-                  className="h-9"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs">Details (optional)</Label>
-                <Textarea
-                  rows={3}
-                  placeholder="Add more detail so the business can help…"
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  maxLength={5000}
-                />
-              </div>
-
-              {!user && (
-                <div className="space-y-1">
-                  <Label className="text-xs">Your email *</Label>
-                  <Input
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="h-9"
-                  />
-                  <p className="text-[11px] text-muted-foreground">
-                    So the business can reply to you.
-                  </p>
-                </div>
-              )}
-
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-                <p className="text-[11px] text-muted-foreground">
-                  Your feedback is sent to {businessName} directly.
-                </p>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={feedbackMutation.isPending}
-                  className="gap-1.5"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  {feedbackMutation.isPending ? "Sending…" : "Submit"}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Success state: redirect to WhatsApp */}
-      {!showReviewForm && submitted && (
-        <Card className="border bg-card">
-          <CardContent className="p-6 space-y-4 text-center">
-            <div className="mx-auto w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
-              <MessageCircle className="w-6 h-6 text-emerald-600" />
+          <CardContent className="p-6 space-y-5 text-center">
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-[#25D366]/10 flex items-center justify-center">
+              <MessageCircle className="w-7 h-7 text-[#25D366]" />
             </div>
-            <h3 className="font-semibold text-lg">Feedback sent!</h3>
-            <p className="text-sm text-muted-foreground">
-              Your feedback has been delivered to {businessName}. Send them a
-              direct WhatsApp message to follow up — they&apos;ll reply faster.
-            </p>
+            <div className="space-y-1">
+              <h3 className="font-semibold text-lg">
+                Chat with {businessName} on WhatsApp
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                {tabDescriptions[activeTab as Exclude<TabKey, "leave_review">]}
+              </p>
+            </div>
+
             {waLink ? (
               <a
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] text-white font-semibold hover:bg-[#1da851] transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] text-white font-semibold hover:bg-[#1da851] transition-colors text-sm"
               >
-                <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
+                <MessageCircle className="w-5 h-5" />
+                Chat via WhatsApp
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
               </a>
             ) : (
               <p className="text-xs text-muted-foreground">
-                This business hasn&apos;t shared a WhatsApp number yet.
+                {businessName} hasn't shared a WhatsApp number yet.
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => setSubmitted(false)}
-              className="block mx-auto text-xs text-muted-foreground hover:text-foreground underline"
-            >
-              Send another
-            </button>
+
+            <p className="text-[11px] text-muted-foreground">
+              Your message opens pre-filled in WhatsApp — just hit send. The
+              business replies directly to you.
+            </p>
           </CardContent>
         </Card>
       )}
