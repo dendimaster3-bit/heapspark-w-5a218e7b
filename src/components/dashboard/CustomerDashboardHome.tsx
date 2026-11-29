@@ -47,18 +47,6 @@ export function CustomerDashboardHome() {
 
   return (
     <div className="space-y-6">
-      {/* Tasks Card at top */}
-      <DashboardTasksCard
-        tasks={tasksData?.tasks ?? []}
-        total={tasksData?.total ?? 0}
-        isLoading={tasksLoading}
-        snoozes={snoozes}
-        onSnooze={onSnooze}
-        onDismiss={onDismiss}
-        onRestore={onRestore}
-        onTotalChange={onTotalChange}
-      />
-
       {/* Welcome Banner matching screenshot */}
       <Card className="rounded-2xl border border-zinc-800/80 bg-[#121418] p-5 sm:p-6 shadow-sm">
         <CardContent className="p-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -55,17 +55,10 @@ export default {
       try {
         const url = new URL(request.url);
         const host = url.hostname.toLowerCase();
-        // Serve the creator area on creator.heapspark.com: the root rewrites
-        // internally to /creator so the landing page renders while the browser
-        // URL stays on the creator subdomain. Subpaths (/creator/signup etc.)
-        // already resolve correctly under the same host.
-        if (
-          (host === "creator.heapspark.com" || host.startsWith("creator.")) &&
-          url.pathname === "/"
-        ) {
-          const rewritten = new URL(request.url);
-          rewritten.pathname = "/creator";
-          req = new Request(rewritten, request);
+        // Redirect creator.heapspark.com (and any creator.* subdomain) to
+        // the main heapspark.com root — the creator program is deprecated.
+        if (host === "creator.heapspark.com" || host.startsWith("creator.")) {
+          return Response.redirect("https://heapspark.com/", 301);
         }
       } catch {
         // ignore URL parse errors — fall through to the normal handler

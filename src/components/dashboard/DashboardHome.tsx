@@ -115,16 +115,6 @@ export function DashboardHome() {
   if (!list.length) {
     return (
       <div className="space-y-6">
-        <DashboardTasksCard
-          tasks={tasksData?.tasks ?? []}
-          total={tasksData?.total ?? 0}
-          isLoading={tasksLoading}
-          snoozes={snoozes}
-          onSnooze={onSnooze}
-          onDismiss={onDismiss}
-          onRestore={onRestore}
-          onTotalChange={onTotalChange}
-        />
         {planBanner}
         <Card>
           <CardContent className="p-8 text-center">
@@ -148,16 +138,6 @@ export function DashboardHome() {
 
   return (
     <div className="space-y-6">
-      <DashboardTasksCard
-        tasks={tasksData?.tasks ?? []}
-        total={tasksData?.total ?? 0}
-        isLoading={tasksLoading}
-        snoozes={snoozes}
-        onSnooze={onSnooze}
-        onDismiss={onDismiss}
-        onRestore={onRestore}
-        onTotalChange={onTotalChange}
-      />
       {planBanner}
 
       <div className="flex items-center justify-between">

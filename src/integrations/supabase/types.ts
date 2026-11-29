@@ -852,6 +852,7 @@ export type Database = {
         Row: {
           accepted_terms: boolean
           approved_count: number
+          archived: boolean
           avg_quality: number
           created_at: string
           date_of_birth: string
@@ -876,6 +877,7 @@ export type Database = {
         Insert: {
           accepted_terms?: boolean
           approved_count?: number
+          archived?: boolean
           avg_quality?: number
           created_at?: string
           date_of_birth: string
@@ -900,6 +902,7 @@ export type Database = {
         Update: {
           accepted_terms?: boolean
           approved_count?: number
+          archived?: boolean
           avg_quality?: number
           created_at?: string
           date_of_birth?: string
@@ -925,6 +928,7 @@ export type Database = {
       }
       creator_strikes: {
         Row: {
+          archived: boolean
           created_at: string
           creator_id: string
           id: string
@@ -932,6 +936,7 @@ export type Database = {
           task_id: string | null
         }
         Insert: {
+          archived?: boolean
           created_at?: string
           creator_id: string
           id?: string
@@ -939,6 +944,7 @@ export type Database = {
           task_id?: string | null
         }
         Update: {
+          archived?: boolean
           created_at?: string
           creator_id?: string
           id?: string
@@ -964,6 +970,7 @@ export type Database = {
       }
       creator_submissions: {
         Row: {
+          archived: boolean
           changes_round: number
           claim_id: string
           creator_id: string
@@ -983,6 +990,7 @@ export type Database = {
           task_id: string
         }
         Insert: {
+          archived?: boolean
           changes_round?: number
           claim_id: string
           creator_id: string
@@ -1002,6 +1010,7 @@ export type Database = {
           task_id: string
         }
         Update: {
+          archived?: boolean
           changes_round?: number
           claim_id?: string
           creator_id?: string
@@ -1046,6 +1055,7 @@ export type Database = {
       }
       creator_task_claims: {
         Row: {
+          archived: boolean
           created_at: string
           creator_id: string
           deadline: string | null
@@ -1057,6 +1067,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived?: boolean
           created_at?: string
           creator_id: string
           deadline?: string | null
@@ -1068,6 +1079,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived?: boolean
           created_at?: string
           creator_id?: string
           deadline?: string | null
@@ -1097,6 +1109,7 @@ export type Database = {
       }
       creator_tasks: {
         Row: {
+          archived: boolean
           bonus_rules: Json | null
           brief: string
           brief_approved: boolean
@@ -1118,6 +1131,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived?: boolean
           bonus_rules?: Json | null
           brief: string
           brief_approved?: boolean
@@ -1139,6 +1153,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived?: boolean
           bonus_rules?: Json | null
           brief?: string
           brief_approved?: boolean
@@ -1230,6 +1245,7 @@ export type Database = {
       }
       feedback_comments: {
         Row: {
+          archived: boolean
           author_name: string | null
           body: string
           created_at: string
@@ -1238,6 +1254,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          archived?: boolean
           author_name?: string | null
           body: string
           created_at?: string
@@ -1246,6 +1263,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          archived?: boolean
           author_name?: string | null
           body?: string
           created_at?: string
@@ -1265,6 +1283,7 @@ export type Database = {
       }
       feedback_items: {
         Row: {
+          archived: boolean
           author_name: string | null
           body: string | null
           business_id: string
@@ -1283,6 +1302,7 @@ export type Database = {
           vote_count: number
         }
         Insert: {
+          archived?: boolean
           author_name?: string | null
           body?: string | null
           business_id: string
@@ -1301,6 +1321,7 @@ export type Database = {
           vote_count?: number
         }
         Update: {
+          archived?: boolean
           author_name?: string | null
           body?: string | null
           business_id?: string
@@ -2357,6 +2378,7 @@ export type Database = {
         Row: {
           accent: string | null
           allowed_domains: string[]
+          archived: boolean
           auto_count: number
           auto_min_stars: number
           business_id: string
@@ -2372,6 +2394,7 @@ export type Database = {
         Insert: {
           accent?: string | null
           allowed_domains?: string[]
+          archived?: boolean
           auto_count?: number
           auto_min_stars?: number
           business_id: string
@@ -2387,6 +2410,7 @@ export type Database = {
         Update: {
           accent?: string | null
           allowed_domains?: string[]
+          archived?: boolean
           auto_count?: number
           auto_min_stars?: number
           business_id?: string
@@ -3010,6 +3034,7 @@ export type Database = {
         Row: {
           accent: string | null
           allowed_domains: string[]
+          archived: boolean
           business_id: string
           button_style: string
           created_at: string
@@ -3026,6 +3051,7 @@ export type Database = {
         Insert: {
           accent?: string | null
           allowed_domains?: string[]
+          archived?: boolean
           business_id: string
           button_style?: string
           created_at?: string
@@ -3042,6 +3068,7 @@ export type Database = {
         Update: {
           accent?: string | null
           allowed_domains?: string[]
+          archived?: boolean
           business_id?: string
           button_style?: string
           created_at?: string

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as BlackFridayRouteImport } from './routes/black-friday'
 import { Route as CategoriesRouteImport } from './routes/categories'
@@ -29,6 +30,7 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as CategorySlugLocalitySlugRouteImport } from './routes/$categorySlug/$localitySlug'
 import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
+import { Route as AccountProfileRouteImport } from './routes/account/profile'
 import { Route as BusinessForSaleIndexRouteImport } from './routes/business-for-sale/index'
 import { Route as BusinessForSaleSaleSlugRouteImport } from './routes/business-for-sale/$saleSlug'
 import { Route as BusinessBusinessSlugRouteImport } from './routes/business/$businessSlug'
@@ -65,6 +67,7 @@ import { Route as AuthenticatedDashboardBusinessProfileRouteImport } from './rou
 import { Route as AuthenticatedDashboardBusinessReferralsRouteImport } from './routes/_authenticated/dashboard/business-referrals'
 import { Route as AuthenticatedDashboardBusinessesRouteImport } from './routes/_authenticated/dashboard/businesses'
 import { Route as AuthenticatedDashboardCreatorRouteImport } from './routes/_authenticated/dashboard/creator'
+import { Route as AuthenticatedDashboardCreatorPayoutsRouteImport } from './routes/_authenticated/dashboard/creator-payouts'
 import { Route as AuthenticatedDashboardFeedbackBoardRouteImport } from './routes/_authenticated/dashboard/feedback-board'
 import { Route as AuthenticatedDashboardFeedbackWidgetRouteImport } from './routes/_authenticated/dashboard/feedback-widget'
 import { Route as AuthenticatedDashboardForSaleRouteImport } from './routes/_authenticated/dashboard/for-sale'
@@ -102,6 +105,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdvertiseRoute = AdvertiseRouteImport.update({
@@ -196,6 +204,11 @@ const AuthenticatedDashboardRouteRoute =
     path: '/dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AccountProfileRoute = AccountProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AccountRoute,
+} as any)
 const BusinessForSaleIndexRoute = BusinessForSaleIndexRouteImport.update({
   id: '/business-for-sale/',
   path: '/business-for-sale/',
@@ -391,6 +404,12 @@ const AuthenticatedDashboardCreatorRoute =
     path: '/creator',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardCreatorPayoutsRoute =
+  AuthenticatedDashboardCreatorPayoutsRouteImport.update({
+    id: '/creator-payouts',
+    path: '/creator-payouts',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardFeedbackBoardRoute =
   AuthenticatedDashboardFeedbackBoardRouteImport.update({
     id: '/feedback-board',
@@ -562,6 +581,7 @@ const CategoryCategorySlugDistrictSlugRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteWithChildren
   '/advertise': typeof AdvertiseRoute
   '/black-friday': typeof BlackFridayRoute
   '/categories': typeof CategoriesRoute
@@ -580,6 +600,7 @@ export interface FileRoutesByFullPath {
   '/terms-conditions': typeof TermsConditionsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/account/profile': typeof AccountProfileRoute
   '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -615,6 +636,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/business-referrals': typeof AuthenticatedDashboardBusinessReferralsRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/dashboard/creator': typeof AuthenticatedDashboardCreatorRoute
+  '/dashboard/creator-payouts': typeof AuthenticatedDashboardCreatorPayoutsRoute
   '/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
   '/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
   '/dashboard/for-sale': typeof AuthenticatedDashboardForSaleRoute
@@ -648,6 +670,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteWithChildren
   '/advertise': typeof AdvertiseRoute
   '/black-friday': typeof BlackFridayRoute
   '/categories': typeof CategoriesRoute
@@ -664,6 +687,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/account/profile': typeof AccountProfileRoute
   '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -699,6 +723,7 @@ export interface FileRoutesByTo {
   '/dashboard/business-referrals': typeof AuthenticatedDashboardBusinessReferralsRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/dashboard/creator': typeof AuthenticatedDashboardCreatorRoute
+  '/dashboard/creator-payouts': typeof AuthenticatedDashboardCreatorPayoutsRoute
   '/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
   '/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
   '/dashboard/for-sale': typeof AuthenticatedDashboardForSaleRoute
@@ -734,6 +759,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/account': typeof AccountRouteWithChildren
   '/advertise': typeof AdvertiseRoute
   '/black-friday': typeof BlackFridayRoute
   '/categories': typeof CategoriesRoute
@@ -752,6 +778,7 @@ export interface FileRoutesById {
   '/terms-conditions': typeof TermsConditionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteRouteWithChildren
   '/$categorySlug/$localitySlug': typeof CategorySlugLocalitySlugRoute
+  '/account/profile': typeof AccountProfileRoute
   '/business-for-sale/$saleSlug': typeof BusinessForSaleSaleSlugRoute
   '/business/$businessSlug': typeof BusinessBusinessSlugRouteWithChildren
   '/businesses/$districtSlug': typeof BusinessesDistrictSlugRouteWithChildren
@@ -787,6 +814,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/business-referrals': typeof AuthenticatedDashboardBusinessReferralsRoute
   '/_authenticated/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/_authenticated/dashboard/creator': typeof AuthenticatedDashboardCreatorRoute
+  '/_authenticated/dashboard/creator-payouts': typeof AuthenticatedDashboardCreatorPayoutsRoute
   '/_authenticated/dashboard/feedback-board': typeof AuthenticatedDashboardFeedbackBoardRoute
   '/_authenticated/dashboard/feedback-widget': typeof AuthenticatedDashboardFeedbackWidgetRoute
   '/_authenticated/dashboard/for-sale': typeof AuthenticatedDashboardForSaleRoute
@@ -822,6 +850,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/advertise'
     | '/black-friday'
     | '/categories'
@@ -840,6 +869,7 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/dashboard'
     | '/$categorySlug/$localitySlug'
+    | '/account/profile'
     | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -875,6 +905,7 @@ export interface FileRouteTypes {
     | '/dashboard/business-referrals'
     | '/dashboard/businesses'
     | '/dashboard/creator'
+    | '/dashboard/creator-payouts'
     | '/dashboard/feedback-board'
     | '/dashboard/feedback-widget'
     | '/dashboard/for-sale'
@@ -908,6 +939,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/advertise'
     | '/black-friday'
     | '/categories'
@@ -924,6 +956,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/terms-conditions'
     | '/$categorySlug/$localitySlug'
+    | '/account/profile'
     | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -959,6 +992,7 @@ export interface FileRouteTypes {
     | '/dashboard/business-referrals'
     | '/dashboard/businesses'
     | '/dashboard/creator'
+    | '/dashboard/creator-payouts'
     | '/dashboard/feedback-board'
     | '/dashboard/feedback-widget'
     | '/dashboard/for-sale'
@@ -993,6 +1027,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/account'
     | '/advertise'
     | '/black-friday'
     | '/categories'
@@ -1011,6 +1046,7 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/_authenticated/dashboard'
     | '/$categorySlug/$localitySlug'
+    | '/account/profile'
     | '/business-for-sale/$saleSlug'
     | '/business/$businessSlug'
     | '/businesses/$districtSlug'
@@ -1046,6 +1082,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/business-referrals'
     | '/_authenticated/dashboard/businesses'
     | '/_authenticated/dashboard/creator'
+    | '/_authenticated/dashboard/creator-payouts'
     | '/_authenticated/dashboard/feedback-board'
     | '/_authenticated/dashboard/feedback-widget'
     | '/_authenticated/dashboard/for-sale'
@@ -1081,6 +1118,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AccountRoute: typeof AccountRouteWithChildren
   AdvertiseRoute: typeof AdvertiseRoute
   BlackFridayRoute: typeof BlackFridayRoute
   CategoriesRoute: typeof CategoriesRoute
@@ -1138,6 +1176,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/advertise': {
@@ -1265,6 +1310,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/account/profile': {
+      id: '/account/profile'
+      path: '/profile'
+      fullPath: '/account/profile'
+      preLoaderRoute: typeof AccountProfileRouteImport
+      parentRoute: typeof AccountRoute
     }
     '/business-for-sale/': {
       id: '/business-for-sale/'
@@ -1518,6 +1570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardCreatorRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/creator-payouts': {
+      id: '/_authenticated/dashboard/creator-payouts'
+      path: '/creator-payouts'
+      fullPath: '/dashboard/creator-payouts'
+      preLoaderRoute: typeof AuthenticatedDashboardCreatorPayoutsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/feedback-board': {
       id: '/_authenticated/dashboard/feedback-board'
       path: '/feedback-board'
@@ -1739,6 +1798,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardBusinessReferralsRoute: typeof AuthenticatedDashboardBusinessReferralsRoute
   AuthenticatedDashboardBusinessesRoute: typeof AuthenticatedDashboardBusinessesRoute
   AuthenticatedDashboardCreatorRoute: typeof AuthenticatedDashboardCreatorRoute
+  AuthenticatedDashboardCreatorPayoutsRoute: typeof AuthenticatedDashboardCreatorPayoutsRoute
   AuthenticatedDashboardFeedbackBoardRoute: typeof AuthenticatedDashboardFeedbackBoardRoute
   AuthenticatedDashboardFeedbackWidgetRoute: typeof AuthenticatedDashboardFeedbackWidgetRoute
   AuthenticatedDashboardForSaleRoute: typeof AuthenticatedDashboardForSaleRoute
@@ -1787,6 +1847,8 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardBusinessesRoute:
       AuthenticatedDashboardBusinessesRoute,
     AuthenticatedDashboardCreatorRoute: AuthenticatedDashboardCreatorRoute,
+    AuthenticatedDashboardCreatorPayoutsRoute:
+      AuthenticatedDashboardCreatorPayoutsRoute,
     AuthenticatedDashboardFeedbackBoardRoute:
       AuthenticatedDashboardFeedbackBoardRoute,
     AuthenticatedDashboardFeedbackWidgetRoute:
@@ -1833,6 +1895,17 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface AccountRouteChildren {
+  AccountProfileRoute: typeof AccountProfileRoute
+}
+
+const AccountRouteChildren: AccountRouteChildren = {
+  AccountProfileRoute: AccountProfileRoute,
+}
+
+const AccountRouteWithChildren =
+  AccountRoute._addFileChildren(AccountRouteChildren)
 
 interface JobsRouteChildren {
   JobsJobSlugRoute: typeof JobsJobSlugRoute
@@ -1898,6 +1971,7 @@ const CategoryCategorySlugRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AccountRoute: AccountRouteWithChildren,
   AdvertiseRoute: AdvertiseRoute,
   BlackFridayRoute: BlackFridayRoute,
   CategoriesRoute: CategoriesRoute,

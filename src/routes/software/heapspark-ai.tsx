@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import HeapsparkAI from "@/pages/HeapsparkAI";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/software/heapspark-ai")({
-  component: HeapsparkAI,
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
 });

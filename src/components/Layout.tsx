@@ -104,15 +104,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                     </Link>
                   </NavigationMenuItem>
                   <NavigationMenuItem>
-                    <Link to="/black-friday">
-                      <NavigationMenuLink
-                        className={`${navigationMenuTriggerStyle()} text-[#fc6602] font-bold`}
-                      >
-                        BFCM
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-                  <NavigationMenuItem>
                     <Link to="/launchpad">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
@@ -158,17 +149,8 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                         >
                           Unlimited-page fast business websites.
                         </ListItem>
-                        <ListItem
-                          to="/software/heapspark-ai"
-                          title="Heapspark AI"
-                        >
-                          AI solutions to automate and scale.
-                        </ListItem>
                         <ListItem to="/partner" title="Partner Network">
                           Become a Heapspark partner.
-                        </ListItem>
-                        <ListItem to="/creator" title="Creator Program">
-                          Get paid to create for local businesses.
                         </ListItem>
                         <ListItem
                           to="/referral-program"
@@ -268,14 +250,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       For Sale
                     </Link>
                     <Link
-                      to="/black-friday"
-                      onClick={() => setIsOpen(false)}
-                      className="px-3 py-2 rounded-md hover:bg-muted font-bold text-[#fc6602] flex items-center gap-1.5"
-                    >
-                      <Zap className="w-4 h-4" />
-                      BFCM Offer
-                    </Link>
-                    <Link
                       to="/launchpad"
                       onClick={() => setIsOpen(false)}
                       className="px-3 py-2 rounded-md hover:bg-muted font-semibold"
@@ -308,13 +282,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       Smart Website
                     </Link>
                     <Link
-                      to="/software/heapspark-ai"
-                      onClick={() => setIsOpen(false)}
-                      className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Heapspark AI
-                    </Link>
-                    <Link
                       to="/partner"
                       onClick={() => setIsOpen(false)}
                       className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -322,11 +289,11 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                       Partner Network
                     </Link>
                     <Link
-                      to="/creator"
+                      to="/referral-program"
                       onClick={() => setIsOpen(false)}
                       className="pl-6 py-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
-                      Creator Program
+                      Referral Program
                     </Link>
                     <Link
                       to="/referral-program"
@@ -518,22 +485,6 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
           <div className="space-y-4">
             <h3 className="font-bold text-lg">Company & Legal</h3>
             <ul className="space-y-2 text-sm text-zinc-400">
-              <li>
-                <Link
-                  to="/software/heapspark-ai"
-                  className="hover:text-white transition-colors"
-                >
-                  Heapspark AI
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/creator"
-                  className="hover:text-white transition-colors"
-                >
-                  Creator Program
-                </Link>
-              </li>
               <li>
                 <Link
                   to="/referral-program"
