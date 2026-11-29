@@ -13,20 +13,13 @@ import { getSettings } from "@/lib/directory.functions";
 import { adminUpdateSettings } from "@/lib/admin.functions";
 
 const PRICE_FIELDS: { key: string; label: string }[] = [
-  { key: "spark_monthly_rs", label: "Spark monthly (Rs)" },
-  { key: "spark_annual_rs", label: "Spark annual (Rs)" },
-  { key: "blaze_monthly_rs", label: "Blaze monthly (Rs)" },
-  { key: "blaze_annual_rs", label: "Blaze annual (Rs)" },
-  { key: "sale_listing_rs", label: "For-sale listing (Rs)" },
-  { key: "launch_rs", label: "Launchpad (Rs)" },
+  { key: "spark_annual_rs", label: "Spark yearly (Rs)" },
+  { key: "blaze_annual_rs", label: "Blaze yearly (Rs)" },
+  { key: "smart_website_yearly_rs", label: "Smart Website yearly (Rs)" },
   { key: "ad_spot_rs", label: "Main ad spot (Rs)" },
   { key: "featured_business_rs", label: "Featured business (Rs)" },
   { key: "category_spot_rs", label: "Category spot (Rs)" },
   { key: "audit_rs", label: "Audit business (Rs)" },
-  { key: "site_1page_rs", label: "1-page monthly (Rs)" },
-  { key: "site_1page_setup_rs", label: "1-page setup (Rs)" },
-  { key: "site_5page_rs", label: "5-page monthly (Rs)" },
-  { key: "site_5page_setup_rs", label: "5-page setup (Rs)" },
 ];
 
 export function AdminPricingDashboard() {

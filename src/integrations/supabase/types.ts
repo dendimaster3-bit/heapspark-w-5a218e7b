@@ -2851,6 +2851,7 @@ export type Database = {
           site_1page_setup_rs: number
           site_5page_rs: number
           site_5page_setup_rs: number
+          smart_website_yearly_rs: number | null
           spark_annual_rs: number | null
           spark_covers_all_businesses: boolean
           spark_monthly_rs: number | null
@@ -2911,6 +2912,7 @@ export type Database = {
           site_1page_setup_rs?: number
           site_5page_rs?: number
           site_5page_setup_rs?: number
+          smart_website_yearly_rs?: number | null
           spark_annual_rs?: number | null
           spark_covers_all_businesses?: boolean
           spark_monthly_rs?: number | null
@@ -2971,6 +2973,7 @@ export type Database = {
           site_1page_setup_rs?: number
           site_5page_rs?: number
           site_5page_setup_rs?: number
+          smart_website_yearly_rs?: number | null
           spark_annual_rs?: number | null
           spark_covers_all_businesses?: boolean
           spark_monthly_rs?: number | null
