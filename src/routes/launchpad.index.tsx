@@ -18,7 +18,7 @@ import { getMyBusinesses } from "@/lib/directory.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
-import { getMyActivePlan, checkCanUseUser } from "@/lib/features.functions";
+import { checkCanUseUser } from "@/lib/features.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/launchpad/")({
@@ -68,7 +68,6 @@ function LaunchpadPage() {
   const [postOpen, setPostOpen] = useState(false);
   const [postConfig, setPostConfig] = useState<FormPopupConfig | null>(null);
   const fetchLaunches = useServerFn(getPublicLaunches);
-  const fetchMyPlan = useServerFn(getMyActivePlan);
   const fetchCanUse = useServerFn(checkCanUseUser);
   const fetchBusinesses = useServerFn(getMyBusinesses);
   const upvote = useServerFn(upvoteLaunchFn);
@@ -116,13 +115,6 @@ function LaunchpadPage() {
     },
   });
 
-  const { data: myPlanData } = useQuery({
-    queryKey: ["my-active-plan-launch"],
-    queryFn: () => fetchMyPlan(),
-    enabled: !!user,
-    staleTime: 1000 * 30,
-  });
-
   const { data: canPostLaunch } = useQuery({
     queryKey: ["can-use-launches"],
     queryFn: () => fetchCanUse({ data: { feature: "launches" } }),
@@ -153,15 +145,7 @@ function LaunchpadPage() {
       window.location.href = "/for-businesses";
       return;
     }
-    const plan = myPlanData?.plan ?? "free";
-    if (plan === "free") {
-      toast.info(
-        "Launches are free with a Spark plan (Rs 500/year). List your business to get started.",
-      );
-      window.location.href = "/for-businesses";
-      return;
-    }
-    if (!canPostLaunch) {
+    if (canPostLaunch === false) {
       toast.error("Your plan does not include Launchpad submissions.");
       return;
     }

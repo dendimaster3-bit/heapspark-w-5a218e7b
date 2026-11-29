@@ -38,7 +38,7 @@ import { getMyBusinesses } from "@/lib/directory.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
-import { getMyActivePlan, checkCanUseUser } from "@/lib/features.functions";
+import { checkCanUseUser } from "@/lib/features.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/business-for-sale/")({
@@ -76,7 +76,6 @@ function ForSalePage() {
   const fetchOptions = useServerFn(getSaleFilterOptions);
   const saveFn = useServerFn(saveSaleListingFn);
   const unsaveFn = useServerFn(unsaveSaleListingFn);
-  const fetchMyPlan = useServerFn(getMyActivePlan);
   const fetchCanUse = useServerFn(checkCanUseUser);
   const fetchBusinesses = useServerFn(getMyBusinesses);
 
@@ -87,13 +86,6 @@ function ForSalePage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [postOpen, setPostOpen] = useState(false);
   const [postConfig, setPostConfig] = useState<FormPopupConfig | null>(null);
-
-  const { data: myPlanData } = useQuery({
-    queryKey: ["my-active-plan-sale"],
-    queryFn: () => fetchMyPlan(),
-    enabled: !!user,
-    staleTime: 1000 * 30,
-  });
 
   const { data: canPostSale } = useQuery({
     queryKey: ["can-use-sale-listings"],
@@ -185,15 +177,7 @@ function ForSalePage() {
                 window.location.href = "/for-businesses";
                 return;
               }
-              const plan = myPlanData?.plan ?? "free";
-              if (plan === "free") {
-                toast.info(
-                  "Posting is free with a Spark plan (Rs 500/year). List your business to get started.",
-                );
-                window.location.href = "/for-businesses";
-                return;
-              }
-              if (!canPostSale) {
+              if (canPostSale === false) {
                 toast.error(
                   "Your plan does not include business-for-sale postings.",
                 );

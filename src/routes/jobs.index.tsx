@@ -27,7 +27,7 @@ import { getMyBusinesses } from "@/lib/directory.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
-import { getMyActivePlan, checkCanUseUser } from "@/lib/features.functions";
+import { checkCanUseUser } from "@/lib/features.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/jobs/")({
@@ -71,7 +71,6 @@ function JobsPage() {
 
   const fetchJobs = useServerFn(getPublicJobs);
   const fetchOptions = useServerFn(getJobFilterOptions);
-  const fetchMyPlan = useServerFn(getMyActivePlan);
   const fetchCanUse = useServerFn(checkCanUseUser);
   const fetchBusinesses = useServerFn(getMyBusinesses);
 
@@ -97,13 +96,6 @@ function JobsPage() {
     queryKey: ["public-jobs", filterParams],
     queryFn: () => fetchJobs({ data: filterParams }),
     staleTime: 1000 * 60,
-  });
-
-  const { data: myPlanData } = useQuery({
-    queryKey: ["my-active-plan-jobs"],
-    queryFn: () => fetchMyPlan(),
-    enabled: !!user,
-    staleTime: 1000 * 30,
   });
 
   const { data: canPostJob } = useQuery({
@@ -138,15 +130,7 @@ function JobsPage() {
       window.location.href = "/for-businesses";
       return;
     }
-    const plan = myPlanData?.plan ?? "free";
-    if (plan === "free") {
-      toast.info(
-        "Posting is free with a Spark plan (Rs 500/year). List your business to get started.",
-      );
-      window.location.href = "/for-businesses";
-      return;
-    }
-    if (!canPostJob) {
+    if (canPostJob === false) {
       toast.error("Your plan does not include job postings.");
       return;
     }

@@ -64,6 +64,7 @@ export interface SettingsRow {
   site_1page_setup_rs: number;
   site_5page_rs: number;
   site_5page_setup_rs: number;
+  smart_website_yearly_rs: number | null;
   plan_features: {
     free?: { photos: number };
     spark?: { photos: number };
@@ -269,7 +270,7 @@ export async function fetchSettings(): Promise<SettingsRow | null> {
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "spark_monthly_rs, spark_annual_rs, blaze_monthly_rs, blaze_annual_rs, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
+      "spark_monthly_rs, spark_annual_rs, blaze_monthly_rs, blaze_annual_rs, sale_listing_rs, launch_rs, ad_spot_rs, featured_business_rs, category_spot_rs, audit_rs, site_1page_rs, site_1page_setup_rs, site_5page_rs, site_5page_setup_rs, smart_website_yearly_rs, plan_features, announcement, email_notifications_enabled, stats_business_threshold, stats_review_threshold",
     )
     .eq("id", 1)
     .maybeSingle();
