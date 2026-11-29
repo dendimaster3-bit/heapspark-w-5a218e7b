@@ -52,7 +52,8 @@ const PLAN_BANNER: Record<
     label: "Smart Website",
     icon: CheckCircle2,
     title: "You're on Smart Website",
-    subtitle: "Standalone website plan. Add a directory plan to list on Heapspark.",
+    subtitle:
+      "Standalone website plan. Add a directory plan to list on Heapspark.",
   },
 };
 

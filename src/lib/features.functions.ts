@@ -33,7 +33,15 @@ export const getPlanFeatures = createServerFn({ method: "GET" }).handler(
 export type { FeatureKey, PlanRow, PlanName };
 
 export const getPlans = createServerFn({ method: "GET" }).handler(async () => {
-  return await getAllPlans();
+  const plans = await getAllPlans();
+  return plans as unknown as Array<{
+    id: string;
+    slug: string;
+    name: string;
+    price_yearly: number;
+    sort_order: number;
+    is_active: boolean;
+  }>;
 });
 
 export const getMyActivePlan = createServerFn({ method: "GET" })
