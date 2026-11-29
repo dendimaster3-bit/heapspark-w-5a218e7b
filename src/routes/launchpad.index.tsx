@@ -16,6 +16,8 @@ import {
 } from "@/lib/launch.functions";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
+import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
+import { getMyActivePlan, checkCanUseUser } from "@/lib/features.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/launchpad/")({
@@ -58,11 +60,15 @@ const TABS: { value: LaunchTab; label: string }[] = [
 ];
 
 function LaunchpadPage() {
-  const { session } = useAuthSession();
+  const { session, user } = useAuthSession();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<LaunchTab>("today");
   const [authOpen, setAuthOpen] = useState(false);
+  const [postOpen, setPostOpen] = useState(false);
+  const [postConfig, setPostConfig] = useState<FormPopupConfig | null>(null);
   const fetchLaunches = useServerFn(getPublicLaunches);
+  const fetchMyPlan = useServerFn(getMyActivePlan);
+  const fetchCanUse = useServerFn(checkCanUseUser);
   const upvote = useServerFn(upvoteLaunchFn);
   const unupvote = useServerFn(unupvoteLaunchFn);
 

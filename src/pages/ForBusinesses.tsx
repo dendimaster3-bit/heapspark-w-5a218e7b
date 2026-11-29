@@ -82,7 +82,7 @@ export default function ForBusinesses() {
   const [referralCode, setReferralCode] = useState("");
 
   const { plan, setPlan, choosePlan, setPlanFromUrl } =
-    useForBusinessesPlan("spark-monthly");
+    useForBusinessesPlan("spark-yearly");
 
   const { data: categoriesData } = useCategories();
   const { data: settings } = useSettings();
@@ -654,12 +654,11 @@ export default function ForBusinesses() {
         </Card>
       </section>
 
-      {/* Four Plan Cards */}
+      {/* Plan Cards (Spark & Blaze only — no Smart Website on this page) */}
       <FourPlanCards
         selectedPlan={plan}
         onChoose={(p) => {
-          const cycle = plan.endsWith("yearly") ? "yearly" : "monthly";
-          choosePlan(p === "free" ? "free" : `${p}-${cycle}`);
+          choosePlan(`${p}-yearly`);
         }}
       />
 

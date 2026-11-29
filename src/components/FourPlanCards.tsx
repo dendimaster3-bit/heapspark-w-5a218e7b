@@ -185,7 +185,7 @@ export function FourPlanCards({ onChoose, selectedPlan }: FourPlanCardsProps) {
     };
   };
 
-  const planKeys: PlanKey[] = ["spark", "blaze", "smart_website"];
+  const planKeys: PlanKey[] = ["spark", "blaze"];
 
   const handleSelect = (key: PlanKey, disabled: boolean) => {
     if (disabled) return;
@@ -213,7 +213,7 @@ export function FourPlanCards({ onChoose, selectedPlan }: FourPlanCardsProps) {
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch max-w-4xl mx-auto">
+      <div className="grid sm:grid-cols-2 gap-6 items-stretch max-w-3xl mx-auto">
         {planKeys.map((key) => {
           const details = getPlanDetails(key);
           const isSelected = selectedPlan?.startsWith(key);
@@ -320,11 +320,6 @@ export function FourPlanCards({ onChoose, selectedPlan }: FourPlanCardsProps) {
                 <strong className="text-foreground">Blaze</strong> includes
                 everything in Spark plus a Smart Website, Featured Business
                 spot, search boost, and public roadmap — all unlimited.
-              </p>
-              <p>
-                <strong className="text-foreground">Smart Website</strong> is a
-                standalone 5-page website with domain and hosting, not a
-                directory plan.
               </p>
             </AccordionContent>
           </AccordionItem>

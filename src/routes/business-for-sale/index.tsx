@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@/lib/router-compat";
-import { Search, MapPin, ShoppingBag, Lock, Bookmark } from "lucide-react";
+import { Search, MapPin, ShoppingBag, Lock, Bookmark, Plus } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,8 @@ import {
 } from "@/lib/sale.shared";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
+import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
+import { getMyActivePlan, checkCanUseUser } from "@/lib/features.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/business-for-sale/")({
@@ -60,18 +62,36 @@ export const Route = createFileRoute("/business-for-sale/")({
 });
 
 function ForSalePage() {
-  const { session } = useAuthSession();
+  const { session, user } = useAuthSession();
   const queryClient = useQueryClient();
   const fetchSales = useServerFn(getPublicSales);
   const fetchOptions = useServerFn(getSaleFilterOptions);
   const saveFn = useServerFn(saveSaleListingFn);
   const unsaveFn = useServerFn(unsaveSaleListingFn);
+  const fetchMyPlan = useServerFn(getMyActivePlan);
+  const fetchCanUse = useServerFn(checkCanUseUser);
 
   const [industry, setIndustry] = useState("");
   const [district, setDistrict] = useState("");
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
+  const [postOpen, setPostOpen] = useState(false);
+  const [postConfig, setPostConfig] = useState<FormPopupConfig | null>(null);
+
+  const { data: myPlanData } = useQuery({
+    queryKey: ["my-active-plan-sale"],
+    queryFn: () => fetchMyPlan(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const { data: canPostSale } = useQuery({
+    queryKey: ["can-use-sale-listings"],
+    queryFn: () => fetchCanUse({ data: { feature: "sale_listings" } }),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
 
   const { data: options } = useQuery({
     queryKey: ["sale-filter-options"],
@@ -128,15 +148,68 @@ function ForSalePage() {
               Businesses for sale
             </h1>
             <p className="text-sm md:text-base text-zinc-400 mt-2">
-              Buy an established Mauritian business, or list yours for a
-              one-time Rs 1,000.
+              Buy an established Mauritian business, or list yours for free with
+              a Spark membership.
             </p>
           </div>
           <Button
-            asChild
+            onClick={() => {
+              if (!user) {
+                setAuthOpen(true);
+                return;
+              }
+              const plan = myPlanData?.plan ?? "free";
+              if (plan === "free") {
+                toast.info(
+                  "Posting is free with a Spark plan (Rs 500/year). List your business to get started.",
+                );
+                window.location.href = "/for-businesses";
+                return;
+              }
+              if (!canPostSale) {
+                toast.error("Your plan does not include business-for-sale postings.");
+                return;
+              }
+              setPostConfig({
+                formType: "sale_post",
+                title: "List your business for sale",
+                description:
+                  "Fill in the details below. Our team will review and publish your listing.",
+                thankYouMessage:
+                  "Thanks! We'll review your listing and publish it once approved.",
+                fields: [
+                  { name: "title", label: "Business name", required: true, placeholder: "e.g. Le Jardin Restaurant" },
+                  { name: "industry", label: "Industry", required: true, placeholder: "e.g. Food & Beverage" },
+                  {
+                    name: "district_slug",
+                    label: "District",
+                    type: "select",
+                    required: true,
+                    options: [
+                      { value: "pamplemousses", label: "Pamplemousses" },
+                      { value: "riviere-du-rempart", label: "Rivière du Rempart" },
+                      { value: "flacq", label: "Flacq" },
+                      { value: "moka", label: "Moka" },
+                      { value: "plaines-wilhems", label: "Plaines Wilhems" },
+                      { value: "savanne", label: "Savanne" },
+                      { value: "grand-port", label: "Grand Port" },
+                      { value: "black-river", label: "Black River" },
+                      { value: "port-louis", label: "Port Louis" },
+                    ],
+                  },
+                  { name: "asking_price_rs", label: "Asking price (Rs)", type: "text", required: true, placeholder: "e.g. 2,500,000" },
+                  { name: "annual_revenue_rs", label: "Annual revenue (Rs)", type: "text", placeholder: "Optional" },
+                  { name: "reason_for_selling", label: "Reason for selling", type: "textarea", placeholder: "Optional" },
+                  { name: "description", label: "Description", type: "textarea", required: true, placeholder: "Describe your business" },
+                  { name: "contact_email", label: "Contact email", type: "email", required: true },
+                  { name: "contact_whatsapp", label: "WhatsApp number", type: "tel", placeholder: "+230 XXXX XXXX" },
+                ],
+              });
+              setPostOpen(true);
+            }}
             className="bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold px-5 py-2.5 rounded-lg shrink-0 shadow-sm transition-all"
           >
-            <Link to="/dashboard/for-sale">Sell my business · Rs 1,000</Link>
+            <Plus className="w-4 h-4 mr-1.5" /> List my business
           </Button>
         </div>
 
@@ -312,6 +385,13 @@ function ForSalePage() {
         )}
 
         <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+        {postConfig && (
+          <FormPopup
+            open={postOpen}
+            onOpenChange={setPostOpen}
+            config={postConfig}
+          />
+        )}
       </div>
     </div>
   );

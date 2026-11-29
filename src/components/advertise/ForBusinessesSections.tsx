@@ -26,12 +26,9 @@ export function PricingSection() {
             Membership for your business
           </p>
           <div className="flex items-baseline justify-center gap-2 mb-1">
-            <span className="text-4xl font-extrabold text-primary">Rs 250</span>
-            <span className="text-muted-foreground">/month</span>
+            <span className="text-4xl font-extrabold text-primary">Rs 500</span>
+            <span className="text-muted-foreground">/year</span>
           </div>
-          <p className="text-sm text-muted-foreground mb-4">
-            or Rs 2,500/year <span className="text-primary">(save Rs 500)</span>
-          </p>
           <ul className="text-sm text-left space-y-2 mb-6">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" /> Directory

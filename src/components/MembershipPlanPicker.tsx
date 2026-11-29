@@ -120,17 +120,14 @@ export default function MembershipPlanPicker({
   // their plan from Dashboard → Billing instead of re-choosing it here.
   const pickerLocked = hasBusiness && activePlan !== "free";
 
-  const sparkMonthly = settings?.spark_monthly_rs ?? 250;
-  const sparkAnnual = settings?.spark_annual_rs ?? 2500;
-  const blazeMonthly = settings?.blaze_monthly_rs ?? 1500;
-  const blazeAnnual = settings?.blaze_annual_rs ?? 15000;
+  const sparkAnnual = settings?.spark_annual_rs ?? 500;
+  const blazeAnnual = settings?.blaze_annual_rs ?? 4500;
 
-  const { plan: selectedPlan, cycle } = parsePlanValue(value);
+  const { plan: selectedPlan } = parsePlanValue(value);
 
   const plans: {
     key: PlanKey;
     title: string;
-    monthly: number;
     annual: number;
     badge: string | null;
     note: string;
@@ -139,7 +136,6 @@ export default function MembershipPlanPicker({
     {
       key: "spark",
       title: "Spark",
-      monthly: sparkMonthly,
       annual: sparkAnnual,
       badge: isCurrentPlan("spark") ? "Current plan" : "Most popular",
       note: "Review Stand included",
@@ -148,7 +144,6 @@ export default function MembershipPlanPicker({
     {
       key: "blaze",
       title: "Blaze",
-      monthly: blazeMonthly,
       annual: blazeAnnual,
       badge: isCurrentPlan("blaze") ? "Current plan" : "Everything, unlimited",
       note: "Smart Website included · No limits",
@@ -156,14 +151,10 @@ export default function MembershipPlanPicker({
   ];
 
   const priceFor = (p: (typeof plans)[number]) => {
-    const amt = cycle === "yearly" ? p.annual : p.monthly;
-    return `Rs ${amt.toLocaleString()}`;
+    return `Rs ${p.annual.toLocaleString()}`;
   };
 
-  const periodFor = (p: (typeof plans)[number]) =>
-    cycle === "yearly" ? "/year" : "/month";
-
-  const yearlySaving = (p: (typeof plans)[number]) => p.monthly * 12 - p.annual;
+  const periodFor = (p: (typeof plans)[number]) => "/year";
 
   return (
     <div className="space-y-3">
@@ -171,7 +162,7 @@ export default function MembershipPlanPicker({
         <span className="text-base font-semibold">Membership Plan *</span>
         {pickerLocked && (
           <a
-            href="/dashboard/billing"
+            href="/account/business"
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             <Wallet className="w-3.5 h-3.5" /> Manage billing
@@ -179,40 +170,10 @@ export default function MembershipPlanPicker({
         )}
       </div>
 
-      {/* Billing cycle toggle */}
-      <div className="inline-flex items-center rounded-xl border bg-muted p-1">
-        <button
-          type="button"
-          onClick={() => {
-            onChange(`${selectedPlan}-monthly`);
-          }}
-          className={`px-4 py-1.5 text-sm rounded-lg font-semibold transition-colors ${
-            cycle === "monthly"
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground"
-          }`}
-        >
-          Monthly
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onChange(`${selectedPlan}-yearly`);
-          }}
-          className={`px-4 py-1.5 text-sm rounded-lg font-semibold transition-colors ${
-            cycle === "yearly"
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground"
-          }`}
-        >
-          Yearly
-        </button>
-      </div>
-
       {/* Plan cards */}
       <div className="grid sm:grid-cols-2 gap-3">
         {plans.map((p) => {
-          const planValue = `${p.key}-${cycle}`;
+          const planValue = `${p.key}-yearly`;
           const isSelected = selectedPlan === p.key;
           const isActive = isCurrentPlan(p.key);
           const isUpgrade = isUpgradePlan(p.key);
@@ -259,13 +220,6 @@ export default function MembershipPlanPicker({
                   {periodFor(p)}
                 </span>
               </div>
-              {cycle === "yearly" &&
-                cycle === "yearly" &&
-                yearlySaving(p) > 0 && (
-                  <p className="text-[11px] text-primary font-medium mt-0.5">
-                    Save Rs {yearlySaving(p).toLocaleString()}
-                  </p>
-                )}
               <p className="text-xs text-muted-foreground mt-1">{p.note}</p>
               {isSelected && !isActive && (
                 <div className="mt-2 flex items-center gap-1 text-xs text-primary font-medium">

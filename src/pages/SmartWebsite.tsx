@@ -150,8 +150,8 @@ export default function SmartWebsite() {
   return (
     <div className="flex flex-col min-h-screen">
       <SEOHead
-        title="Smart Website — Rs 1,500/month, free setup, unlimited pages"
-        description="Smart Website for your Mauritius business: unlimited pages, domain, hosting and maintenance included. Free setup, Rs 1,500 per month."
+        title="Smart Website — Rs 5,000/year, free setup, unlimited pages"
+        description="Smart Website for your Mauritius business: unlimited pages, domain, hosting & maintenance included. Free setup, Rs 5,000 per year."
         canonical="/offer/smart-website"
       />
 
@@ -166,9 +166,9 @@ export default function SmartWebsite() {
               Unlimited pages. Domain, hosting &amp; maintenance included.
             </p>
             <div className="inline-flex flex-col items-center gap-1 rounded-2xl border border-white/20 bg-white/10 px-8 py-5">
-              <span className="text-4xl font-extrabold">Rs 1,500</span>
+              <span className="text-4xl font-extrabold">Rs 5,000</span>
               <span className="text-sm font-medium opacity-90">
-                /month · Free setup
+                /year · Free setup
               </span>
             </div>
           </div>
@@ -362,9 +362,9 @@ export default function SmartWebsite() {
               <div className="mb-6">
                 <h3 className="text-2xl font-bold">Smart Website</h3>
                 <div className="mt-4 flex items-baseline text-4xl font-extrabold">
-                  Rs 1,500
+                  Rs 5,000
                   <span className="ml-1 text-xl font-medium text-muted-foreground">
-                    /mo
+                    /year
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-2">

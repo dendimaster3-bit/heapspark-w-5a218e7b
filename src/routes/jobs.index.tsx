@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@/lib/router-compat";
-import { Search, MapPin, Briefcase, Zap } from "lucide-react";
+import { Search, MapPin, Briefcase, Zap, Plus } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,11 @@ import {
   type JobWithBusiness,
 } from "@/lib/jobs.functions";
 import { timeAgo } from "@/lib/jobs.shared";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { AuthDialog } from "@/components/auth/AuthDialog";
+import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
+import { getMyActivePlan, checkCanUseUser } from "@/lib/features.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/jobs/")({
   loader: async ({ context }) => {
@@ -52,15 +57,21 @@ const JOB_TYPES = [
 ];
 
 function JobsPage() {
+  const { user } = useAuthSession();
   const [keyword, setKeyword] = useState("");
   const [district, setDistrict] = useState("");
   const [category, setCategory] = useState("");
   const [jobType, setJobType] = useState("");
   const [salaryMin, setSalaryMin] = useState("");
   const [salaryMax, setSalaryMax] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [postOpen, setPostOpen] = useState(false);
+  const [postConfig, setPostConfig] = useState<FormPopupConfig | null>(null);
 
   const fetchJobs = useServerFn(getPublicJobs);
   const fetchOptions = useServerFn(getJobFilterOptions);
+  const fetchMyPlan = useServerFn(getMyActivePlan);
+  const fetchCanUse = useServerFn(checkCanUseUser);
 
   const { data: options } = useQuery({
     queryKey: ["job-filter-options"],
@@ -86,7 +97,70 @@ function JobsPage() {
     staleTime: 1000 * 60,
   });
 
+  const { data: myPlanData } = useQuery({
+    queryKey: ["my-active-plan-jobs"],
+    queryFn: () => fetchMyPlan(),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
+  const { data: canPostJob } = useQuery({
+    queryKey: ["can-use-jobs"],
+    queryFn: () => fetchCanUse({ data: { feature: "jobs" } }),
+    enabled: !!user,
+    staleTime: 1000 * 30,
+  });
+
   const list = (jobs ?? []) as JobWithBusiness[];
+
+  function handlePostJob() {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    const plan = myPlanData?.plan ?? "free";
+    if (plan === "free") {
+      toast.info(
+        "Posting is free with a Spark plan (Rs 500/year). List your business to get started.",
+      );
+      window.location.href = "/for-businesses";
+      return;
+    }
+    if (!canPostJob) {
+      toast.error("Your plan does not include job postings.");
+      return;
+    }
+    setPostConfig({
+      formType: "job_post",
+      title: "Post a job",
+      description:
+        "Fill in the details below. Our team will review and publish your listing.",
+      thankYouMessage:
+        "Thanks! We'll review your job posting and publish it once approved.",
+      fields: [
+        { name: "title", label: "Job title", required: true, placeholder: "e.g. Barista" },
+        { name: "description", label: "Job description", type: "textarea", required: true, placeholder: "Describe the role…" },
+        {
+          name: "job_type",
+          label: "Job type",
+          type: "select",
+          required: true,
+          options: [
+            { value: "full_time", label: "Full-time" },
+            { value: "part_time", label: "Part-time" },
+            { value: "contract", label: "Contract" },
+            { value: "temporary", label: "Temporary" },
+            { value: "internship", label: "Internship" },
+          ],
+        },
+        { name: "salary_min", label: "Salary from (Rs)", type: "text", placeholder: "e.g. 25000" },
+        { name: "salary_max", label: "Salary to (Rs)", type: "text", placeholder: "e.g. 40000" },
+        { name: "contact_email", label: "Contact email", type: "email", required: true },
+        { name: "contact_whatsapp", label: "WhatsApp number", type: "tel", placeholder: "+230 XXXX XXXX" },
+      ],
+    });
+    setPostOpen(true);
+  }
 
   return (
     <div className="min-h-screen bg-[#0b0c0e] text-foreground py-10">
@@ -98,15 +172,22 @@ function JobsPage() {
       <div className="container max-w-7xl px-4 md:px-6">
         {/* Title area matching Image 3 */}
         <div className="text-center max-w-3xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-orange-400 font-medium mb-3">
-            Local jobs from Heapspark members
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="text-center sm:text-left">
+              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                Find a job in Mauritius
+              </h1>
+              <p className="text-sm md:text-base text-zinc-400 mt-2">
+                Every role is posted by a verified local business.
+              </p>
+            </div>
+            <Button
+              onClick={handlePostJob}
+              className="bg-[#fc6602] hover:bg-[#e05a02] text-white font-semibold px-5 py-2.5 rounded-lg shrink-0 shadow-sm transition-all"
+            >
+              <Plus className="w-4 h-4 mr-1.5" /> Post a job
+            </Button>
           </div>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
-            Find a job in Mauritius
-          </h1>
-          <p className="text-sm md:text-base text-zinc-400 mt-2">
-            Every role is posted by a verified local business.
-          </p>
         </div>
 
         {/* Filters Card matching Image 3 */}
@@ -289,6 +370,14 @@ function JobsPage() {
               )}
             </div>
           </div>
+        )}
+        <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+        {postConfig && (
+          <FormPopup
+            open={postOpen}
+            onOpenChange={setPostOpen}
+            config={postConfig}
+          />
         )}
       </div>
     </div>
