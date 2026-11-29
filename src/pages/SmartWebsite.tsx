@@ -16,136 +16,81 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormPopup, type FormPopupConfig } from "@/components/FormPopup";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { AuthDialog } from "@/components/auth/AuthDialog";
 import { toast } from "sonner";
-import { fireConfetti as confetti } from "@/lib/confetti";
 
-const LOCATION_ID = "0EcSh6i97ofu8mXauM0m";
-const TRACKING_ID = "tk_74661a21fec14063896988428f01f042";
-const PROJECT_ID = "1794246272879492560";
-
-function getTrackingSessionId(): string {
-  try {
-    const sid = document.cookie.match(
-      /(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/,
-    )?.[1];
-    if (sid) return sid;
-  } catch {}
-  return crypto.randomUUID();
-}
-
-function OrderForm({ onClose }: { onClose: () => void }) {
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const trackingPayload = {
-        type: "external_form_submission",
-        timestamp: Date.now(),
-        formId: "smart_website_form",
-        formData: {
-          first_name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          "contact.plan": "Smart Website",
-        },
-        formLabels: {
-          first_name: "Name",
-          email: "Email",
-          phone: "Phone",
-          "contact.plan": "Selected Plan",
-        },
-        url: window.location.href,
-        title: document.title,
-        path: window.location.pathname,
-        userAgent: navigator.userAgent,
-        trackingId: TRACKING_ID,
-        locationId: LOCATION_ID,
-        projectId: PROJECT_ID,
-        sessionId: getTrackingSessionId(),
-        properties: {
-          deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
-            ? "mobile"
-            : "desktop",
-          source: "ai_studio",
-          projectId: PROJECT_ID,
-          formName: "Smart Website Form",
-        },
-      };
-
-      await fetch(
-        "https://backend.leadconnectorhq.com/external-tracking/events",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            version: "2021-07-28",
-          },
-          body: JSON.stringify(trackingPayload),
-        },
-      ).catch(() => {});
-
-      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
-      toast.success("Order request sent! We will contact you shortly.");
-      onClose();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-      <div className="space-y-2">
-        <Label htmlFor="name">Full Name</Label>
-        <Input
-          id="name"
-          required
-          value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          placeholder="John Doe"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          required
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          placeholder="john@example.com"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="phone">Mobile/WhatsApp Number</Label>
-        <Input
-          id="phone"
-          type="tel"
-          required
-          value={formData.phone}
-          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-          placeholder="+230 XXXX XXXX"
-        />
-      </div>
-      <Button
-        type="submit"
-        className="w-full h-12 font-bold text-lg mt-2"
-        disabled={loading}
-      >
-        {loading ? "Sending..." : "Confirm Request"}
-      </Button>
-    </form>
-  );
-}
+const smartWebsiteFormConfig: FormPopupConfig = {
+  formType: "smart_website",
+  title: "Get Your Smart Website",
+  description: "Fill out the form below and we'll get you online in days.",
+  thankYouMessage:
+    "We've received your Smart Website request. We'll contact you within 2 working days to get started.",
+  fields: [
+    {
+      name: "business_name",
+      label: "Business Name",
+      required: true,
+      placeholder: "Your business name",
+    },
+    {
+      name: "contact_name",
+      label: "Full Name",
+      required: true,
+      placeholder: "John Doe",
+    },
+    {
+      name: "email",
+      label: "Email",
+      type: "email",
+      required: true,
+      placeholder: "john@example.com",
+    },
+    {
+      name: "phone",
+      label: "Mobile/WhatsApp Number",
+      type: "tel",
+      required: true,
+      placeholder: "+230 XXXX XXXX",
+    },
+    {
+      name: "website_url",
+      label: "Current Website (if any)",
+      type: "text",
+      required: false,
+      placeholder: "https://yourcurrentsite.com",
+    },
+    {
+      name: "goals",
+      label: "What do you want your website to do?",
+      type: "textarea",
+      required: false,
+      placeholder: "e.g. showcase services, take bookings, sell online…",
+    },
+    {
+      name: "understand",
+      label:
+        "I understand the Smart Website is Rs 5,000/year with free setup, domain, hosting & maintenance included.",
+      type: "select",
+      required: true,
+      options: [{ value: "yes", label: "Yes, I understand" }],
+    },
+  ],
+};
 
 export default function SmartWebsite() {
   const [open, setOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const { user } = useAuthSession();
+
+  function handleGetStarted() {
+    if (!user) {
+      setOpen(true);
+      return;
+    }
+    setFormOpen(true);
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -230,7 +175,7 @@ export default function SmartWebsite() {
                   </span>
                   <span className="text-muted-foreground">
                     Domain registration, secure and fast hosting, all covered by
-                    your monthly subscription.
+                    your yearly subscription.
                   </span>
                 </div>
               </li>
@@ -253,7 +198,7 @@ export default function SmartWebsite() {
                     Free Setup Fee –{" "}
                   </span>
                   <span className="text-muted-foreground">
-                    No upfront cost to get started. Rs 1,500 a month covers
+                    No upfront cost to get started. Rs 5,000 a year covers
                     everything.
                   </span>
                 </div>
@@ -319,7 +264,7 @@ export default function SmartWebsite() {
               {
                 question: "Is domain hosting included?",
                 answer:
-                  "Yes! Your Smart Website subscription includes domain registration and secure, fast hosting as part of your monthly subscription, along with ongoing maintenance.",
+                  "Yes! Your Smart Website subscription includes domain registration and secure, fast hosting as part of your yearly subscription, along with ongoing maintenance.",
               },
               {
                 question: "Is there a limit on the number of pages?",
@@ -404,26 +349,26 @@ export default function SmartWebsite() {
                   website edits
                 </li>
               </ul>
-              <Dialog open={open} onOpenChange={setOpen}>
-                <DialogTrigger asChild>
-                  <Button className="w-full" size="lg">
-                    Get Started
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                  <DialogHeader>
-                    <DialogTitle>Get Your Smart Website</DialogTitle>
-                    <DialogDescription>
-                      Fill out the form below and we'll get you online in days.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <OrderForm onClose={() => setOpen(false)} />
-                </DialogContent>
-              </Dialog>
+              <Button className="w-full" size="lg" onClick={handleGetStarted}>
+                Get Started
+              </Button>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Auth dialog for non-signed-in users */}
+      <AuthDialog open={open} onOpenChange={setOpen} defaultMode="signup" />
+
+      {/* Smart Website form popup */}
+      <FormPopup
+        open={formOpen}
+        onOpenChange={(o) => {
+          setFormOpen(o);
+          if (!o) toast.dismiss();
+        }}
+        config={smartWebsiteFormConfig}
+      />
     </div>
   );
 }
