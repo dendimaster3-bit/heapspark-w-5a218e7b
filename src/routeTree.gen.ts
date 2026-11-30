@@ -20,7 +20,6 @@ import { Route as ClaimBusinessRouteImport } from './routes/claim-business'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as ForBusinessesRouteImport } from './routes/for-businesses'
-import { Route as InviteBusinessRouteImport } from './routes/invite-business'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as PartnerRouteImport } from './routes/partner'
@@ -156,11 +155,6 @@ const DirectoryRoute = DirectoryRouteImport.update({
 const ForBusinessesRoute = ForBusinessesRouteImport.update({
   id: '/for-businesses',
   path: '/for-businesses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InviteBusinessRoute = InviteBusinessRouteImport.update({
-  id: '/invite-business',
-  path: '/invite-business',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsRoute = JobsRouteImport.update({
@@ -629,7 +623,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
-  '/invite-business': typeof InviteBusinessRoute
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
@@ -724,7 +717,6 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
-  '/invite-business': typeof InviteBusinessRoute
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -819,7 +811,6 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
   '/for-businesses': typeof ForBusinessesRoute
-  '/invite-business': typeof InviteBusinessRoute
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/partner': typeof PartnerRoute
@@ -916,7 +907,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/directory'
     | '/for-businesses'
-    | '/invite-business'
     | '/jobs'
     | '/locations'
     | '/partner'
@@ -1011,7 +1001,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/directory'
     | '/for-businesses'
-    | '/invite-business'
     | '/locations'
     | '/partner'
     | '/privacy-policy'
@@ -1105,7 +1094,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/directory'
     | '/for-businesses'
-    | '/invite-business'
     | '/jobs'
     | '/locations'
     | '/partner'
@@ -1202,7 +1190,6 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DirectoryRoute: typeof DirectoryRoute
   ForBusinessesRoute: typeof ForBusinessesRoute
-  InviteBusinessRoute: typeof InviteBusinessRoute
   JobsRoute: typeof JobsRouteWithChildren
   LocationsRoute: typeof LocationsRoute
   PartnerRoute: typeof PartnerRoute
@@ -1314,13 +1301,6 @@ declare module '@tanstack/react-router' {
       path: '/for-businesses'
       fullPath: '/for-businesses'
       preLoaderRoute: typeof ForBusinessesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/invite-business': {
-      id: '/invite-business'
-      path: '/invite-business'
-      fullPath: '/invite-business'
-      preLoaderRoute: typeof InviteBusinessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs': {
@@ -2112,7 +2092,6 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DirectoryRoute: DirectoryRoute,
   ForBusinessesRoute: ForBusinessesRoute,
-  InviteBusinessRoute: InviteBusinessRoute,
   JobsRoute: JobsRouteWithChildren,
   LocationsRoute: LocationsRoute,
   PartnerRoute: PartnerRoute,
