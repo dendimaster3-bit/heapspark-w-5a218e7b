@@ -10,6 +10,12 @@ import {
   Unlock,
   ExternalLink,
   Briefcase,
+  Download,
+  Loader2,
+  Mail,
+  MessageCircle,
+  FileText,
+  Eye,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,25 +27,89 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { SEOHead } from "@/components/SEOHead";
+import { AdminSubmissionsView } from "@/components/dashboard/AdminSubmissionsView";
 import {
   getAdminJobs,
   adminToggleJobStatus,
   adminDeleteJob,
+  getAdminApplicants,
   type AdminJobRow,
+  type AdminApplicantRow,
 } from "@/lib/jobs-demo.functions";
 import { jobTypeLabel, formatSalary } from "@/lib/jobs.shared";
 import { toast } from "sonner";
+
+function csvEscape(val: unknown): string {
+  const s = val == null ? "" : String(val);
+  if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+function applicantsCsv(rows: AdminApplicantRow[]): string {
+  const header = [
+    "applicant_name",
+    "email",
+    "phone",
+    "whatsapp",
+    "job_title",
+    "business_name",
+    "status",
+    "applied_at",
+    "note",
+    "cv_url",
+  ];
+  const data = rows.map((a) =>
+    [
+      a.applicant_name ?? "",
+      a.applicant_email ?? "",
+      a.applicant_phone ?? "",
+      a.whatsapp_number ?? "",
+      a.job_title,
+      a.business_name,
+      a.status,
+      a.created_at,
+      a.note ?? "",
+      a.cv_url ?? "",
+    ]
+      .map(csvEscape)
+      .join(","),
+  );
+  return [header.join(","), ...data].join("\n");
+}
+
+function downloadCsv(csv: string, filename: string) {
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 export function AdminJobsDashboard() {
   const fetchJobs = useServerFn(getAdminJobs);
   const toggleFn = useServerFn(adminToggleJobStatus);
   const deleteFn = useServerFn(adminDeleteJob);
+  const fetchApplicants = useServerFn(getAdminApplicants);
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("");
+  const [detailApplicant, setDetailApplicant] =
+    useState<AdminApplicantRow | null>(null);
 
   const params = useMemo(
     () => ({
@@ -56,6 +126,14 @@ export function AdminJobsDashboard() {
   const { data: jobs, isLoading } = useQuery<AdminJobRow[]>({
     queryKey: ["admin-jobs", params],
     queryFn: () => fetchJobs({ data: params }),
+    staleTime: 1000 * 30,
+  });
+
+  const { data: applicants, isLoading: applicantsLoading } = useQuery<
+    AdminApplicantRow[]
+  >({
+    queryKey: ["admin-applicants"],
+    queryFn: () => fetchApplicants(),
     staleTime: 1000 * 30,
   });
 
@@ -79,6 +157,19 @@ export function AdminJobsDashboard() {
   });
 
   const list = jobs ?? [];
+  const applicantList = applicants ?? [];
+
+  function handleExportApplicants() {
+    if (applicantList.length === 0) {
+      toast.error("No applications to export.");
+      return;
+    }
+    downloadCsv(
+      applicantsCsv(applicantList),
+      `job-applicants-${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+    toast.success(`Exported ${applicantList.length} applicants.`);
+  }
 
   return (
     <div className="space-y-6">
@@ -92,6 +183,129 @@ export function AdminJobsDashboard() {
           Moderate all job postings across Heapspark.
         </p>
       </div>
+
+      {/* New job_post submissions */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">New job-post submissions</h2>
+        <p className="text-sm text-muted-foreground -mt-2">
+          Jobs submitted via the pop-up form. Approve to publish, reject to keep
+          it off the site.
+        </p>
+        <AdminSubmissionsView
+          types={["job_post"]}
+          exportName="job-post-submissions"
+        />
+      </section>
+
+      {/* Applicants */}
+      <section className="space-y-4">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Users className="w-4 h-4 text-primary" /> Applicants
+            </h2>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Everyone who applied to a job on Heapspark. Export the CSV to send
+              to the business owner.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportApplicants}
+            className="gap-1.5"
+          >
+            <Download className="w-4 h-4" /> Export CSV
+          </Button>
+        </div>
+
+        {applicantsLoading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="w-6 h-6 text-primary animate-spin" />
+          </div>
+        ) : applicantList.length === 0 ? (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <p className="text-sm text-muted-foreground">
+                No applications yet.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {applicantList.map((a) => {
+              const whatsapp = a.whatsapp_number || a.applicant_phone;
+              return (
+                <Card key={a.id}>
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-sm">
+                            {a.applicant_name ?? "Applicant"}
+                          </p>
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                            {a.status}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(a.created_at).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Applied to <strong>{a.job_title}</strong>
+                          {a.business_name ? ` at ${a.business_name}` : ""}
+                        </p>
+                        <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground flex-wrap">
+                          {a.applicant_email && (
+                            <span className="flex items-center gap-1">
+                              <Mail className="w-3 h-3" /> {a.applicant_email}
+                            </span>
+                          )}
+                          {whatsapp && (
+                            <span className="flex items-center gap-1 text-emerald-500">
+                              <MessageCircle className="w-3 h-3" /> {whatsapp}
+                            </span>
+                          )}
+                          {a.cv_url && (
+                            <a
+                              href={a.cv_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1 text-primary hover:underline"
+                            >
+                              <FileText className="w-3 h-3" /> CV
+                            </a>
+                          )}
+                        </div>
+                        {a.note && (
+                          <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
+                            {a.note}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5"
+                        onClick={() => setDetailApplicant(a)}
+                      >
+                        <Eye className="w-3.5 h-3.5" /> Details
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Filters */}
       <Card>
@@ -276,6 +490,142 @@ export function AdminJobsDashboard() {
           ))}
         </div>
       )}
+
+      {/* Applicant detail dialog */}
+      <Dialog
+        open={!!detailApplicant}
+        onOpenChange={(open) => !open && setDetailApplicant(null)}
+      >
+        {detailApplicant && (
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Applicant details</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 pt-2">
+              <div className="p-4 rounded-lg bg-muted/40 border">
+                <h3 className="font-semibold text-lg">
+                  {detailApplicant.applicant_name ?? "Applicant"}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Applied for: {detailApplicant.job_title}
+                  {detailApplicant.business_name
+                    ? ` at ${detailApplicant.business_name}`
+                    : ""}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Date:{" "}
+                  {new Date(detailApplicant.created_at).toLocaleDateString(
+                    "en-GB",
+                    { day: "numeric", month: "long", year: "numeric" },
+                  )}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Contact information
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                  {detailApplicant.whatsapp_number && (
+                    <div className="flex items-center gap-2 p-2.5 rounded-md border bg-card">
+                      <MessageCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-muted-foreground">
+                          WhatsApp
+                        </p>
+                        <a
+                          href={`https://wa.me/${detailApplicant.whatsapp_number.replace(/[^0-9]/g, "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-medium text-emerald-500 hover:underline truncate block"
+                        >
+                          {detailApplicant.whatsapp_number}
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                  {detailApplicant.applicant_phone &&
+                    !detailApplicant.whatsapp_number && (
+                      <div className="flex items-center gap-2 p-2.5 rounded-md border bg-card">
+                        <MessageCircle className="w-4 h-4 text-primary shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-muted-foreground">
+                            Phone
+                          </p>
+                          <a
+                            href={`tel:${detailApplicant.applicant_phone}`}
+                            className="text-xs font-medium hover:underline truncate block"
+                          >
+                            {detailApplicant.applicant_phone}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  {detailApplicant.applicant_email && (
+                    <div className="flex items-center gap-2 p-2.5 rounded-md border bg-card">
+                      <Mail className="w-4 h-4 text-primary shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-muted-foreground">
+                          Email
+                        </p>
+                        <a
+                          href={`mailto:${detailApplicant.applicant_email}`}
+                          className="text-xs font-medium hover:underline truncate block"
+                        >
+                          {detailApplicant.applicant_email}
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {detailApplicant.note && (
+                <div className="space-y-1.5">
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Note from candidate
+                  </h4>
+                  <div className="p-3 rounded-md bg-muted/30 border text-sm leading-relaxed whitespace-pre-wrap">
+                    {detailApplicant.note}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Resume / CV
+                </h4>
+                {detailApplicant.cv_url ? (
+                  <div className="flex items-center justify-between p-3 rounded-md border bg-card">
+                    <div className="flex items-center gap-2 text-sm">
+                      <FileText className="w-4 h-4 text-primary" />
+                      <span>Applicant CV</span>
+                    </div>
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5 h-8 text-xs"
+                    >
+                      <a
+                        href={detailApplicant.cv_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Download
+                      </a>
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    No CV file attached.
+                  </p>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

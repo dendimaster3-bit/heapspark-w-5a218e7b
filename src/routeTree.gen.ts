@@ -58,13 +58,15 @@ import { Route as WriteAReviewIndexRouteImport } from './routes/write-a-review.i
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardAdSpotsRouteImport } from './routes/_authenticated/dashboard/ad-spots'
 import { Route as AuthenticatedDashboardAdminAdSpotsRouteImport } from './routes/_authenticated/dashboard/admin-ad-spots'
+import { Route as AuthenticatedDashboardAdminAdvertiseRouteImport } from './routes/_authenticated/dashboard/admin-advertise'
+import { Route as AuthenticatedDashboardAdminContactRouteImport } from './routes/_authenticated/dashboard/admin-contact'
 import { Route as AuthenticatedDashboardAdminCreatorsRouteImport } from './routes/_authenticated/dashboard/admin-creators'
 import { Route as AuthenticatedDashboardAdminForSaleRouteImport } from './routes/_authenticated/dashboard/admin-for-sale'
-import { Route as AuthenticatedDashboardAdminFormsRouteImport } from './routes/_authenticated/dashboard/admin-forms'
 import { Route as AuthenticatedDashboardAdminJobsRouteImport } from './routes/_authenticated/dashboard/admin-jobs'
 import { Route as AuthenticatedDashboardAdminLaunchpadRouteImport } from './routes/_authenticated/dashboard/admin-launchpad'
 import { Route as AuthenticatedDashboardAdminPartnersRouteImport } from './routes/_authenticated/dashboard/admin-partners'
 import { Route as AuthenticatedDashboardAdminReferralsRouteImport } from './routes/_authenticated/dashboard/admin-referrals'
+import { Route as AuthenticatedDashboardAdminSmartWebsiteRouteImport } from './routes/_authenticated/dashboard/admin-smart-website'
 import { Route as AuthenticatedDashboardAuditLogRouteImport } from './routes/_authenticated/dashboard/audit-log'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard/billing'
 import { Route as AuthenticatedDashboardBusinessProfileRouteImport } from './routes/_authenticated/dashboard/business-profile'
@@ -351,6 +353,18 @@ const AuthenticatedDashboardAdminAdSpotsRoute =
     path: '/admin-ad-spots',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardAdminAdvertiseRoute =
+  AuthenticatedDashboardAdminAdvertiseRouteImport.update({
+    id: '/admin-advertise',
+    path: '/admin-advertise',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdminContactRoute =
+  AuthenticatedDashboardAdminContactRouteImport.update({
+    id: '/admin-contact',
+    path: '/admin-contact',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardAdminCreatorsRoute =
   AuthenticatedDashboardAdminCreatorsRouteImport.update({
     id: '/admin-creators',
@@ -361,12 +375,6 @@ const AuthenticatedDashboardAdminForSaleRoute =
   AuthenticatedDashboardAdminForSaleRouteImport.update({
     id: '/admin-for-sale',
     path: '/admin-for-sale',
-    getParentRoute: () => AuthenticatedDashboardRouteRoute,
-  } as any)
-const AuthenticatedDashboardAdminFormsRoute =
-  AuthenticatedDashboardAdminFormsRouteImport.update({
-    id: '/admin-forms',
-    path: '/admin-forms',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardAdminJobsRoute =
@@ -391,6 +399,12 @@ const AuthenticatedDashboardAdminReferralsRoute =
   AuthenticatedDashboardAdminReferralsRouteImport.update({
     id: '/admin-referrals',
     path: '/admin-referrals',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAdminSmartWebsiteRoute =
+  AuthenticatedDashboardAdminSmartWebsiteRouteImport.update({
+    id: '/admin-smart-website',
+    path: '/admin-smart-website',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardAuditLogRoute =
@@ -652,13 +666,15 @@ export interface FileRoutesByFullPath {
   '/write-a-review/': typeof WriteAReviewIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
+  '/dashboard/admin-advertise': typeof AuthenticatedDashboardAdminAdvertiseRoute
+  '/dashboard/admin-contact': typeof AuthenticatedDashboardAdminContactRoute
   '/dashboard/admin-creators': typeof AuthenticatedDashboardAdminCreatorsRoute
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
-  '/dashboard/admin-forms': typeof AuthenticatedDashboardAdminFormsRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
   '/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
   '/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
+  '/dashboard/admin-smart-website': typeof AuthenticatedDashboardAdminSmartWebsiteRoute
   '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
@@ -743,13 +759,15 @@ export interface FileRoutesByTo {
   '/write-a-review': typeof WriteAReviewIndexRoute
   '/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
+  '/dashboard/admin-advertise': typeof AuthenticatedDashboardAdminAdvertiseRoute
+  '/dashboard/admin-contact': typeof AuthenticatedDashboardAdminContactRoute
   '/dashboard/admin-creators': typeof AuthenticatedDashboardAdminCreatorsRoute
   '/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
-  '/dashboard/admin-forms': typeof AuthenticatedDashboardAdminFormsRoute
   '/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
   '/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
   '/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
+  '/dashboard/admin-smart-website': typeof AuthenticatedDashboardAdminSmartWebsiteRoute
   '/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
@@ -838,13 +856,15 @@ export interface FileRoutesById {
   '/write-a-review/': typeof WriteAReviewIndexRoute
   '/_authenticated/dashboard/ad-spots': typeof AuthenticatedDashboardAdSpotsRoute
   '/_authenticated/dashboard/admin-ad-spots': typeof AuthenticatedDashboardAdminAdSpotsRoute
+  '/_authenticated/dashboard/admin-advertise': typeof AuthenticatedDashboardAdminAdvertiseRoute
+  '/_authenticated/dashboard/admin-contact': typeof AuthenticatedDashboardAdminContactRoute
   '/_authenticated/dashboard/admin-creators': typeof AuthenticatedDashboardAdminCreatorsRoute
   '/_authenticated/dashboard/admin-for-sale': typeof AuthenticatedDashboardAdminForSaleRoute
-  '/_authenticated/dashboard/admin-forms': typeof AuthenticatedDashboardAdminFormsRoute
   '/_authenticated/dashboard/admin-jobs': typeof AuthenticatedDashboardAdminJobsRoute
   '/_authenticated/dashboard/admin-launchpad': typeof AuthenticatedDashboardAdminLaunchpadRoute
   '/_authenticated/dashboard/admin-partners': typeof AuthenticatedDashboardAdminPartnersRoute
   '/_authenticated/dashboard/admin-referrals': typeof AuthenticatedDashboardAdminReferralsRoute
+  '/_authenticated/dashboard/admin-smart-website': typeof AuthenticatedDashboardAdminSmartWebsiteRoute
   '/_authenticated/dashboard/audit-log': typeof AuthenticatedDashboardAuditLogRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/_authenticated/dashboard/business-profile': typeof AuthenticatedDashboardBusinessProfileRoute
@@ -933,13 +953,15 @@ export interface FileRouteTypes {
     | '/write-a-review/'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
+    | '/dashboard/admin-advertise'
+    | '/dashboard/admin-contact'
     | '/dashboard/admin-creators'
     | '/dashboard/admin-for-sale'
-    | '/dashboard/admin-forms'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
     | '/dashboard/admin-partners'
     | '/dashboard/admin-referrals'
+    | '/dashboard/admin-smart-website'
     | '/dashboard/audit-log'
     | '/dashboard/billing'
     | '/dashboard/business-profile'
@@ -1024,13 +1046,15 @@ export interface FileRouteTypes {
     | '/write-a-review'
     | '/dashboard/ad-spots'
     | '/dashboard/admin-ad-spots'
+    | '/dashboard/admin-advertise'
+    | '/dashboard/admin-contact'
     | '/dashboard/admin-creators'
     | '/dashboard/admin-for-sale'
-    | '/dashboard/admin-forms'
     | '/dashboard/admin-jobs'
     | '/dashboard/admin-launchpad'
     | '/dashboard/admin-partners'
     | '/dashboard/admin-referrals'
+    | '/dashboard/admin-smart-website'
     | '/dashboard/audit-log'
     | '/dashboard/billing'
     | '/dashboard/business-profile'
@@ -1118,13 +1142,15 @@ export interface FileRouteTypes {
     | '/write-a-review/'
     | '/_authenticated/dashboard/ad-spots'
     | '/_authenticated/dashboard/admin-ad-spots'
+    | '/_authenticated/dashboard/admin-advertise'
+    | '/_authenticated/dashboard/admin-contact'
     | '/_authenticated/dashboard/admin-creators'
     | '/_authenticated/dashboard/admin-for-sale'
-    | '/_authenticated/dashboard/admin-forms'
     | '/_authenticated/dashboard/admin-jobs'
     | '/_authenticated/dashboard/admin-launchpad'
     | '/_authenticated/dashboard/admin-partners'
     | '/_authenticated/dashboard/admin-referrals'
+    | '/_authenticated/dashboard/admin-smart-website'
     | '/_authenticated/dashboard/audit-log'
     | '/_authenticated/dashboard/billing'
     | '/_authenticated/dashboard/business-profile'
@@ -1556,6 +1582,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAdminAdSpotsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/admin-advertise': {
+      id: '/_authenticated/dashboard/admin-advertise'
+      path: '/admin-advertise'
+      fullPath: '/dashboard/admin-advertise'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminAdvertiseRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/admin-contact': {
+      id: '/_authenticated/dashboard/admin-contact'
+      path: '/admin-contact'
+      fullPath: '/dashboard/admin-contact'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminContactRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/admin-creators': {
       id: '/_authenticated/dashboard/admin-creators'
       path: '/admin-creators'
@@ -1568,13 +1608,6 @@ declare module '@tanstack/react-router' {
       path: '/admin-for-sale'
       fullPath: '/dashboard/admin-for-sale'
       preLoaderRoute: typeof AuthenticatedDashboardAdminForSaleRouteImport
-      parentRoute: typeof AuthenticatedDashboardRouteRoute
-    }
-    '/_authenticated/dashboard/admin-forms': {
-      id: '/_authenticated/dashboard/admin-forms'
-      path: '/admin-forms'
-      fullPath: '/dashboard/admin-forms'
-      preLoaderRoute: typeof AuthenticatedDashboardAdminFormsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/admin-jobs': {
@@ -1603,6 +1636,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-referrals'
       fullPath: '/dashboard/admin-referrals'
       preLoaderRoute: typeof AuthenticatedDashboardAdminReferralsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/admin-smart-website': {
+      id: '/_authenticated/dashboard/admin-smart-website'
+      path: '/admin-smart-website'
+      fullPath: '/dashboard/admin-smart-website'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminSmartWebsiteRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/audit-log': {
@@ -1863,13 +1903,15 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardAdSpotsRoute: typeof AuthenticatedDashboardAdSpotsRoute
   AuthenticatedDashboardAdminAdSpotsRoute: typeof AuthenticatedDashboardAdminAdSpotsRoute
+  AuthenticatedDashboardAdminAdvertiseRoute: typeof AuthenticatedDashboardAdminAdvertiseRoute
+  AuthenticatedDashboardAdminContactRoute: typeof AuthenticatedDashboardAdminContactRoute
   AuthenticatedDashboardAdminCreatorsRoute: typeof AuthenticatedDashboardAdminCreatorsRoute
   AuthenticatedDashboardAdminForSaleRoute: typeof AuthenticatedDashboardAdminForSaleRoute
-  AuthenticatedDashboardAdminFormsRoute: typeof AuthenticatedDashboardAdminFormsRoute
   AuthenticatedDashboardAdminJobsRoute: typeof AuthenticatedDashboardAdminJobsRoute
   AuthenticatedDashboardAdminLaunchpadRoute: typeof AuthenticatedDashboardAdminLaunchpadRoute
   AuthenticatedDashboardAdminPartnersRoute: typeof AuthenticatedDashboardAdminPartnersRoute
   AuthenticatedDashboardAdminReferralsRoute: typeof AuthenticatedDashboardAdminReferralsRoute
+  AuthenticatedDashboardAdminSmartWebsiteRoute: typeof AuthenticatedDashboardAdminSmartWebsiteRoute
   AuthenticatedDashboardAuditLogRoute: typeof AuthenticatedDashboardAuditLogRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
   AuthenticatedDashboardBusinessProfileRoute: typeof AuthenticatedDashboardBusinessProfileRoute
@@ -1905,12 +1947,14 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardAdSpotsRoute: AuthenticatedDashboardAdSpotsRoute,
     AuthenticatedDashboardAdminAdSpotsRoute:
       AuthenticatedDashboardAdminAdSpotsRoute,
+    AuthenticatedDashboardAdminAdvertiseRoute:
+      AuthenticatedDashboardAdminAdvertiseRoute,
+    AuthenticatedDashboardAdminContactRoute:
+      AuthenticatedDashboardAdminContactRoute,
     AuthenticatedDashboardAdminCreatorsRoute:
       AuthenticatedDashboardAdminCreatorsRoute,
     AuthenticatedDashboardAdminForSaleRoute:
       AuthenticatedDashboardAdminForSaleRoute,
-    AuthenticatedDashboardAdminFormsRoute:
-      AuthenticatedDashboardAdminFormsRoute,
     AuthenticatedDashboardAdminJobsRoute: AuthenticatedDashboardAdminJobsRoute,
     AuthenticatedDashboardAdminLaunchpadRoute:
       AuthenticatedDashboardAdminLaunchpadRoute,
@@ -1918,6 +1962,8 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
       AuthenticatedDashboardAdminPartnersRoute,
     AuthenticatedDashboardAdminReferralsRoute:
       AuthenticatedDashboardAdminReferralsRoute,
+    AuthenticatedDashboardAdminSmartWebsiteRoute:
+      AuthenticatedDashboardAdminSmartWebsiteRoute,
     AuthenticatedDashboardAuditLogRoute: AuthenticatedDashboardAuditLogRoute,
     AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
     AuthenticatedDashboardBusinessProfileRoute:

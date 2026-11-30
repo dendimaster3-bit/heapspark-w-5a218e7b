@@ -8,6 +8,7 @@ import {
   createFormSubmission,
   checkRateLimit,
   fetchPendingSubmissions,
+  fetchSubmissionsByTypes,
   fetchNewSubmissionsCount,
   approveSubmission,
   rejectSubmission,
@@ -126,6 +127,25 @@ export const getPendingFormSubmissions = createServerFn({ method: "GET" })
       return [] as FormSubmissionRow[];
     }
     return (await fetchPendingSubmissions()) as FormSubmissionRow[];
+  });
+
+const byTypesSchema = z.object({
+  types: z.array(z.string()).min(1).max(50),
+});
+
+export const getSubmissionsByTypes = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => byTypesSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if ((profile?.role as string) !== "superadmin") {
+      return [] as FormSubmissionRow[];
+    }
+    return (await fetchSubmissionsByTypes(data.types)) as FormSubmissionRow[];
   });
 
 const approveSchema = z.object({ submissionId: z.string().uuid() });

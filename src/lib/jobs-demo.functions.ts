@@ -152,3 +152,139 @@ export const adminDeleteJob = createServerFn({ method: "POST" })
     await writeAudit(context.userId, "admin_delete_job", "job", data.job_id);
     return { ok: true };
   });
+
+// ── Admin applicants view ───────────────────────────────────────
+
+export interface AdminApplicantRow {
+  id: string;
+  job_id: string;
+  job_title: string;
+  business_name: string;
+  applicant_name: string | null;
+  applicant_email: string | null;
+  applicant_phone: string | null;
+  whatsapp_number: string | null;
+  note: string | null;
+  cv_path: string;
+  cv_url: string | null;
+  status: string;
+  created_at: string;
+}
+
+export const getAdminApplicants = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireSuperadmin(context.userId);
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+
+    const { data: apps, error } = await db
+      .from("job_applications")
+      .select(
+        "id, job_id, user_id, note, cv_path, whatsapp_number, status, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error || !apps) return [] as AdminApplicantRow[];
+
+    const rows = apps as {
+      id: string;
+      job_id: string;
+      user_id: string;
+      note: string | null;
+      cv_path: string;
+      whatsapp_number: string | null;
+      status: string;
+      created_at: string;
+    }[];
+
+    const jobIds = [...new Set(rows.map((a) => a.job_id))];
+    const jobMap = new Map<string, { title: string; business_id: string }>();
+    const bizMap = new Map<string, string>();
+    if (jobIds.length > 0) {
+      const { data: jobs } = await db
+        .from("jobs")
+        .select("id, title, business_id")
+        .in("id", jobIds);
+      const bizIds = [...new Set((jobs ?? []).map((j: any) => j.business_id))];
+      if (bizIds.length > 0) {
+        const { data: businesses } = await db
+          .from("businesses")
+          .select("id, name")
+          .in("id", bizIds);
+        for (const b of businesses ?? []) {
+          bizMap.set(b.id, b.name);
+        }
+      }
+      for (const j of jobs ?? []) {
+        jobMap.set(j.id, { title: j.title, business_id: j.business_id });
+      }
+    }
+
+    const userIds = [...new Set(rows.map((a) => a.user_id))];
+    const profileMap = new Map<
+      string,
+      { full_name: string | null; email: string | null; phone: string | null }
+    >();
+    if (userIds.length > 0) {
+      const { data: profiles } = await db
+        .from("profiles")
+        .select("id, full_name, phone")
+        .in("id", userIds);
+      for (const p of (profiles ?? []) as {
+        id: string;
+        full_name: string | null;
+        phone: string | null;
+      }[]) {
+        profileMap.set(p.id, {
+          full_name: p.full_name ?? null,
+          email: null,
+          phone: p.phone ?? null,
+        });
+      }
+      // Emails live on auth.users, not profiles.
+      const { data: authUsers } = await db.auth.admin.listUsers({
+        perPage: 1000,
+      });
+      const authMap = new Map<string, string | null>();
+      for (const u of (authUsers?.users ?? []) as {
+        id: string;
+        email?: string | null;
+      }[]) {
+        authMap.set(u.id, u.email ?? null);
+      }
+      for (const [uid, prof] of profileMap) {
+        prof.email = authMap.get(uid) ?? null;
+      }
+    }
+
+    const result: AdminApplicantRow[] = [];
+    for (const a of rows) {
+      let cvUrl: string | null = null;
+      if (a.cv_path) {
+        const { data: signed } = await db.storage
+          .from("cvs")
+          .createSignedUrl(a.cv_path, 3600);
+        cvUrl = signed?.signedUrl ?? null;
+      }
+      const job = jobMap.get(a.job_id);
+      const prof = profileMap.get(a.user_id);
+      result.push({
+        id: a.id,
+        job_id: a.job_id,
+        job_title: job?.title ?? "Job removed",
+        business_name: job ? (bizMap.get(job.business_id) ?? "") : "",
+        applicant_name: prof?.full_name ?? null,
+        applicant_email: prof?.email ?? null,
+        applicant_phone: prof?.phone ?? null,
+        whatsapp_number: a.whatsapp_number ?? null,
+        note: a.note,
+        cv_path: a.cv_path,
+        cv_url: cvUrl,
+        status: a.status,
+        created_at: a.created_at,
+      });
+    }
+    return result;
+  });

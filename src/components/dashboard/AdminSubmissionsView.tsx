@@ -1,21 +1,21 @@
 /**
- * Admin Forms Inbox — shows all form_submissions with filters by type/status.
- * Bulk approve/reject. On approve, publishes the record (job_post, sale_post,
- * launchpad_submit) or forwards enquiries to the business owner.
+ * Reusable admin view for form_submissions filtered by form type(s).
+ * Used by the per-section admin pages (For sale, Jobs, Smart website,
+ * Advertise, Contact) instead of the old unified Forms inbox.
  *
  * Features:
- * - CSV export of filtered submissions
- * - New-submissions count badge
+ * - Fetches submissions by one or more form types
  * - Per-form-type detail expansion with human-readable field labels
+ * - CSV export of the filtered set
+ * - Approve / reject actions (optional)
  */
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  getPendingFormSubmissions,
+  getSubmissionsByTypes,
   approveFormSubmission,
   rejectFormSubmission,
-  getNewFormSubmissionsCount,
   type FormSubmissionRow,
 } from "@/lib/form-submissions.functions";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,7 +31,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import {
-  Inbox,
   Check,
   X,
   Loader2,
@@ -64,21 +63,25 @@ const STATUS_COLORS: Record<string, string> = {
   spam: "bg-amber-500/15 text-amber-400 border-amber-500/30",
 };
 
-// Human-readable field labels per form type.
 const FIELD_LABELS: Record<string, Record<string, string>> = {
-  list_business: {
+  sale_post: {
     businessName: "Business name",
-    contactName: "Contact name",
-    email: "Email",
-    phone: "Phone",
     category: "Category",
     district: "District",
     locality: "Locality",
-    address: "Address",
-    plan: "Plan",
-    billing: "Billing cycle",
-    referralCode: "Referral code",
-    extras: "Extras",
+    price: "Asking price",
+    whatsapp: "WhatsApp number",
+    contactEmail: "Contact email",
+    description: "Description",
+    title: "Title",
+    industry: "Industry",
+  },
+  sale_enquiry: {
+    name: "Name",
+    email: "Email",
+    phone: "Phone",
+    message: "Message",
+    listing: "Listing",
   },
   job_post: {
     title: "Job title",
@@ -100,36 +103,13 @@ const FIELD_LABELS: Record<string, Record<string, string>> = {
     message: "Message",
     jobId: "Job ID",
   },
-  sale_post: {
+  smart_website: {
     businessName: "Business name",
-    category: "Category",
-    district: "District",
-    locality: "Locality",
-    price: "Asking price",
-    whatsapp: "WhatsApp number",
-    contactEmail: "Contact email",
-    description: "Description",
-  },
-  sale_enquiry: {
-    name: "Name",
+    contactName: "Contact name",
     email: "Email",
     phone: "Phone",
-    message: "Message",
-  },
-  launchpad_submit: {
-    businessName: "Business name",
-    productName: "Product/service name",
-    category: "Category",
-    launchDate: "Launch date",
-    whatsapp: "WhatsApp number",
-    contactEmail: "Contact email",
-    description: "Description",
-  },
-  business_enquiry: {
-    name: "Name",
-    email: "Email",
-    phone: "Phone",
-    message: "Message",
+    pages: "Pages needed",
+    features: "Features",
   },
   advertise: {
     business_name: "Business name",
@@ -142,52 +122,6 @@ const FIELD_LABELS: Record<string, Record<string, string>> = {
     pitch: "Pitch",
     tagline: "Tagline",
   },
-  smart_website: {
-    businessName: "Business name",
-    contactName: "Contact name",
-    email: "Email",
-    phone: "Phone",
-    pages: "Pages needed",
-    features: "Features",
-  },
-  partner_slot: {
-    name: "Name",
-    businessName: "Business name",
-    email: "Email",
-    phone: "Phone / WhatsApp",
-    category: "Category",
-    subcategory: "Subcategory",
-    website: "Website / social",
-    goals: "Goals",
-  },
-  barter: {
-    name: "Name",
-    businessName: "Business name",
-    email: "Email",
-    phone: "Phone / WhatsApp",
-    offer: "What you offer",
-    estimatedValue: "Estimated value (Rs)",
-    frequency: "How often",
-    wantInReturn: "What you want in return",
-  },
-  add_business: {
-    name: "Business name",
-    category: "Category",
-    subcategory: "Subcategory",
-    district: "District",
-    locality: "Locality",
-    address: "Address",
-    whatsapp: "WhatsApp / Phone",
-    website: "Website / Facebook",
-    isOwnBusiness: "Is my own business",
-  },
-  claim_business: {
-    name: "Name",
-    email: "Email",
-    phone: "Phone",
-    brn: "Business Registration Number",
-    bestPhone: "Best phone to call",
-  },
   contact: {
     name: "Name",
     email: "Email",
@@ -196,6 +130,12 @@ const FIELD_LABELS: Record<string, Record<string, string>> = {
     feedback_type: "Type",
     title: "Title",
     body: "Body",
+  },
+  business_enquiry: {
+    name: "Name",
+    email: "Email",
+    phone: "Phone",
+    message: "Message",
   },
 };
 
@@ -212,6 +152,9 @@ function csvEscape(val: unknown): string {
 }
 
 function buildCsv(subs: FormSubmissionRow[]): string {
+  const dataKeys = Array.from(
+    new Set(subs.flatMap((s) => Object.keys(s.data ?? {}))),
+  );
   const header = [
     "submission_id",
     "form_type",
@@ -220,11 +163,8 @@ function buildCsv(subs: FormSubmissionRow[]): string {
     "reject_reason",
     "business_id",
     "user_id",
-    ...Array.from(new Set(subs.flatMap((s) => Object.keys(s.data ?? {})))).map(
-      (k) => `data.${k}`,
-    ),
+    ...dataKeys.map((k) => `data.${k}`),
   ];
-  const dataKeys = header.slice(7).map((h) => h.replace(/^data\./, ""));
   const rows = subs.map((s) => {
     const d = (s.data ?? {}) as Record<string, unknown>;
     return [
@@ -247,35 +187,43 @@ function formatValue(val: unknown): string {
   return String(val);
 }
 
-export function AdminFormsInboxDashboard() {
+export interface AdminSubmissionsViewProps {
+  /** One or more form_type values to fetch. */
+  types: string[];
+  /** Title for the CSV download filename. */
+  exportName: string;
+  /** Whether to show Approve / Reject actions (default true). */
+  showActions?: boolean;
+  /** Extra header content (e.g. a status filter or info line). */
+  extraHeader?: React.ReactNode;
+}
+
+export function AdminSubmissionsView({
+  types,
+  exportName,
+  showActions = true,
+  extraHeader,
+}: AdminSubmissionsViewProps) {
   const queryClient = useQueryClient();
-  const fetchSubs = useServerFn(getPendingFormSubmissions);
+  const fetchSubs = useServerFn(getSubmissionsByTypes);
   const approveFn = useServerFn(approveFormSubmission);
   const rejectFn = useServerFn(rejectFormSubmission);
-  const fetchCount = useServerFn(getNewFormSubmissionsCount);
 
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("new");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  const queryKey = ["admin-submissions", types.join(",")];
   const { data: allSubs, isLoading } = useQuery({
-    queryKey: ["admin-form-submissions"],
-    queryFn: () => fetchSubs(),
+    queryKey,
+    queryFn: () => fetchSubs({ data: { types } }),
     staleTime: 1000 * 30,
-  });
-
-  const { data: newCount } = useQuery({
-    queryKey: ["admin-form-submissions-new-count"],
-    queryFn: () => fetchCount(),
-    staleTime: 1000 * 60,
   });
 
   const subs = (allSubs ?? []) as FormSubmissionRow[];
 
   const filtered = subs.filter((s) => {
-    if (typeFilter !== "all" && s.form_type !== typeFilter) return false;
     if (statusFilter !== "all" && s.status !== statusFilter) return false;
     return true;
   });
@@ -284,12 +232,7 @@ export function AdminFormsInboxDashboard() {
     mutationFn: async (id: string) => approveFn({ data: { submissionId: id } }),
     onSuccess: () => {
       toast.success("Submission approved.");
-      queryClient.invalidateQueries({
-        queryKey: ["admin-form-submissions"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["admin-form-submissions-new-count"],
-      });
+      queryClient.invalidateQueries({ queryKey });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -301,17 +244,10 @@ export function AdminFormsInboxDashboard() {
       toast.success("Submission rejected.");
       setRejectingId(null);
       setRejectReason("");
-      queryClient.invalidateQueries({
-        queryKey: ["admin-form-submissions"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["admin-form-submissions-new-count"],
-      });
+      queryClient.invalidateQueries({ queryKey });
     },
     onError: (e: Error) => toast.error(e.message),
   });
-
-  const formTypes = Array.from(new Set(subs.map((s) => s.form_type)));
 
   function handleExportCsv() {
     if (filtered.length === 0) {
@@ -323,7 +259,7 @@ export function AdminFormsInboxDashboard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `form-submissions-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${exportName}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -332,21 +268,29 @@ export function AdminFormsInboxDashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Inbox className="w-6 h-6 text-primary" /> Forms inbox
-            {(newCount ?? 0) > 0 && (
-              <span className="inline-flex items-center justify-center rounded-md bg-[#fc6602] px-2 py-0.5 text-xs font-bold text-white">
-                {newCount}
-              </span>
-            )}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            All form submissions from the site. Approve to publish or forward,
-            reject with a reason.
-          </p>
+        <div className="flex flex-wrap gap-3 items-center">
+          <div className="w-40">
+            <Select
+              value={statusFilter}
+              onValueChange={(v) => setStatusFilter(v)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="new">New</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="text-sm text-muted-foreground flex items-center">
+            {filtered.length} submission{filtered.length === 1 ? "" : "s"}
+          </div>
+          {extraHeader}
         </div>
         <Button
           variant="outline"
@@ -358,45 +302,6 @@ export function AdminFormsInboxDashboard() {
         </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3">
-        <div className="w-48">
-          <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Form type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              {formTypes.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {TYPE_LABELS[t] ?? t}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="w-40">
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => setStatusFilter(v)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="new">New</SelectItem>
-              <SelectItem value="approved">Approved</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="text-sm text-muted-foreground flex items-center">
-          {filtered.length} submission{filtered.length === 1 ? "" : "s"}
-        </div>
-      </div>
-
-      {/* Submissions */}
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="w-6 h-6 text-primary animate-spin" />
@@ -404,7 +309,6 @@ export function AdminFormsInboxDashboard() {
       ) : filtered.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center">
-            <Inbox className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
               No submissions match these filters.
             </p>
@@ -450,7 +354,6 @@ export function AdminFormsInboxDashboard() {
                       </button>
 
                       {isExpanded ? (
-                        /* Full detail: nicely labeled grid */
                         <div className="mt-2 rounded-lg border border-border/60 bg-muted/30 p-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                             {entries.length === 0 ? (
@@ -472,7 +375,6 @@ export function AdminFormsInboxDashboard() {
                           </div>
                         </div>
                       ) : (
-                        /* Collapsed: quick summary line */
                         <div className="text-xs text-muted-foreground truncate pl-6">
                           {entries
                             .slice(0, 3)
@@ -481,7 +383,6 @@ export function AdminFormsInboxDashboard() {
                                 `${fieldLabel(s.form_type, k)}: ${formatValue(v)}`,
                             )
                             .join("  ·  ")}
-
                           {entries.length > 3 &&
                             `  · +${entries.length - 3} more`}
                         </div>
@@ -489,7 +390,7 @@ export function AdminFormsInboxDashboard() {
                     </div>
                   </div>
 
-                  {s.status === "new" && (
+                  {showActions && s.status === "new" && (
                     <div className="flex items-center gap-2 pt-2 border-t border-border/60">
                       <Button
                         size="sm"
@@ -502,20 +403,18 @@ export function AdminFormsInboxDashboard() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() =>
-                          setRejectingId(rejectingId === s.id ? null : s.id)
-                        }
+                        onClick={() => {
+                          setRejectingId(s.id);
+                          setRejectReason("");
+                        }}
                       >
                         <X className="w-3.5 h-3.5 mr-1" /> Reject
                       </Button>
-                      {approveMutation.isPending && (
-                        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                      )}
                     </div>
                   )}
 
-                  {rejectingId === s.id && (
-                    <div className="mt-3 space-y-2">
+                  {showActions && rejectingId === s.id && (
+                    <div className="mt-3 pt-3 border-t border-border/60 space-y-2">
                       <Textarea
                         placeholder="Reason for rejection…"
                         value={rejectReason}
@@ -536,21 +435,12 @@ export function AdminFormsInboxDashboard() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => {
-                            setRejectingId(null);
-                            setRejectReason("");
-                          }}
+                          onClick={() => setRejectingId(null)}
                         >
                           Cancel
                         </Button>
                       </div>
                     </div>
-                  )}
-
-                  {s.status === "rejected" && s.reject_reason && (
-                    <p className="text-xs text-red-400/80 mt-2 pt-2 border-t border-border/60">
-                      Rejected: {s.reject_reason}
-                    </p>
                   )}
                 </CardContent>
               </Card>

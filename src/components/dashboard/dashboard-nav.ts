@@ -16,6 +16,8 @@ import {
   Layers,
   Gift,
   Handshake,
+  Globe,
+  Mail,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,15 +32,18 @@ export type NavItem = {
 // Customer and business dashboards are deprecated. Only admin nav remains.
 export const ADMIN_NAV: NavItem[] = [
   { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
-  { label: "Forms inbox", to: "/dashboard/admin-forms", icon: MessageSquare },
   { label: "Users", to: "/dashboard/users", icon: Users },
   { label: "Businesses", to: "/dashboard/businesses", icon: Store },
   { label: "Moderation", to: "/dashboard/moderation", icon: Shield },
+  { label: "For sale", to: "/dashboard/admin-for-sale", icon: Bookmark },
   { label: "Jobs", to: "/dashboard/admin-jobs", icon: Briefcase },
   { label: "Launchpad", to: "/dashboard/admin-launchpad", icon: Rocket },
+  { label: "Smart website", to: "/dashboard/admin-smart-website", icon: Globe },
+  { label: "Advertise", to: "/dashboard/admin-advertise", icon: Megaphone },
+  { label: "Contact", to: "/dashboard/admin-contact", icon: Mail },
   { label: "Referrals", to: "/dashboard/admin-referrals", icon: Gift },
   { label: "Partners", to: "/dashboard/admin-partners", icon: Handshake },
-  { label: "Ad spots", to: "/dashboard/admin-ad-spots", icon: Megaphone },
+  { label: "Ad spots", to: "/dashboard/admin-ad-spots", icon: Star },
   { label: "Payments", to: "/dashboard/payments", icon: CreditCard },
   {
     label: "Pricing & settings",

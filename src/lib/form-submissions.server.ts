@@ -101,6 +101,27 @@ export async function fetchPendingSubmissions(): Promise<FormSubmissionRow[]> {
   return data as unknown as FormSubmissionRow[];
 }
 
+export async function fetchSubmissionsByTypes(
+  types: string[],
+): Promise<FormSubmissionRow[]> {
+  const db = await adminClient();
+  let query = db
+    .from("form_submissions")
+    .select(
+      "id, form_type, user_id, business_id, data, status, reject_reason, created_at, handled_by, handled_at",
+    )
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (types.length === 1) {
+    query = query.eq("form_type", types[0]);
+  } else if (types.length > 1) {
+    query = query.in("form_type", types);
+  }
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data as unknown as FormSubmissionRow[];
+}
+
 export async function fetchNewSubmissionsCount(): Promise<number> {
   const db = await adminClient();
   const { count, error } = await db
