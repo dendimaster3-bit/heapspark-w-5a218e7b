@@ -322,7 +322,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         </div>
       </header>
       <MobileAdTicker position="top" />
-      <main className="flex-1 w-full 2xl:px-64 transition-all lg:pb-0 pb-16">
+      <main className="flex-1 w-full transition-all lg:pb-0 pb-16">
         {children ?? <Outlet />}
       </main>
       <MobileAdTicker position="bottom" />
