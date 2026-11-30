@@ -1,6 +1,5 @@
 import {
   Home,
-  Star,
   MessageSquare,
   Briefcase,
   Bookmark,
@@ -43,7 +42,6 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "Contact", to: "/dashboard/admin-contact", icon: Mail },
   { label: "Referrals", to: "/dashboard/admin-referrals", icon: Gift },
   { label: "Partners", to: "/dashboard/admin-partners", icon: Handshake },
-  { label: "Ad spots", to: "/dashboard/admin-ad-spots", icon: Star },
   { label: "Payments", to: "/dashboard/payments", icon: CreditCard },
   {
     label: "Pricing & settings",
