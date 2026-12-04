@@ -50,6 +50,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyProfile } from "@/lib/profiles.functions";
 import { getMyCreditBalance } from "@/lib/credit.functions";
+import { getNavCounts } from "@/lib/nav-counts.functions";
 import { toast } from "sonner";
 
 export interface NavItem {
@@ -140,6 +141,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     queryFn: () => getMyCreditBalance(),
     enabled: !!user,
   });
+
+  const fetchNavCounts = useServerFn(getNavCounts);
+  const { data: navCounts } = useQuery({
+    queryKey: ["nav-counts"],
+    queryFn: () => fetchNavCounts(),
+    refetchInterval: 60000,
+  });
+
+  const badgeFor = (id: string): number | null => {
+    if (!navCounts) return null;
+    if (id === "jobs") return navCounts.jobs;
+    if (id === "for-sale") return navCounts.forSale;
+    if (id === "launchpad") return navCounts.launchpad;
+    return null;
+  };
 
   const isActive = (to: string) => {
     if (to === "/directory") {
@@ -238,6 +254,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             const BotComponent = item.bot;
 
             if (collapsed) {
+              const badge = badgeFor(item.id);
               return (
                 <Tooltip key={item.id} delayDuration={0}>
                   <TooltipTrigger asChild>
@@ -252,11 +269,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       )}
                       aria-label={item.label}
                     >
-                      <div className="transition-transform group-hover:scale-110">
+                      <div className="transition-transform group-hover:scale-110 nav-bot-hover">
                         <BotComponent size={26} />
                       </div>
                       {active && (
                         <span className="absolute left-1 w-1 h-5 rounded-full bg-primary" />
+                      )}
+                      {badge !== null && badge > 0 && (
+                        <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center leading-none">
+                          {badge > 99 ? "99+" : badge}
+                        </span>
                       )}
                     </Link>
                   </TooltipTrigger>
@@ -271,6 +293,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               );
             }
 
+            const badge = badgeFor(item.id);
             return (
               <Link
                 key={item.id}
@@ -283,10 +306,15 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     : "text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-slate-100/70 dark:hover:bg-slate-800/50 font-normal",
                 )}
               >
-                <div className="shrink-0 transition-transform group-hover:scale-110">
+                <div className="shrink-0 transition-transform group-hover:scale-110 nav-bot-hover">
                   <BotComponent size={22} />
                 </div>
-                <span className="truncate">{item.label}</span>
+                <span className="truncate flex-1">{item.label}</span>
+                {badge !== null && badge > 0 && (
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-md bg-primary/15 text-primary text-[10px] font-bold flex items-center justify-center leading-none">
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                )}
               </Link>
             );
           })}

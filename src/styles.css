@@ -190,6 +190,8 @@
 @theme {
   --animate-marquee: marquee 60s linear infinite;
   --animate-marquee2: marquee2 60s linear infinite;
+  --animate-bot-wiggle: bot-wiggle 0.5s ease-in-out;
+  --animate-bot-pop: bot-pop 0.35s ease-out;
 }
 
 @keyframes marquee {
@@ -208,6 +210,48 @@
   100% {
     transform: translateX(0%);
   }
+}
+
+/* Navigation bot hover reaction — a playful wiggle + pop */
+@keyframes bot-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-8deg) scale(1.12);
+  }
+  40% {
+    transform: rotate(7deg) scale(1.15);
+  }
+  60% {
+    transform: rotate(-5deg) scale(1.1);
+  }
+  80% {
+    transform: rotate(3deg) scale(1.08);
+  }
+}
+
+@keyframes bot-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+@utility nav-bot-hover {
+  &:hover {
+    animation: var(--animate-bot-wiggle);
+  }
+}
+
+@utility nav-bot-active {
+  animation: var(--animate-bot-pop);
 }
 
 /* Payment Checkout Customization: Hide quantity stepper in order summary */
