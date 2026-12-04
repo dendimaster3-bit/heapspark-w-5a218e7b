@@ -28,7 +28,9 @@ export const Route = createFileRoute("/for-businesses")({
     <div className="container py-24 text-center max-w-md mx-auto">
       <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
       <p className="text-muted-foreground text-sm mb-6">
-        {error?.message || "Failed to load the business registration page."}
+        {error instanceof Error
+          ? error.message
+          : "Failed to load the business registration page."}
       </p>
       <div className="flex justify-center gap-3">
         <Button onClick={() => reset()}>Try again</Button>

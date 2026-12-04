@@ -9,6 +9,7 @@ import {
   Outlet,
   useLocation,
   useRouter,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Toaster } from "@/components/ui/toaster";
@@ -86,18 +87,13 @@ function RootComponent() {
   );
 }
 
-function RootErrorComponent({
-  error,
-  reset,
-}: {
-  error: Error;
-  reset: () => void;
-}) {
+function RootErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   useEffect(() => {
     console.error(error);
-    reportVibeError(error, { boundary: "tanstack_root_error_component" });
+    const err = error instanceof Error ? error : new Error(String(error));
+    reportVibeError(err, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
