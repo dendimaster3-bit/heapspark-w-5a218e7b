@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "@/lib/router-compat";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "@/lib/router-compat";
 import {
   ExploreBot,
+  ReviewsBot,
   JobsBot,
   ForSaleBot,
   LaunchpadBot,
@@ -12,27 +13,44 @@ import {
   PartnersBot,
   ReferralsBot,
   AdvertisersBot,
+  ContactBot,
 } from "@/components/NavigationBots";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   PlusCircle,
   MessageCircle,
-  Star,
-  Mail,
-  PanelLeftClose,
-  PanelLeft,
   X as CloseIcon,
+  LogIn,
+  UserPlus,
+  User as UserIcon,
+  LogOut,
+  Settings,
+  LayoutDashboard,
+  Wallet,
 } from "lucide-react";
-import { useAuthSession } from "@/hooks/use-auth-session";
+import { useAuthSession, useSignOut } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
-import { useNavigate } from "@/lib/router-compat";
+import { HeapsparkLogo } from "@/components/HeapsparkLogo";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getMyProfile } from "@/lib/profiles.functions";
+import { getMyCreditBalance } from "@/lib/credit.functions";
+import { toast } from "sonner";
 
 export interface NavItem {
   id: string;
@@ -41,8 +59,10 @@ export interface NavItem {
   bot: React.FC<{ size?: number; className?: string }>;
 }
 
+// 13 Navigation Items matching Image 1, with Reviews between Explore and Jobs
 export const MAIN_NAV_ITEMS: NavItem[] = [
   { id: "explore", label: "Explore", to: "/directory", bot: ExploreBot },
+  { id: "reviews", label: "Reviews", to: "/reviews", bot: ReviewsBot },
   { id: "jobs", label: "Jobs", to: "/jobs", bot: JobsBot },
   {
     id: "for-sale",
@@ -83,11 +103,7 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     to: "/advertise",
     bot: AdvertisersBot,
   },
-];
-
-export const SECONDARY_NAV_ITEMS = [
-  { id: "reviews", label: "Reviews", to: "/reviews", icon: Star },
-  { id: "contact", label: "Contact", to: "/contact", icon: Mail },
+  { id: "contact", label: "Contact", to: "/contact", bot: ContactBot },
 ];
 
 interface AppSidebarProps {
@@ -105,8 +121,25 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 }) => {
   const { pathname } = useLocation();
   const { user } = useAuthSession();
+  const signOut = useSignOut();
   const navigate = useNavigate();
   const [listAuthOpen, setListAuthOpen] = useState(false);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+
+  const fetchProfile = useServerFn(getMyProfile);
+  const { data: profile } = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => fetchProfile(),
+    enabled: !!user,
+  });
+  const isAdmin = profile?.role === "superadmin";
+
+  const { data: creditBalance } = useQuery({
+    queryKey: ["my-credit-balance"],
+    queryFn: () => getMyCreditBalance(),
+    enabled: !!user,
+  });
 
   const isActive = (to: string) => {
     if (to === "/directory") {
@@ -128,40 +161,39 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     }
   };
 
+  const handleOpenAuth = (mode: "signin" | "signup") => {
+    setAuthMode(mode);
+    setAuthDialogOpen(true);
+  };
+
+  const initials = (user?.email ?? "U").charAt(0).toUpperCase();
+
   return (
     <>
       <aside
         className={cn(
-          "h-full flex flex-col bg-background/95 backdrop-blur-md border-r border-border/60 transition-[width] duration-300 ease-in-out select-none z-40",
+          "h-full flex flex-col bg-background/95 backdrop-blur-md border-r border-border/70 transition-[width] duration-300 ease-in-out select-none relative z-50",
           collapsed ? "w-[72px]" : "w-[248px]",
         )}
       >
-        {/* Top Header: Brand + Collapse Toggle */}
-        <div className="h-16 flex items-center justify-between px-3.5 border-b border-border/50 shrink-0">
+        {/* Top Header: Brand (transparent logo) + Collapse Toggle */}
+        <div className="h-16 flex items-center justify-between px-3 border-b border-border/50 shrink-0">
           <Link
             to="/"
             onClick={onCloseMobile}
             className={cn(
-              "flex items-center gap-2.5 overflow-hidden transition-opacity group",
-              collapsed ? "justify-center w-full" : "justify-start",
+              "flex items-center overflow-hidden transition-opacity group",
+              collapsed ? "justify-center w-full" : "justify-start gap-2",
             )}
-            title="HeapSpark Home"
+            title="Heapspark Home"
           >
-            {/* Spark + Logo */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-amber-400 text-lg font-black leading-none group-hover:scale-110 transition-transform">
-                ✦
-              </span>
-              {!collapsed && (
-                <span className="font-bold text-lg tracking-tight text-foreground flex items-center">
-                  <span>Heap</span>
-                  <span className="text-primary">Spark</span>
-                </span>
-              )}
-            </div>
+            <HeapsparkLogo
+              iconOnly={collapsed}
+              size={collapsed ? "sm" : "md"}
+            />
           </Link>
 
-          {/* Collapse/Expand Panel Button (hidden in mobile drawer) */}
+          {/* Collapse/Expand Panel Button (hidden on mobile sheet) */}
           <div className="hidden md:flex items-center">
             <button
               type="button"
@@ -170,7 +202,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {/* Custom Panel toggle icon matching user's Image 1 */}
               <svg
                 width="20"
                 height="20"
@@ -180,7 +211,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="transition-transform"
               >
                 <rect width="18" height="18" x="3" y="3" rx="4" />
                 <path d="M9 3v18" />
@@ -193,7 +223,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="md:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent/60"
+              className="md:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent/60 cursor-pointer"
               aria-label="Close menu"
             >
               <CloseIcon className="w-5 h-5" />
@@ -202,7 +232,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         </div>
 
         {/* Scrollable Navigation List */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2.5 space-y-1 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden py-2.5 px-2 space-y-1 scrollbar-thin">
           {MAIN_NAV_ITEMS.map((item) => {
             const active = isActive(item.to);
             const BotComponent = item.bot;
@@ -217,7 +247,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       className={cn(
                         "w-full h-11 flex items-center justify-center rounded-xl transition-all duration-150 group relative cursor-pointer",
                         active
-                          ? "bg-primary/15 text-primary font-bold shadow-xs"
+                          ? "bg-primary/20 text-primary font-bold shadow-xs border border-primary/30"
                           : "text-muted-foreground hover:text-foreground hover:bg-accent/60",
                       )}
                       aria-label={item.label}
@@ -247,78 +277,23 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 to={item.to}
                 onClick={onCloseMobile}
                 className={cn(
-                  "w-full h-11 flex items-center gap-3.5 px-3 rounded-xl transition-all duration-150 group cursor-pointer text-[14px]",
+                  "w-full h-10 flex items-center gap-3 px-3 rounded-xl transition-all duration-150 group cursor-pointer text-[13.5px]",
                   active
-                    ? "bg-slate-100 dark:bg-slate-800/90 text-foreground font-semibold shadow-xs"
+                    ? "bg-slate-100 dark:bg-slate-800/90 text-foreground font-semibold shadow-xs border border-border/60"
                     : "text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-slate-100/70 dark:hover:bg-slate-800/50 font-normal",
                 )}
               >
                 <div className="shrink-0 transition-transform group-hover:scale-110">
-                  <BotComponent size={24} />
+                  <BotComponent size={22} />
                 </div>
                 <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
-
-          {/* Subtle separator for secondary links */}
-          <div className="my-2 border-t border-border/40" />
-
-          {SECONDARY_NAV_ITEMS.map((sec) => {
-            const active =
-              pathname === sec.to || pathname.startsWith(`${sec.to}/`);
-            const SecIcon = sec.icon;
-
-            if (collapsed) {
-              return (
-                <Tooltip key={sec.id} delayDuration={0}>
-                  <TooltipTrigger asChild>
-                    <Link
-                      to={sec.to}
-                      onClick={onCloseMobile}
-                      className={cn(
-                        "w-full h-10 flex items-center justify-center rounded-xl transition-all duration-150 group cursor-pointer",
-                        active
-                          ? "bg-primary/15 text-primary font-bold"
-                          : "text-muted-foreground hover:text-foreground hover:bg-accent/60",
-                      )}
-                      aria-label={sec.label}
-                    >
-                      <SecIcon className="w-4 h-4 transition-transform group-hover:scale-110" />
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="right"
-                    sideOffset={12}
-                    className="text-xs"
-                  >
-                    {sec.label}
-                  </TooltipContent>
-                </Tooltip>
-              );
-            }
-
-            return (
-              <Link
-                key={sec.id}
-                to={sec.to}
-                onClick={onCloseMobile}
-                className={cn(
-                  "w-full h-9 flex items-center gap-3 px-3 rounded-xl transition-all duration-150 text-[13px] cursor-pointer",
-                  active
-                    ? "bg-slate-100 dark:bg-slate-800/90 text-foreground font-semibold"
-                    : "text-muted-foreground hover:text-foreground hover:bg-slate-100/60 dark:hover:bg-slate-800/40",
-                )}
-              >
-                <SecIcon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{sec.label}</span>
-              </Link>
-            );
-          })}
         </div>
 
-        {/* Footer Actions: List your business + WhatsApp + Auth */}
-        <div className="p-2.5 border-t border-border/50 space-y-2 shrink-0 bg-background/50">
+        {/* Footer Actions: List your business + Auth + WhatsApp */}
+        <div className="p-2.5 border-t border-border/70 space-y-2 shrink-0 bg-background/95 backdrop-blur-md">
           {/* List Your Business Button */}
           {collapsed ? (
             <Tooltip delayDuration={0}>
@@ -326,7 +301,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 <button
                   type="button"
                   onClick={handleListClick}
-                  className="w-full h-10 flex items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 flex items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-sm hover:scale-105"
                   aria-label="List your business"
                 >
                   <PlusCircle className="w-5 h-5" />
@@ -344,26 +319,186 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <Button
               type="button"
               onClick={handleListClick}
-              className="w-full h-10 font-semibold bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl cursor-pointer shadow-xs flex items-center justify-center gap-2 text-xs"
+              className="w-full h-10 font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl cursor-pointer shadow-sm flex items-center justify-center gap-2 text-xs uppercase tracking-wide"
             >
               <PlusCircle className="w-4 h-4" />
               <span>List your business</span>
             </Button>
           )}
 
-          {/* User Auth & WhatsApp */}
-          <div
-            className={cn(
-              "flex items-center pt-1",
-              collapsed
-                ? "flex-col gap-2 justify-center"
-                : "justify-between px-1",
-            )}
-          >
-            {/* HeaderAuth contains avatar/sign in menu */}
-            <HeaderAuth />
+          {/* User Auth Section (Sign In / Sign Up OR User Profile Card) */}
+          {!user ? (
+            collapsed ? (
+              <Tooltip delayDuration={0}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAuth("signin")}
+                    className="w-full h-10 flex items-center justify-center rounded-xl bg-accent/60 hover:bg-accent text-foreground transition-all cursor-pointer border border-border/60"
+                    aria-label="Sign in or Sign up"
+                  >
+                    <UserIcon className="w-4 h-4 text-primary" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="right"
+                  sideOffset={12}
+                  className="font-semibold text-xs"
+                >
+                  Sign in / Sign up
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleOpenAuth("signin")}
+                  className="flex-1 h-8 text-[11px] font-semibold rounded-lg hover:bg-accent cursor-pointer"
+                >
+                  <LogIn className="w-3 h-3 mr-1" />
+                  Sign in
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleOpenAuth("signup")}
+                  className="flex-1 h-8 text-[11px] font-bold rounded-lg bg-primary/20 text-primary hover:bg-primary/30 border border-primary/30 cursor-pointer"
+                >
+                  <UserPlus className="w-3 h-3 mr-1" />
+                  Sign up
+                </Button>
+              </div>
+            )
+          ) : /* Signed-in user card / dropdown */
+          collapsed ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="w-full h-10 flex items-center justify-center rounded-xl hover:bg-accent transition-colors cursor-pointer"
+                  aria-label="Account options"
+                >
+                  <Avatar className="h-8 w-8 border border-border">
+                    <AvatarImage src={undefined} alt={user.email ?? "User"} />
+                    <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end" className="w-56">
+                <DropdownMenuLabel className="truncate font-semibold">
+                  {user.email}
+                </DropdownMenuLabel>
+                {typeof creditBalance === "number" && creditBalance > 0 && (
+                  <div className="px-2 py-1 text-xs flex items-center gap-1.5 text-primary font-semibold">
+                    <Wallet className="w-3.5 h-3.5" /> Rs{" "}
+                    {creditBalance.toFixed(0)} credit
+                  </div>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to={isAdmin ? "/dashboard" : "/account/profile"}>
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    {isAdmin ? "Admin Dashboard" : "My Account"}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
+                    to={isAdmin ? "/dashboard/settings" : "/account/settings"}
+                  >
+                    <Settings className="mr-2 h-4 w-4" /> Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await signOut();
+                    toast.success("Signed out");
+                  }}
+                >
+                  <LogOut className="mr-2 h-4 w-4" /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex items-center justify-between p-1.5 rounded-xl bg-accent/40 border border-border/40">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 min-w-0 text-left hover:opacity-80 transition-opacity cursor-pointer flex-1"
+                  >
+                    <Avatar className="h-7 w-7 border border-border shrink-0">
+                      <AvatarFallback className="bg-primary/20 text-primary text-[11px] font-bold">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-foreground truncate">
+                        {user.email?.split("@")[0]}
+                      </p>
+                      {typeof creditBalance === "number" &&
+                      creditBalance > 0 ? (
+                        <p className="text-[10px] text-primary font-bold">
+                          Rs {creditBalance.toFixed(0)} credit
+                        </p>
+                      ) : (
+                        <p className="text-[10px] text-muted-foreground capitalize truncate">
+                          {isAdmin ? "Admin" : "Member"}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuLabel className="truncate text-xs">
+                    {user.email}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to={isAdmin ? "/dashboard" : "/account/profile"}>
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      {isAdmin ? "Admin Dashboard" : "My Account"}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      to={isAdmin ? "/dashboard/settings" : "/account/settings"}
+                    >
+                      <Settings className="mr-2 h-4 w-4" /> Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={async () => {
+                      await signOut();
+                      toast.success("Signed out");
+                    }}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" /> Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-            {/* WhatsApp direct chat */}
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                  toast.success("Signed out");
+                }}
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors cursor-pointer"
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* WhatsApp Direct Chat */}
+          <div className="pt-0.5">
             {collapsed ? (
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
@@ -371,16 +506,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     href="https://wa.me/23058957813"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8 w-8 rounded-full bg-[#25D366] text-white flex items-center justify-center hover:scale-105 transition-transform"
+                    className="w-full h-8 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#25D366] flex items-center justify-center transition-colors"
                     aria-label="Chat on WhatsApp"
                   >
-                    <MessageCircle className="w-4 h-4" />
+                    <MessageCircle className="w-4 h-4 fill-current" />
                   </a>
                 </TooltipTrigger>
                 <TooltipContent
                   side="right"
                   sideOffset={12}
-                  className="text-xs"
+                  className="text-xs font-semibold"
                 >
                   Chat on WhatsApp
                 </TooltipContent>
@@ -390,11 +525,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 href="https://wa.me/23058957813"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-[#25D366] transition-colors py-1 px-1.5 rounded-lg hover:bg-accent/40"
-                title="Chat with us on WhatsApp"
+                className="w-full h-8 flex items-center justify-center gap-1.5 px-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#25D366] text-xs font-semibold transition-colors cursor-pointer"
               >
-                <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-                <span>WhatsApp</span>
+                <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                <span>WhatsApp: +230 5895 7813</span>
               </a>
             )}
           </div>
@@ -405,6 +539,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         open={listAuthOpen}
         onOpenChange={setListAuthOpen}
         defaultMode="signup"
+      />
+      <AuthDialog
+        open={authDialogOpen}
+        onOpenChange={setAuthDialogOpen}
+        defaultMode={authMode}
       />
     </>
   );

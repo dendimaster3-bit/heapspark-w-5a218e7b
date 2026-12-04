@@ -428,3 +428,75 @@ export const AdvertisersBot: React.FC<BotProps> = ({
     <Eye cx={22} cy={17} r={2.1} />
   </svg>
 );
+
+// 12. Reviews Bot (#6366F1) - Purple star with eyes & spark
+export const ReviewsBot: React.FC<BotProps> = ({
+  className = "w-7 h-7",
+  size = 28,
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <Spark x={28} y={6} size={3.5} color="#FBBF24" />
+    {/* 5-pointed cute star */}
+    <path
+      d="M 18 6 C 18.5 6 19.1 7.2 19.5 8.2 L 20.8 11.5 C 21.2 12.4 22.2 13.1 23.2 13.2 L 26.8 13.5 C 28.1 13.6 28.6 15.2 27.6 16.1 L 24.9 18.5 C 24.1 19.2 23.8 20.3 24.1 21.3 L 24.9 24.8 C 25.2 26 23.9 27 22.8 26.3 L 19.7 24.4 C 18.8 23.9 17.7 23.9 16.8 24.4 L 13.7 26.3 C 12.6 27 11.3 26 11.6 24.8 L 12.4 21.3 C 12.7 20.3 12.4 19.2 11.6 18.5 L 8.9 16.1 C 7.9 15.2 8.4 13.6 9.7 13.5 L 13.3 13.2 C 14.3 13.1 15.3 12.4 15.7 11.5 L 17 8.2 C 17.4 7.2 18 6 18 6 Z"
+      fill="#6366F1"
+    />
+    {/* Eyes */}
+    <Eye cx={15} cy={17.5} r={2.1} />
+    <Eye cx={21} cy={17.5} r={2.1} />
+    {/* Smile */}
+    <path
+      d="M 16.5 21 Q 18 22 19.5 21"
+      stroke="#312E81"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+// 13. Contact Bot (#14B8A6) - Teal envelope with eyes & spark
+export const ContactBot: React.FC<BotProps> = ({
+  className = "w-7 h-7",
+  size = 28,
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <Spark x={27} y={6} size={3.5} color="#FBBF24" />
+    {/* Envelope Body */}
+    <rect x="7" y="11" width="22" height="17" rx="3.5" fill="#14B8A6" />
+    {/* Envelope Flap */}
+    <path
+      d="M 7.5 12.5 L 18 20.5 L 28.5 12.5"
+      stroke="#0D9488"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+    {/* Eyes */}
+    <Eye cx={14} cy={18.5} r={2.1} />
+    <Eye cx={22} cy={18.5} r={2.1} />
+    {/* Smile */}
+    <path
+      d="M 16.5 22.5 Q 18 23.5 19.5 22.5"
+      stroke="#042F2E"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+  </svg>
+);

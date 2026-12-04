@@ -133,10 +133,10 @@ export function MobileAdTicker({ position }: { position: "top" | "bottom" }) {
 
   return (
     <div
-      className={`w-full overflow-hidden bg-black/90 border-y border-border py-2 select-none ${
+      className={`w-full overflow-hidden bg-black/95 border-y border-border py-2 select-none ${
         position === "top"
-          ? "sticky top-16 z-40"
-          : "fixed bottom-0 left-0 right-0 z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.3)]"
+          ? "sticky top-14 md:top-0 z-30"
+          : "fixed bottom-0 left-0 right-0 md:left-[var(--sidebar-width,248px)] z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.4)] backdrop-blur-md"
       }`}
     >
       <div className="flex items-center gap-2 px-3 text-[10px] font-bold uppercase tracking-widest text-primary mb-1">

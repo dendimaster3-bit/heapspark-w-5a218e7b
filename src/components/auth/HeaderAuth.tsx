@@ -50,18 +50,17 @@ export function HeaderAuth() {
   }, [user]);
 
   if (loading) {
-    return (
-      <div className="h-9 w-20 rounded-md bg-muted/40 animate-pulse hidden md:block" />
-    );
+    return <div className="h-8 w-16 rounded-md bg-muted/40 animate-pulse" />;
   }
 
   if (!user) {
     return (
-      <div className="hidden md:flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => setAuthOpen(true)}
-          className="text-foreground/90 hover:text-foreground font-medium"
+          className="text-foreground/90 hover:text-foreground text-xs font-semibold h-8 px-2.5 cursor-pointer"
         >
           Sign in
         </Button>
@@ -73,7 +72,7 @@ export function HeaderAuth() {
   const initials = (user.email ?? "U").charAt(0).toUpperCase();
 
   return (
-    <div className="hidden md:flex items-center gap-3">
+    <div className="flex items-center gap-2 sm:gap-3">
       <NotificationBell />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

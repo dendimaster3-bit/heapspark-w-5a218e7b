@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, Outlet } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Bell } from "lucide-react";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Menu, Bell, MessageCircle, ArrowRight } from "lucide-react";
 import { MobileAdTicker } from "@/components/SidebarAdRails";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { MobileTabBar } from "@/components/MobileTabBar";
@@ -11,6 +11,7 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { useNavigate } from "@/lib/router-compat";
 import { AppSidebar } from "@/components/AppSidebar";
+import { HeapsparkLogo } from "@/components/HeapsparkLogo";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -52,9 +53,16 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-row">
+    <div
+      className="min-h-screen bg-background text-foreground flex flex-row"
+      style={
+        {
+          "--sidebar-width": sidebarCollapsed ? "72px" : "248px",
+        } as React.CSSProperties
+      }
+    >
       {/* Desktop Left Sidebar (Sticky, Dashboard Style like X / Grok) */}
-      <div className="hidden md:block shrink-0 sticky top-0 h-screen z-40">
+      <div className="hidden md:block shrink-0 sticky top-0 h-screen z-50">
         <AppSidebar
           collapsed={sidebarCollapsed}
           onToggleCollapse={toggleSidebarCollapse}
@@ -78,25 +86,30 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
 
       {/* Main Content Column */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
-        {/* Slim Top Announcement Bar */}
-        <div className="bg-gradient-to-r from-[#0d111d] via-[#161f36] to-[#0d111d] text-white text-xs border-b border-primary/20 py-2 px-3 sm:px-4">
-          <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 truncate">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="truncate font-medium text-slate-200">
-                🇲🇺 Be first to know about new Mauritian businesses, jobs &amp;
+        {/* Full-Width WhatsApp Alert Bar */}
+        <div className="w-full bg-gradient-to-r from-[#041214] via-[#092323] to-[#041214] text-white text-xs border-b border-emerald-500/25 py-2.5 px-3 sm:px-6 shadow-xs">
+          <div className="w-full flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10.5px] font-bold tracking-wide uppercase shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live alerts
+              </span>
+              <span className="truncate font-medium text-slate-200 text-xs sm:text-[13px]">
+                🇲🇺 Be first to discover new Mauritian businesses, jobs &amp;
                 launches.
               </span>
             </div>
             <button
               type="button"
               onClick={openWhatsAppChannelModal}
-              className="shrink-0 inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer group"
+              className="shrink-0 inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-full bg-[#25D366] text-slate-950 hover:bg-[#20bd5a] hover:shadow-md hover:shadow-[#25D366]/20 text-xs transition-all cursor-pointer group"
             >
-              <span>Get first alerts on WhatsApp</span>
-              <span className="transition-transform group-hover:translate-x-0.5">
-                →
+              <MessageCircle className="w-3.5 h-3.5 fill-current" />
+              <span className="hidden sm:inline">
+                Get first alerts on WhatsApp
               </span>
+              <span className="sm:hidden">Get alerts</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
           </div>
         </div>
@@ -115,10 +128,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                 <Menu className="h-5 w-5" />
               </Button>
               <Link to="/" className="flex items-center gap-2">
-                <span className="text-amber-400 font-black text-lg">✦</span>
-                <span className="font-bold text-base tracking-tight uppercase">
-                  HEAP<span className="text-primary">S</span>PARK
-                </span>
+                <HeapsparkLogo size="sm" />
               </Link>
             </div>
 
@@ -139,7 +149,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         <MobileAdTicker position="top" />
 
         {/* Dynamic Route Content */}
-        <main className="flex-1 w-full transition-all pb-16 md:pb-0">
+        <main className="flex-1 w-full transition-all pb-24 md:pb-24">
           {children ?? <Outlet />}
         </main>
 
@@ -150,10 +160,9 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
         <footer className="border-t bg-black text-white py-16 px-4 sm:px-6 lg:px-8 mt-auto">
           <div className="container grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-4 md:col-span-1">
-              <div className="flex items-center gap-2">
-                <span className="text-amber-400 text-lg font-black">✦</span>
-                <h3 className="font-bold text-lg">Heapspark</h3>
-              </div>
+              <Link to="/" className="inline-block">
+                <HeapsparkLogo size="md" />
+              </Link>
               <p className="text-sm text-zinc-400 leading-relaxed">
                 Mauritius' local business directory & growth platform. Discover
                 local. Grow local.
