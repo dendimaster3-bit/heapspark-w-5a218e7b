@@ -60,9 +60,16 @@ export interface NavItem {
   bot: React.FC<{ size?: number; className?: string }>;
 }
 
-// 13 Navigation Items matching Image 1, with Reviews between Explore and Jobs
+// 13 Navigation Items: Categories and Locations right after Explore
 export const MAIN_NAV_ITEMS: NavItem[] = [
   { id: "explore", label: "Explore", to: "/directory", bot: ExploreBot },
+  {
+    id: "categories",
+    label: "Categories",
+    to: "/categories",
+    bot: CategoriesBot,
+  },
+  { id: "location", label: "Location", to: "/locations", bot: LocationBot },
   { id: "reviews", label: "Reviews", to: "/reviews", bot: ReviewsBot },
   { id: "jobs", label: "Jobs", to: "/jobs", bot: JobsBot },
   {
@@ -84,13 +91,6 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     to: "/offer/smart-website",
     bot: SmartWebsiteBot,
   },
-  {
-    id: "categories",
-    label: "Categories",
-    to: "/categories",
-    bot: CategoriesBot,
-  },
-  { id: "location", label: "Location", to: "/locations", bot: LocationBot },
   { id: "partners", label: "Partners", to: "/partner", bot: PartnersBot },
   {
     id: "referrals",

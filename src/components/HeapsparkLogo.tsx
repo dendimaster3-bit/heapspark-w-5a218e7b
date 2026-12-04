@@ -8,9 +8,13 @@ interface LogoProps {
 }
 
 /**
- * Heapspark Wing Emblem (Image 2)
- * 3 orange horizontal wing feathers + bottom swoop + right aerodynamic dome.
- * Completely transparent background (no white box).
+ * Heapspark Wing Emblem
+ * Exact vector recreation from official brand artwork (Image 1):
+ * - 3 orange wing feathers on the left (#FF5A00)
+ * - 1 deep navy blue dome on the upper right (#1D245A)
+ * - 1 orange curved crescent feather on the lower right (#FF5A00)
+ * - Clean curved negative space stem separating the segments
+ * - Completely transparent background (no box, no wrapper)
  */
 export const HeapsparkEmblem: React.FC<{
   className?: string;
@@ -26,37 +30,30 @@ export const HeapsparkEmblem: React.FC<{
       className={cn("shrink-0", className)}
       aria-hidden="true"
     >
-      {/* Wing Feather 1 (Top) */}
+      {/* Wing Feather 1 (Top Left) */}
       <path
-        d="M 22 8 C 12 8 8 14 8 20 C 8 26 12 30 22 30 L 68 30 C 66 22 62 14 56 8 Z"
+        d="M 14 6 C 6 6 1 11 1 17 C 1 23 6 28 14 28 L 76 28 C 73 20 68 12 60 6 Z"
         fill="#FF5A00"
       />
-      {/* Wing Feather 2 (Middle) */}
+      {/* Wing Feather 2 (Middle Left) */}
       <path
-        d="M 24 38 C 14 38 10 44 10 50 C 10 56 14 60 24 60 L 76 60 C 76.5 52 75 45 71 38 Z"
+        d="M 22 36 C 14 36 9 41 9 47 C 9 53 14 58 22 58 L 86 58 C 86 50 83 43 79 36 Z"
         fill="#FF5A00"
       />
-      {/* Wing Feather 3 (Lower) */}
+      {/* Wing Feather 3 (Bottom Left - half-oval belly) */}
       <path
-        d="M 32 68 C 22 68 18 74 18 80 C 18 86 22 90 32 90 L 76 90 C 80 83 80 75 78 68 Z"
+        d="M 34 66 C 26 66 22 71 22 77 C 22 84 32 90 48 90 C 64 90 76 82 85 68 L 85 66 Z"
         fill="#FF5A00"
       />
-      {/* Bottom Swoop Feather */}
+      {/* Upper Right Aerodynamic Dome (Deep Navy Blue) */}
       <path
-        d="M 44 94 C 36 94 33 97 33 100 C 48 101 62 97 72 87 L 64 82 C 57 90 48 93 44 94 Z"
+        d="M 76 1 C 96 1 120 12 133 31 C 137 38 139 46 139 54 L 97 54 C 97 45 93 32 87 20 C 84 13 80 6 76 1 Z"
+        fill="#1D245A"
+      />
+      {/* Lower Right Crescent Feather (Orange) */}
+      <path
+        d="M 103 62 L 139 62 C 139 72 133 83 121 91 C 110 98 97 100 87 100 C 76 100 70 94 73 88 C 77 82 87 75 97 70 C 102 67 103 64 103 62 Z"
         fill="#FF5A00"
-      />
-      {/* Right Aerodynamic Crescent / Half-Moon Cap */}
-      <path
-        d="M 68 8 C 84 15 97 28 104 45 C 108 58 106 72 98 84 L 88 78 C 94 69 95 58 92 48 C 87 35 77 24 66 18 Z"
-        fill="#FFFFFF"
-        className="fill-white dark:fill-white"
-      />
-      <path
-        d="M 78 16 C 96 28 108 47 108 70 C 108 73 107 77 106 80 C 114 69 116 55 113 41 C 109 25 96 11 78 4 Z"
-        fill="#FFFFFF"
-        opacity="0.85"
-        className="fill-white dark:fill-white"
       />
     </svg>
   );

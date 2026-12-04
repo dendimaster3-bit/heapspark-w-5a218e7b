@@ -99,9 +99,10 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                 launches.
               </span>
             </div>
-            <button
-              type="button"
-              onClick={openWhatsAppChannelModal}
+            <a
+              href="https://whatsapp.com/channel/0029VbB7nUkAYlUHnC5MI52J"
+              target="_blank"
+              rel="noopener noreferrer"
               className="shrink-0 inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-full bg-[#25D366] text-slate-950 hover:bg-[#20bd5a] hover:shadow-md hover:shadow-[#25D366]/20 text-xs transition-all cursor-pointer group"
             >
               <MessageCircle className="w-3.5 h-3.5 fill-current" />
@@ -110,7 +111,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
               </span>
               <span className="sm:hidden">Get alerts</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -320,14 +321,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                 <li>contact@heapspark.com</li>
                 <li>+230 5895 7813</li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={openWhatsAppChannelModal}
+                  <a
+                    href="https://whatsapp.com/channel/0029VbB7nUkAYlUHnC5MI52J"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="mt-1 inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
                   >
                     <Bell className="w-3.5 h-3.5" />
                     Get alerts on WhatsApp
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>

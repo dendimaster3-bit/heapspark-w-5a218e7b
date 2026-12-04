@@ -7,8 +7,10 @@ const WHATSAPP_CHANNEL_URL =
 const OPEN_EVENT = "heapspark:open-wa-channel";
 
 export function openWhatsAppChannelModal() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(OPEN_EVENT));
+  if (typeof window !== "undefined") {
+    window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer");
+    window.dispatchEvent(new CustomEvent(OPEN_EVENT));
+  }
 }
 
 export function WhatsAppChannelModal() {
