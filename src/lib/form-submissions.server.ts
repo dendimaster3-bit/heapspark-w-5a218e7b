@@ -76,7 +76,7 @@ export async function createFormSubmission(opts: {
       form_type: opts.formType,
       user_id: opts.userId ?? null,
       business_id: opts.businessId ?? null,
-      data: opts.data as unknown as Json,
+      data: opts.data as unknown as NonNullable<Json>,
       submitter_ip: opts.ip ?? null,
       status: "new",
     })

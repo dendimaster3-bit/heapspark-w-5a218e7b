@@ -226,6 +226,6 @@ export async function setEmailPrefs(
   const db = await adminClient();
   await db
     .from("profiles")
-    .update({ email_prefs: prefs as unknown as Json })
+    .update({ email_prefs: prefs as unknown as NonNullable<Json> })
     .eq("id", userId);
 }

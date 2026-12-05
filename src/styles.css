@@ -262,3 +262,74 @@
 .checkout-container [aria-label*="Increase" i] {
   display: none !important;
 }
+
+/* Heapspark emblem micro-interaction glow rings */
+@keyframes emblem-glow-pulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes emblem-ring-expand {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.emblem-wrap {
+  position: relative;
+}
+
+.emblem-glow {
+  position: absolute;
+  inset: -20%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    oklch(0.69 0.2 44 / 0.45),
+    transparent 70%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.emblem-wrap:hover .emblem-glow {
+  animation: emblem-glow-pulse 1.6s ease-in-out infinite;
+}
+
+.emblem-ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 2px solid oklch(0.69 0.2 44);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.emblem-ring-1 {
+  animation: emblem-ring-expand 1.8s ease-out infinite;
+}
+.emblem-ring-2 {
+  animation: emblem-ring-expand 1.8s ease-out 0.6s infinite;
+}
+.emblem-ring-3 {
+  animation: emblem-ring-expand 1.8s ease-out 1.2s infinite;
+}

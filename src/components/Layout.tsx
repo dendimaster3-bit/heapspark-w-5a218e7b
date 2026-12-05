@@ -12,6 +12,9 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { useNavigate } from "@/lib/router-compat";
 import { AppSidebar } from "@/components/AppSidebar";
 import { HeapsparkLogo } from "@/components/HeapsparkLogo";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getWhatsAppChannelStats } from "@/lib/whatsapp-channel.functions";
 
 const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -19,6 +22,15 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const { user } = useAuthSession();
   const navigate = useNavigate();
+
+  const fetchWaStats = useServerFn(getWhatsAppChannelStats);
+  const { data: waStats } = useQuery({
+    queryKey: ["wa-channel-stats"],
+    queryFn: () => fetchWaStats(),
+    refetchInterval: 60000,
+  });
+  const memberMilestone =
+    !!waStats && waStats.members > 0 && waStats.members % 100 === 0;
 
   // Load sidebar collapsed preference
   useEffect(() => {
@@ -94,9 +106,24 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Live alerts
               </span>
+              {waStats && waStats.members > 0 && (
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-slate-200 text-[10.5px] font-semibold shrink-0">
+                  <MessageCircle className="w-3 h-3 text-emerald-400" />
+                  {waStats.members.toLocaleString()} members
+                </span>
+              )}
               <span className="truncate font-medium text-slate-200 text-xs sm:text-[13px]">
-                🇲🇺 Be first to discover new Mauritian businesses, jobs &amp;
-                launches.
+                {waStats?.broadcast ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-emerald-400 shrink-0">📢</span>
+                    <span className="truncate">{waStats.broadcast}</span>
+                  </span>
+                ) : (
+                  <>
+                    🇲🇺 Be first to discover new Mauritian businesses, jobs &amp;
+                    launches.
+                  </>
+                )}
               </span>
             </div>
             <a
@@ -129,7 +156,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
                 <Menu className="h-5 w-5" />
               </Button>
               <Link to="/" className="flex items-center gap-2">
-                <HeapsparkLogo size="sm" />
+                <HeapsparkLogo size="sm" celebrate={memberMilestone} />
               </Link>
             </div>
 
@@ -162,7 +189,7 @@ const Layout = ({ children }: { children?: React.ReactNode } = {}) => {
           <div className="container grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-4 md:col-span-1">
               <Link to="/" className="inline-block">
-                <HeapsparkLogo size="md" />
+                <HeapsparkLogo size="md" celebrate={memberMilestone} />
               </Link>
               <p className="text-sm text-zinc-400 leading-relaxed">
                 Mauritius' local business directory & growth platform. Discover

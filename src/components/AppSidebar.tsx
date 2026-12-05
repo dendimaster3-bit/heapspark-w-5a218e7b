@@ -50,6 +50,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyProfile } from "@/lib/profiles.functions";
 import { getMyCreditBalance } from "@/lib/credit.functions";
+import { getWhatsAppChannelStats } from "@/lib/whatsapp-channel.functions";
 import { getNavCounts } from "@/lib/nav-counts.functions";
 import { toast } from "sonner";
 
@@ -136,6 +137,15 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   });
   const isAdmin = profile?.role === "superadmin";
 
+  const fetchWaStats = useServerFn(getWhatsAppChannelStats);
+  const { data: waStats } = useQuery({
+    queryKey: ["wa-channel-stats"],
+    queryFn: () => fetchWaStats(),
+    refetchInterval: 60000,
+  });
+  const memberMilestone =
+    !!waStats && waStats.members > 0 && waStats.members % 100 === 0;
+
   const { data: creditBalance } = useQuery({
     queryKey: ["my-credit-balance"],
     queryFn: () => getMyCreditBalance(),
@@ -206,6 +216,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <HeapsparkLogo
               iconOnly={collapsed}
               size={collapsed ? "sm" : "md"}
+              celebrate={memberMilestone}
             />
           </Link>
 
